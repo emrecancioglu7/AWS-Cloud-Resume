@@ -10,6 +10,7 @@ import { SECTIONS } from "../lib/stats";
 import { renderWithProviders } from "../test/test-utils";
 import Chat from "./Chat";
 import ChatWindow from "./ChatWindow";
+import { kindOf } from "./icons";
 import { findSample, sampleAnswer } from "./samples";
 import { suggestionsFor } from "./suggestions";
 import { chatText } from "./text";
@@ -88,7 +89,7 @@ describe("ChatWindow", () => {
     await wait();
     expect(mood()).toBe("happy");
     expect(screen.getByRole("log")).toHaveTextContent(tr.services[0].title);
-    expect(screen.getByRole("link", { name: "Tüm hizmetler" })).toHaveAttribute("href", "/tr/hizmetler");
+    expect(screen.getByRole("link", { name: /Tüm hizmetler/ })).toHaveAttribute("href", "/tr/hizmetler");
     fireEvent.click(screen.getByRole("button", { name: text.restart }));
     expect(screen.getByRole("list", { name: text.suggestions })).toBeInTheDocument();
   });
@@ -187,12 +188,26 @@ describe("the orb", () => {
     expect(document.querySelectorAll(".orb")).toHaveLength(2);
   });
 
+  it("does not write an answer again when the window opens again", async () => {
+    renderWithProviders(<ChatWindow isOpen onClose={() => {}} />, { route: "/tr" });
+    fetchMock.mockResolvedValueOnce(Response.json({ text: "Kısa cevap", links: [], next: [], canMail: false }));
+    fireEvent.click(screen.getByRole("button", { name: text.questions[0] }));
+    await waitFor(() => expect(document.querySelectorAll(".chat-word")).toHaveLength(2));
+    fireEvent.click(screen.getByRole("button", { name: text.close }));
+    expect(document.querySelectorAll(".chat-word")).toHaveLength(0);
+    expect(screen.getByRole("log", { hidden: true })).toHaveTextContent("Kısa cevap");
+  });
+
+  it("names what a link leads to", () => {
+    expect(["/tr#security", "/projects", "/tr/yazilar", "/services/energy-analytics", "/tr/projeler/toz-izleme", "/articles/what-is-oee", "/publications/ecg-fpga-digital-filter-design-2020"].map(kindOf)).toEqual(["section", "list", "list", "service", "project", "article", "publication"]);
+  });
+
   it("points at the place of a link, and is still there on wide screens", async () => {
     const onShow = vi.fn();
     fetchMock.mockResolvedValueOnce(Response.json({ text: "Cevap", links: [{ to: "/tr#security", label: "Siber Güvenlik" }], next: [], canMail: false }));
     renderWithProviders(<ChatWindow isOpen onClose={() => {}} onShow={onShow} />, { route: "/tr" });
     fireEvent.click(screen.getByRole("button", { name: text.questions[0] }));
-    fireEvent.click(await screen.findByRole("link", { name: "Siber Güvenlik" }));
+    fireEvent.click(await screen.findByRole("link", { name: /Bölüm\s*Siber Güvenlik/ }));
     expect(onShow).toHaveBeenCalledWith("/tr#security");
   });
 });

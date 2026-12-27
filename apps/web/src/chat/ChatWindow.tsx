@@ -7,6 +7,7 @@ import { mailto } from "../lib/mailto";
 import { focusRing, focusRingOnAccent } from "../styles/focusRing";
 import { ask, LimitError, type Answer } from "./ask";
 import { glide } from "./glide";
+import { kindIcons, kindOf, questionIcon } from "./icons";
 import { Orb } from "./Orb";
 import type { Mood } from "./orbLight";
 import { suggestionsFor } from "./suggestions";
@@ -21,15 +22,18 @@ const bubble = "w-fit max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm leading-rela
 const iconButton = `flex size-11 cursor-pointer items-center justify-center rounded-lg text-(--color-text-muted) hover:text-(--color-accent) ${focusRing}`;
 const chip = `inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-(--color-border) px-3 py-1.5 text-left text-xs font-medium hover:border-(--color-accent) hover:text-(--color-accent) max-md:min-h-11 max-md:text-sm ${focusRing}`;
 
+/** A line of the list of questions, and a card for a place on the site */
+const row = `group flex w-full cursor-pointer items-center gap-3 rounded-xl border border-(--color-border) px-3 text-left text-sm font-medium transition-colors hover:border-(--color-accent) hover:bg-(--color-accent-soft) ${focusRing}`;
+
 const WORD_MS = 28;
 
 /** The answer appears word by word. The whole text is on the page from the start, only its look is delayed. */
-function AnswerText({ text }: { text: string }) {
+function AnswerText({ text, isRead }: { text: string; isRead: boolean }) {
   let count = 0;
   return text.split("\n").map((line, i) => (
     <span key={i} className={line.startsWith("• ") ? "mt-1 block pl-3 -indent-3" : "block"}>
       {line.split(" ").map((word, k) => (
-        <span key={k} className="chat-word" style={{ animationDelay: `${count++ * WORD_MS}ms` }}>
+        <span key={k} className={isRead ? undefined : "chat-word"} style={{ animationDelay: `${count++ * WORD_MS}ms` }}>
           {word}{" "}
         </span>
       ))}
@@ -56,6 +60,8 @@ export default function ChatWindow({ isOpen, origin, onClose, onShow }: ChatWind
   const isWide = useMediaQuery(WIDE);
   const [entries, setEntries] = useState<Entry[]>([]);
   const [draft, setDraft] = useState("");
+  // Answers that were there when the window closed do not appear word by word again
+  const [read, setRead] = useState<ReadonlySet<number>>(new Set());
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const logRef = useRef<HTMLDivElement>(null);
@@ -108,6 +114,11 @@ export default function ChatWindow({ isOpen, origin, onClose, onShow }: ChatWind
       land();
     };
   }, [isOpen, isEmpty, origin]);
+
+  const close = () => {
+    setRead(new Set(entries.flatMap(({ id, answer }) => (answer ? id : []))));
+    onClose();
+  };
 
   const leavePlace = () => {
     glideFrom.current = dialogRef.current!.querySelector(".orb-place .orb")?.getBoundingClientRect();
@@ -169,14 +180,14 @@ export default function ChatWindow({ isOpen, origin, onClose, onShow }: ChatWind
       aria-labelledby="chat-title"
       onCancel={(e) => {
         e.preventDefault();
-        onClose();
+        close();
       }}
       onKeyDown={(e) => {
         if (e.key !== "Escape") return;
         e.stopPropagation();
-        onClose();
+        close();
       }}
-      className="chat-window fixed inset-0 z-[60] m-0 h-dvh max-h-none w-full max-w-none flex-col overflow-hidden bg-(--color-surface) text-(--color-text) outline-none open:flex md:inset-auto md:right-6 md:bottom-6 md:h-[min(42rem,calc(100dvh-3rem))] md:w-96 md:rounded-2xl md:border md:border-(--color-border) md:shadow-2xl"
+      className="chat-window fixed inset-0 z-[60] m-0 h-dvh max-h-none w-full max-w-none flex-col overflow-hidden bg-(--color-surface) text-(--color-text) outline-none open:flex md:inset-auto md:right-6 md:bottom-6 md:h-[min(44rem,calc(100dvh-3rem))] md:w-96 md:rounded-2xl md:border md:border-(--color-border) md:shadow-2xl"
     >
       <div ref={gliderRef} aria-hidden="true" className="pointer-events-none absolute z-10 hidden">
         <Orb mood={mood} topic={topic} className="size-full" />
@@ -200,7 +211,7 @@ export default function ChatWindow({ isOpen, origin, onClose, onShow }: ChatWind
               <RotateCcw size={17} aria-hidden="true" />
             </button>
           )}
-          <button type="button" aria-label={text.close} title={text.close} onClick={onClose} className={iconButton}>
+          <button type="button" aria-label={text.close} title={text.close} onClick={close} className={iconButton}>
             <X size={20} aria-hidden="true" />
           </button>
         </div>
@@ -209,7 +220,7 @@ export default function ChatWindow({ isOpen, origin, onClose, onShow }: ChatWind
 
       <div ref={logRef} className="relative flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4">
         {isEmpty && (
-          <div aria-hidden="true" className="orb-place relative flex h-36 justify-center">
+          <div aria-hidden="true" className="orb-place relative flex h-36 justify-center md:h-32">
             <svg viewBox="0 0 240 60" className="absolute bottom-0 h-14">
               <ellipse cx="120" cy="32" rx="112" ry="25" className="chat-ring" />
               <ellipse cx="120" cy="32" rx="78" ry="17" className="chat-ring chat-ring-back" />
@@ -218,87 +229,113 @@ export default function ChatWindow({ isOpen, origin, onClose, onShow }: ChatWind
             {[0, 1, 2, 3, 4, 5].map((i) => (
               <span key={i} className="chat-spark" style={{ left: `calc(50% + ${[-96, -62, -40, 44, 70, 98][i]}px)`, animationDelay: `${[0, 1.3, 2.2, 0.7, 1.8, 2.7][i]}s` }} />
             ))}
-            <Orb mood={mood} className="orb-float relative mt-2 size-24" />
+            <Orb mood={mood} className="orb-float relative mt-2 size-24 md:mt-1 md:size-22" />
           </div>
         )}
         {/* The words come when the orb has arrived */}
-        <p className={`${bubble} rounded-tl-sm bg-(--color-surface-2) ${isEmpty ? "chat-pop" : ""}`} style={isEmpty ? { animationDelay: "0.5s" } : undefined}>
+        <p className={`text-sm leading-relaxed ${isEmpty ? "chat-pop text-center text-balance" : ""}`} style={isEmpty ? { animationDelay: "0.5s" } : undefined}>
           {text.greeting}
         </p>
         {isEmpty && (
-          <ul aria-label={text.suggestions} className="flex flex-wrap gap-2">
-            {suggestionsFor(pathname, lang).map((question, i) => (
-              <li key={question} className="chat-pop" style={{ animationDelay: `${0.65 + i * 0.07}s` }}>
-                <button type="button" onClick={() => send(question)} className={chip}>
-                  {question}
-                </button>
-              </li>
-            ))}
+          <ul aria-label={text.suggestions} className="space-y-1.5">
+            {suggestionsFor(pathname, lang).map((question, i) => {
+              const Icon = questionIcon(question);
+              return (
+                <li key={question} className="chat-pop" style={{ animationDelay: `${0.65 + i * 0.07}s` }}>
+                  <button type="button" onClick={() => send(question)} className={`${row} min-h-11 py-2 md:min-h-10 md:py-1.5 md:text-[0.8125rem]`}>
+                    <Icon size={17} aria-hidden="true" className="shrink-0 text-(--color-accent)" />
+                    <span className="flex-1">{question}</span>
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         )}
         <div role="log" className="space-y-4">
-          {entries.map(({ id, question, answer, hasFailed }) => (
-            <div key={id} data-entry className="space-y-3">
-              <p className={`${bubble} panel-in ml-auto rounded-br-sm bg-(--color-accent) break-words text-(--color-bg)`}>
-                <span className="sr-only">{text.you} </span>
-                {question}
-              </p>
-              {answer ? (
-                <div className="panel-in space-y-2">
-                  <p className={`${bubble} rounded-tl-sm bg-(--color-surface-2)`}>
-                    <span className="sr-only">{text.assistant} </span>
-                    <AnswerText text={answer.text} />
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {answer.links.map(({ to, label }, i) => (
-                      <Link key={to} to={to} onClick={() => {
-                          onShow?.(to);
-                          if (!isWide) onClose();
-                        }} className={`${chip} chat-pop`} style={{ animationDelay: `${readingTime(answer.text) + i * 90}ms` }}>
-                        {label}
-                        <ArrowRight size={14} aria-hidden="true" className="shrink-0" />
-                      </Link>
-                    ))}
+          {entries.map(({ id, question, answer, hasFailed }) => {
+            const isRead = read.has(id);
+            const appear = (ms: number) => (isRead ? {} : { className: "chat-pop", style: { animationDelay: `${ms}ms` } });
+            return (
+              <div key={id} data-entry className="space-y-3">
+                <p className={`${bubble} ${isRead ? "" : "panel-in"} ml-auto rounded-br-sm bg-(--color-accent) break-words text-(--color-bg)`}>
+                  <span className="sr-only">{text.you} </span>
+                  {question}
+                </p>
+                {answer ? (
+                  <div className={`space-y-3 ${isRead ? "" : "panel-in"}`}>
+                    <p className="text-sm leading-relaxed break-words">
+                      <span className="sr-only">{text.assistant} </span>
+                      <AnswerText text={answer.text} isRead={isRead} />
+                    </p>
+                    {answer.links.length > 0 && (
+                      <ul className="space-y-1.5">
+                        {answer.links.map(({ to, label }, i) => {
+                          const kind = kindOf(to);
+                          const Icon = kindIcons[kind];
+                          return (
+                            <li key={to} {...appear(readingTime(answer.text) + i * 90)}>
+                              <Link
+                                to={to}
+                                onClick={() => {
+                                  onShow?.(to);
+                                  if (!isWide) close();
+                                }}
+                                className={`${row} py-2`}
+                              >
+                                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-(--color-accent-soft) text-(--color-accent)">
+                                  <Icon size={17} aria-hidden="true" />
+                                </span>
+                                <span className="min-w-0 flex-1 leading-snug">
+                                  <span className="block text-xs font-normal text-(--color-text-muted)">{text.kinds[kind]} </span>
+                                  <span className="line-clamp-2">{label}</span>
+                                </span>
+                                <ArrowRight size={15} aria-hidden="true" className="shrink-0 text-(--color-text-muted) transition-transform group-hover:translate-x-0.5" />
+                              </Link>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
                     {answer.canMail && mailLink(question)}
+                    {/* Only below the newest answer, so that the conversation stays easy to read */}
+                    {id === last?.id && !!answer.next?.length && (
+                      <ul aria-label={text.followUps} className="space-y-0.5 pt-1">
+                        {answer.next.map((next, i) => (
+                          <li key={next} {...appear(readingTime(answer.text) + (answer.links.length + i) * 90)}>
+                            <button type="button" onClick={() => send(next)} className={`flex min-h-9 w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-(--color-accent) hover:bg-(--color-accent-soft) max-md:min-h-11 ${focusRing}`}>
+                              <CornerDownRight size={15} aria-hidden="true" className="shrink-0" />
+                              {next}
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
-                  {/* Only below the newest answer, so that the conversation stays easy to read */}
-                  {id === last?.id && !!answer.next?.length && (
-                    <ul aria-label={text.followUps} className="space-y-0.5 pt-1">
-                      {answer.next.map((next, i) => (
-                        <li key={next} className="chat-pop" style={{ animationDelay: `${readingTime(answer.text) + (answer.links.length + i) * 90}ms` }}>
-                          <button type="button" onClick={() => send(next)} className={`flex min-h-9 w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-(--color-accent) hover:bg-(--color-accent-soft) max-md:min-h-11 ${focusRing}`}>
-                            <CornerDownRight size={15} aria-hidden="true" className="shrink-0" />
-                            {next}
-                          </button>
-                        </li>
+                ) : hasFailed ? (
+                  <div className="space-y-2">
+                    <p className={`${bubble} rounded-tl-sm bg-(--color-danger-soft)`}>{text.failed}</p>
+                    <div className="flex flex-wrap gap-2">
+                      <button type="button" onClick={() => void load(id, question)} className={chip}>
+                        <RotateCcw size={14} aria-hidden="true" />
+                        {text.retry}
+                      </button>
+                      {mailLink(question)}
+                    </div>
+                  </div>
+                ) : (
+                  // The orb's light writes the lines of the answer that is on its way
+                  <div className="chat-wait panel-in relative isolate w-[88%] rounded-2xl rounded-tl-sm bg-(--color-surface-2) px-3.5 py-4">
+                    <p className="sr-only motion-reduce:not-sr-only motion-reduce:text-sm motion-reduce:text-(--color-text-muted)">{text.thinking}</p>
+                    <div aria-hidden="true" className="space-y-3 motion-reduce:hidden">
+                      {["94%", "100%", "62%"].map((width, i) => (
+                        <span key={width} className="chat-line" style={{ width, animationDelay: `${i * 0.22}s, ${i * -0.35}s` }} />
                       ))}
-                    </ul>
-                  )}
-                </div>
-              ) : hasFailed ? (
-                <div className="space-y-2">
-                  <p className={`${bubble} rounded-tl-sm bg-(--color-danger-soft)`}>{text.failed}</p>
-                  <div className="flex flex-wrap gap-2">
-                    <button type="button" onClick={() => void load(id, question)} className={chip}>
-                      <RotateCcw size={14} aria-hidden="true" />
-                      {text.retry}
-                    </button>
-                    {mailLink(question)}
+                    </div>
                   </div>
-                </div>
-              ) : (
-                // The orb's light writes the lines of the answer that is on its way
-                <div className="chat-wait panel-in relative isolate w-[88%] rounded-2xl rounded-tl-sm bg-(--color-surface-2) px-3.5 py-4">
-                  <p className="sr-only motion-reduce:not-sr-only motion-reduce:text-sm motion-reduce:text-(--color-text-muted)">{text.thinking}</p>
-                  <div aria-hidden="true" className="space-y-3 motion-reduce:hidden">
-                    {["94%", "100%", "62%"].map((width, i) => (
-                      <span key={width} className="chat-line" style={{ width, animationDelay: `${i * 0.22}s, ${i * -0.35}s` }} />
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          ))}
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
 
