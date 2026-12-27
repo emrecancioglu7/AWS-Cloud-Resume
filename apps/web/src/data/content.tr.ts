@@ -9,7 +9,6 @@ export const profile = {
     "2 kişilik bir mühendislik ekibini yönetiyor, 10'dan fazla fonksiyon/departmanla koordinasyon sağlıyor ve şirket çapındaki AI Elçileri programına liderlik ediyorum. Kestirimci bakım, bilgisayarlı görü tabanlı güvenlik sistemleri (uygulandığı alanlarda 4 yıl kesintisiz sıfır iş kazası), GenAI destekli otomasyon ve enerji & sürdürülebilirlik analitiği ile ölçülebilir etki sağlıyorum. PLC, SCADA ve endüstriyel protokoller (OPC UA, MQTT, Profinet) konusundaki derin uygulamalı uzmanlığımı güçlü yazılım/bulut ve liderlik yetkinlikleriyle (Node.js, React, Azure/AWS, Kubernetes) dengeliyorum. İnci Holding grup şirketleri çapında çoklu birincilik ve bir İnovasyon Özel Ödülü kazandım; uygulamalı makine öğrenmesi ve endüstriyel otomasyon alanında 5 bilimsel yayınım bulunuyor.",
   city: "İzmir/Türkiye",
   email: "emrecancioglu7@gmail.com",
-  quote: "Dünyada görmek istediğiniz değişim siz olun.",
   social: {
     linkedin: "https://www.linkedin.com/in/emrecancioglu/",
     github: "https://github.com/emrecancioglu7",

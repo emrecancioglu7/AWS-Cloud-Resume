@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
-import { Check, Copy, Download, Mail } from "lucide-react";
+import { Download, Mail } from "lucide-react";
 import { LinkedinIcon } from "../components/BrandIcons";
+import { CopyButton } from "../components/CopyButton";
 import { Reveal } from "../components/Reveal";
 import { SectionHeading } from "../components/SectionHeading";
 import { useContent } from "../data/useContent";
@@ -14,14 +14,6 @@ const ContactScene = lazyScene(() => import("../scenes/ContactScene"));
 export function Contact() {
   const { profile, ui } = useContent();
   const text = ui.contact;
-  const [isCopied, setIsCopied] = useState(false);
-
-  useEffect(() => {
-    if (!isCopied) return;
-    const id = setTimeout(() => setIsCopied(false), 2500);
-    return () => clearTimeout(id);
-  }, [isCopied]);
-
   const linkClass = `inline-flex min-h-11 items-center gap-2 rounded-full border border-(--color-border) px-5 text-sm font-medium transition-colors hover:border-(--color-accent) hover:text-(--color-accent) ${focusRing}`;
 
   return (
@@ -40,14 +32,7 @@ export function Contact() {
         </a>
         <p className="mt-4 flex flex-wrap items-center justify-center gap-x-2 text-(--color-text-muted)">
           <span className="select-all">{profile.email}</span>
-          <button
-            type="button"
-            onClick={() => navigator.clipboard?.writeText(profile.email).then(() => setIsCopied(true), () => {})}
-            className={`inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded px-2 text-sm font-medium text-(--color-accent) hover:underline ${focusRing}`}
-          >
-            {isCopied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
-            <span aria-live="polite">{isCopied ? text.copied : text.copy}</span>
-          </button>
+          <CopyButton value={profile.email} />
         </p>
         <div className="mt-4 flex flex-wrap justify-center gap-3">
           <a href={profile.social.linkedin} target="_blank" rel="noopener noreferrer" className={linkClass}>

@@ -52,9 +52,11 @@ describe("Publication page", () => {
   it("leads to the service and project on the same subject, and to all publications", () => {
     renderWithProviders(<App />, { route: publicationPath("fault-detection-poincare-ensemble-2021") });
 
-    expect(screen.getByRole("link", { name: "Applied AI & GenAI Automation" })).toHaveAttribute("href", "/services/applied-ai-automation");
-    expect(screen.getByRole("link", { name: "Predictive Maintenance with Vibration Health Scores" })).toHaveAttribute("href", "/projects/predictive-maintenance");
-    expect(screen.getByRole("link", { name: uiText.en.publication.all })).toHaveAttribute("href", "/publications");
+    // The footer has links with the same names
+    const inPage = within(screen.getByRole("article"));
+    expect(inPage.getByRole("link", { name: "Applied AI & GenAI Automation" })).toHaveAttribute("href", "/services/applied-ai-automation");
+    expect(inPage.getByRole("link", { name: "Predictive Maintenance with Vibration Health Scores" })).toHaveAttribute("href", "/projects/predictive-maintenance");
+    expect(inPage.getByRole("link", { name: uiText.en.publication.all })).toHaveAttribute("href", "/publications");
   });
 
   it("links back to the service that names it", () => {

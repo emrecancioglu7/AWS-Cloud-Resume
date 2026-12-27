@@ -449,3 +449,22 @@ html.light {
   62% { left: 0; opacity: 1; background: var(--color-info); }
   62.1%, 100% { left: 0; opacity: 0; }
 }
+
+/* Footer: a light runs along the top edge once; each column and each step of the chain wakes when it passes (--delay).
+   The finished picture is the default, also without JavaScript and with reduced motion. */
+.footer-light-dot { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-light="waiting"] :is(.footer-links, .footer-chain-step) { opacity: 0.25; }
+  [data-light="waiting"] :is(.footer-light-line, .footer-chain-line) { visibility: hidden; }
+  [data-light="on"] .footer-light-line { animation: footer-line 1.8s ease-in-out both; }
+  [data-light="on"] .footer-light-dot { animation: footer-dot 1.8s ease-in-out both; }
+  [data-light="on"] .footer-links { animation: footer-wake 0.6s ease-out var(--delay) backwards; }
+  [data-light="on"] .footer-title { animation: footer-title 1s ease-out var(--delay) backwards; }
+  [data-light="on"] .footer-chain-step { animation: footer-step 0.7s ease-out var(--delay) backwards; }
+  [data-light="on"] .footer-chain-line { animation: footer-line 0.35s linear var(--delay) backwards; }
+}
+@keyframes footer-line { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes footer-dot { 0% { left: 0; opacity: 0; } 12%, 88% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+@keyframes footer-wake { from { opacity: 0.25; transform: translateY(6px); } }
+@keyframes footer-title { 30% { color: var(--color-accent); } }
+@keyframes footer-step { from { opacity: 0.25; } 40% { opacity: 1; box-shadow: 0 0 18px 2px var(--color-accent); } }

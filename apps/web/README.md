@@ -1,32 +1,31 @@
-# React + TypeScript + Vite
+# apps/web
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+The public site and the admin panel of [emrecancioglu.com](https://emrecancioglu.com): Vite, React 19, TypeScript and Tailwind CSS v4.
 
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev              # http://localhost:5173
+npm run test             # Vitest
+npm run lint             # oxlint
+npm run build            # type check, build, prerendering and its checks
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+These need Google Chrome and are run by hand; their output is committed:
+
+```bash
+npm run og-images        # share images of the resume and the icons
+npm run article-images   # share images of the articles (-- <slug> for one)
+npm run sprites          # machine pictures from the 3D models
+npm run environment      # reflections of the 3D scene
+```
+
+| Folder | Contents |
+|---|---|
+| `src/data/` | All texts: resume, services, projects, publications and articles, in English and Turkish |
+| `src/pages/`, `src/sections/` | Pages, and the sections of the home page |
+| `src/scenes/`, `src/three/` | Animated 2D scenes and the 3D plant |
+| `src/seo/` | Titles, structured data, sitemap and llms files |
+| `src/auth/`, `src/pages/admin/` | Login and the admin panel |
+| `scripts/` | Prerendering, its checks and the image generators |
+
+Conventions and the checklist for updating the resume are in [`CLAUDE.md`](../../CLAUDE.md).

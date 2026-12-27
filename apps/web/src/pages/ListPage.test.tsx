@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import App from "../App";
 import * as en from "../data/content.en";
@@ -21,7 +21,9 @@ describe("List pages", () => {
     renderWithProviders(<App />, { route: page[lang].path });
     expect(document.documentElement.lang).toBe(lang);
     expect(screen.getByRole("heading", { level: 1, name: page[lang].title })).toBeInTheDocument();
-    for (const { title, to } of listEntries(page.id, lang, content[lang])) expect(screen.getByRole("link", { name: title })).toHaveAttribute("href", to);
+    // The footer has links with the same names
+    const inPage = within(screen.getByRole("article"));
+    for (const { title, to } of listEntries(page.id, lang, content[lang])) expect(inPage.getByRole("link", { name: title })).toHaveAttribute("href", to);
   });
 
   it("switches to the same list in the other language", async () => {

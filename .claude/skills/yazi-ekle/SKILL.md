@@ -8,7 +8,7 @@ argument-hint: "[Türkçe dosya adı; boşsa onay bekleyen taslak]"
 
 Draft: $ARGUMENTS
 
-Speak Turkish with the owner. Work locally only: never commit or push, the owner does that. Leave uncommitted changes that are not yours as they are (`git status` first).
+Speak Turkish with the owner. Work locally only: never commit or push, the owner does that (the weekly task has a script that commits; it says so). Leave uncommitted changes that are not yours as they are (`git status` first).
 
 ## 1. The draft
 

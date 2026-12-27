@@ -27,7 +27,7 @@
   <img alt="Vitest" src="docs/readme/badges/vitest.svg"/>
 </p>
 
-My personal site, **[emrecancioglu.com](https://emrecancioglu.com)**. It started as my entry for **[#TheCloudResumeChallenge](https://cloudresumechallenge.dev/)**: a static resume on S3 with a serverless visitor counter. It has since grown into a full serverless app: a bilingual, prerendered resume site, plus a private admin panel with cookie-free visitor statistics. All of it runs on AWS and is deployed from this repo.
+My personal site, **[emrecancioglu.com](https://emrecancioglu.com)**. It started as my entry for **[#TheCloudResumeChallenge](https://cloudresumechallenge.dev/)**: a static resume on S3 with a serverless visitor counter. It has since grown into a full serverless app: a bilingual, prerendered resume site with service, project and publication pages and technical articles, plus a private admin panel with cookie-free visitor statistics. All of it runs on AWS and is deployed from this repo.
 
 ## ✨ What's inside
 
@@ -52,6 +52,7 @@ My personal site, **[emrecancioglu.com](https://emrecancioglu.com)**. It started
 | Flow | How it works |
 |---|---|
 | 🌐 **Public site** | Route 53 + ACM certificate → CloudFront → S3. Pages are prerendered (English `/` and Turkish `/tr`), so crawlers and link previews get the full resume without running JavaScript. |
+| 📝 **Technical articles** | [English](https://emrecancioglu.com/articles) and [Turkish](https://emrecancioglu.com/tr/yazilar), with interactive scenes. Each article is one data entry plus its text in both languages; the lists, sitemap, `llms.txt`, hreflang and structured data follow from it. |
 | 🔐 **Admin API** | Cognito login (SRP + TOTP MFA) → API Gateway HTTP API with a JWT authorizer → one Node 22 Lambda → a single DynamoDB table. |
 | 📊 **Visitor statistics** | The pages report views, clicks and the sections that were read to a throttled public route. A Lambda adds them to daily counters in DynamoDB: no cookies, IP addresses or identifiers. |
 
@@ -76,6 +77,7 @@ apps/web/   Vite + React 19 + TypeScript + Tailwind v4: public site and admin pa
 apps/api/   Lambda backend (Node 22, TypeScript, esbuild): API for the panel and the statistics
 infra/      Terraform: Cognito, DynamoDB, Lambda, API Gateway, budget alarm
 docs/readme/  Animated SVGs used in this README (generated)
+.claude/skills/  Claude Code commands that draft an article and put it on the site
 ```
 
 ## 🛠 Run it locally

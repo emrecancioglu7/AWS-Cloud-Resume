@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import App from "../App";
 import * as en from "../data/content.en";
@@ -28,7 +28,7 @@ describe("Service pages", () => {
     const { container } = renderWithProviders(<App />, { route: servicePath(page, lang) });
     expect(screen.getByRole("heading", { level: 1, name: c.services.find((s) => s.icon === page.icon)!.title })).toBeInTheDocument();
     for (const text of [page[lang].intro, ...page[lang].signs, ...page[lang].steps, ...page[lang].project]) expect(container.textContent).toContain(text);
-    expect(screen.getByRole("link", { name: uiText[lang].servicePage.back })).toBeInTheDocument();
+    expect(within(screen.getByRole("article")).getByRole("link", { name: uiText[lang].servicePage.back })).toBeInTheDocument();
   });
 
   it("switches to the same service in the other language", async () => {
