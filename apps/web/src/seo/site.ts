@@ -5,7 +5,7 @@ import * as en from "../data/content.en.ts";
 import * as tr from "../data/content.tr.ts";
 import { LAST_UPDATED, PROJECTS_UPDATED, PUBLICATIONS_UPDATED, RESUME_PDF_UPDATED, SERVICES_UPDATED, SITE_URL } from "../data/site.ts";
 import { articleAt, articleList, articleListAt, articlePath, articles, type Article } from "../data/articles.ts";
-import { articleTexts } from "../data/articleTexts.ts";
+import { articleTexts, type ArticleBlock } from "../data/articleTexts.ts";
 import { listAt, listEntries, listPage, listPages, type ListPage } from "../data/listPages.ts";
 import { projectAt, projectPages, projectPath, type ProjectPage } from "../data/projectPages.ts";
 import { serviceAt, servicePages, servicePath, type ServicePage } from "../data/servicePages.ts";
@@ -709,8 +709,9 @@ Last updated: ${LAST_UPDATED}
 `;
 }
 
-export function buildLlmsFullTxt() {
-  const c = content.en;
+/** The whole record as text; the Turkish one is only for the assistant (chatKnowledge), under English headings */
+export function buildLlmsFullTxt(lang: Language = "en") {
+  const c = content[lang];
   const section = (title: string, body: string) => `## ${title}\n\n${body}\n`;
 
   return [
@@ -730,11 +731,11 @@ export function buildLlmsFullTxt() {
       c.services
         .map((s) => {
           const page = servicePages.find(({ icon }) => icon === s.icon)!;
-          const { intro, signs, steps, project, metric, questions } = page.en;
-          const example = project.map((line, i) => `- ${uiText.en.services.process[i].title}: ${i === 3 && metric ? `${metric} ` : ""}${line}`);
+          const { intro, signs, steps, project, metric, questions } = page[lang];
+          const example = project.map((line, i) => `- ${uiText[lang].services.process[i].title}: ${i === 3 && metric ? `${metric} ` : ""}${line}`);
           return [
             `### ${s.title}`,
-            `Page: ${serviceUrl(page, "en")}`,
+            `Page: ${serviceUrl(page, lang)}`,
             intro,
             `When it is needed:\n${signs.map((item) => `- ${item}`).join("\n")}`,
             `What is done:\n${steps.map((item) => `- ${item}`).join("\n")}`,
@@ -746,19 +747,19 @@ export function buildLlmsFullTxt() {
     ),
     section(
       "Projects: The Factory Platform",
-      `${uiText.en.platform.description.split(" Select")[0]}\n\n${uiText.en.platform.groups.flatMap((g) => g.modules.map((m) => `### ${m.name} (${g.name})\n\n${m.story.map((line, i) => `- ${uiText.en.platform.steps[i]}: ${line}`).join("\n")}`)).join("\n\n")}`,
+      `${uiText[lang].platform.description.split(/ (?=Select |Ayrıntılar için haritadan)/)[0]}\n\n${uiText[lang].platform.groups.flatMap((g) => g.modules.map((m) => `### ${m.name} (${g.name})\n\n${m.story.map((line, i) => `- ${uiText[lang].platform.steps[i]}: ${line}`).join("\n")}`)).join("\n\n")}`,
     ),
     section(
       "Featured Projects in Detail",
       projectPages
         .map((page) => {
-          const { seoTitle, intro, role, project, metric, steps, decisions, questions } = page.en;
+          const { seoTitle, intro, role, project, metric, steps, decisions, questions } = page[lang];
           return [
             `### ${seoTitle}`,
-            `Page: ${projectUrl(page, "en")}`,
+            `Page: ${projectUrl(page, lang)}`,
             intro,
             `Role: ${role}`,
-            project.map((line, i) => `- ${uiText.en.services.process[i].title}: ${i === 3 && metric ? `${metric} ` : ""}${line}`).join("\n"),
+            project.map((line, i) => `- ${uiText[lang].services.process[i].title}: ${i === 3 && metric ? `${metric} ` : ""}${line}`).join("\n"),
             `How it works:\n${steps.map((item) => `- ${item}`).join("\n")}`,
             `Design decisions:\n${decisions.map((d) => `- ${d.title}: ${d.text}`).join("\n")}`,
             ...questions.map((q) => `**${q.question}** ${q.answer}`),
@@ -780,4 +781,85 @@ export function buildLlmsFullTxt() {
         .join("\n\n"),
     ),
   ].join("\n");
+}
+
+const bullets = (items: readonly string[]) => items.map((item) => `- ${item}`).join("\n");
+
+/** The home page's own texts, which the resume does not hold. Leaves out the made-up events and scenarios of the
+    moving pictures, so that the assistant cannot tell them as real ones. */
+function homeSections(lang: Language) {
+  const { safetyRecord } = content[lang];
+  const { about, approach, layers, security } = uiText[lang];
+  const examples = about.pillars.map(({ title, text, example }) =>
+    [`### ${title}`, text, `${about.exampleLabel}: ${example.name}`, bullets(example.steps.map((step, i) => `${about.exampleSteps[i]}: ${i === 3 ? `${example.metric} ` : ""}${step}`))].join("\n\n"),
+  );
+  return [
+    `## ${about.title}`,
+    about.intro,
+    ...examples,
+    `### ${about.story.title}`,
+    ...about.story.paragraphs,
+    about.story.proud,
+    `### ${about.difference.title}`,
+    about.difference.text,
+    `### ${about.now.title}`,
+    bullets(about.now.items),
+    `### ${about.principles.title}`,
+    bullets(about.principles.items.map(({ title, text }) => `${title}: ${text}`)),
+    bullets([`${safetyRecord.metric} ${safetyRecord.label}. ${about.safetyNote}`, about.costNote]),
+    `## ${approach.title}`,
+    approach.description,
+    `${approach.resultsTitle}:\n${bullets(approach.results.map(({ metric, label }) => `${metric} ${label}`))}`,
+    `## ${layers.title}`,
+    layers.description,
+    ...layers.items.map(({ title, text, points, fact, factLabel, without }) => `### ${title}\n\n${text}\n\n${bullets([...points, `${factLabel}: ${fact}`])}\n\n${without}`),
+    `## ${security.title}`,
+    security.description,
+    bullets(security.proof.map(({ value, label }) => `${value} ${label}`)),
+    bullets(security.items.map(({ title, text }) => `${title}: ${text}`)),
+  ].join("\n\n");
+}
+
+/** An article as plain text, without its moving pictures */
+function articleAsText(article: Article, lang: Language) {
+  const { intro, sections, questions } = articleTexts[lang][article.id];
+  const block = (b: ArticleBlock) => {
+    if (typeof b === "string") return b;
+    if ("list" in b) return bullets(b.list);
+    if ("steps" in b) return b.steps.map((step, i) => `${i + 1}. ${step}`).join("\n");
+    if ("code" in b) return b.code;
+    if ("rows" in b) return [b.head, ...b.rows].map((row) => row.join(" | ")).join("\n");
+    if ("figures" in b) return bullets(b.figures.map(({ metric, label }) => `${metric} ${label}`));
+    return "";
+  };
+  const text = [...intro, ...sections.flatMap(({ title, blocks }) => [`#### ${title}`, ...blocks.map(block)]), ...questions.map((q) => `${q.question} ${q.answer}`)];
+  return [`### ${article[lang].title}`, `Page: ${articlePath(article, lang)}`, ...text.filter(Boolean)].join("\n\n").replace(/\*\*/g, "").replace(/\[([^\]]+)\]\(\/[^)]*\)/g, "$1");
+}
+
+/** What the assistant knows, one file per language (dist/chat/<lang>.json). The API reads it from the site, so new
+    content reaches the assistant with the next deploy. `links` are the pages it may point to. */
+export function chatKnowledge(lang: Language) {
+  const c = content[lang];
+  const home = pagePath(lang);
+  const sections = uiText[lang].nav.links.filter(({ href }) => href !== "#hero").map(({ href, label }) => ({ to: `${home}${href}`, label: label as string }));
+  const pages = [
+    ...listPages.map((page) => ({ to: page[lang].path, label: page[lang].title, about: page[lang].intro })),
+    { to: articleList[lang].path, label: articleList[lang].title, about: articleList[lang].intro },
+    ...servicePages.map((page) => ({ to: servicePath(page, lang), label: c.services.find(({ icon }) => icon === page.icon)!.title as string, about: "" })),
+    ...projectPages.map((page) => ({ to: projectPath(page, lang), label: page[lang].seoTitle, about: "" })),
+    ...articles.map((article) => ({ to: articlePath(article, lang), label: article[lang].title, about: article[lang].description })),
+    ...publicationList.map((p) => ({ to: publicationPath(p.slug), label: c.publications.find(({ slug }) => slug === p.slug)!.topic as string, about: "" })),
+  ];
+  const list = pages.map(({ to, label, about }) => `- ${to} : ${label}${about && `. ${about}`}`).join("\n");
+  const papers = c.publications
+    .map(({ topic, date, slug }) => {
+      const { abstractEn, abstractTr } = getPublication(slug);
+      const abstract = lang === "tr" ? (abstractTr ?? abstractEn) : (abstractEn ?? abstractTr);
+      return [`### ${topic} (${date})`, `Page: ${publicationPath(slug)}`, abstract && `Abstract: ${abstract}`].filter(Boolean).join("\n\n");
+    })
+    .join("\n\n");
+  return {
+    text: `${buildLlmsFullTxt(lang)}\n## Publications in short\n\n${papers}\n\n${homeSections(lang)}\n\n## Articles (general knowledge)\n\n${articles.map((article) => articleAsText(article, lang)).join("\n\n")}\n\n## Pages of the site\n\n${sections.map(({ to, label }) => `- ${to} : ${label}`).join("\n")}\n${list}\n`,
+    links: [...sections, ...pages.map(({ to, label }) => ({ to, label }))],
+  };
 }

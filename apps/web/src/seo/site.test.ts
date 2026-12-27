@@ -3,8 +3,9 @@ import * as en from "../data/content.en";
 import * as tr from "../data/content.tr";
 import { uiText } from "../i18n/ui";
 import { SITE_URL } from "../data/site";
+import { articleTexts } from "../data/articleTexts";
 import { publicationList, publicationsBySlug } from "../data/publications";
-import { buildHead, buildJsonLd, buildLlmsFullTxt, buildLlmsTxt, buildPublicationHead, buildSitemap, pageUrl, publicationUrl } from "./site";
+import { chatKnowledge, buildHead, buildJsonLd, buildLlmsFullTxt, buildLlmsTxt, buildPublicationHead, buildSitemap, pageUrl, publicationUrl } from "./site";
 
 describe("seo/site", () => {
   it("never points at the www host, which only redirects", () => {
@@ -103,6 +104,25 @@ describe("seo/site", () => {
     for (const p of publicationList) {
       expect(buildSitemap()).toContain(`<loc>${publicationUrl(p.slug)}</loc>`);
       expect(buildLlmsTxt()).toContain(publicationUrl(p.slug));
+    }
+  });
+
+  it.each(["en", "tr"] as const)("gives the assistant the whole record and pages in its language (%s)", (lang) => {
+    const { text, links } = chatKnowledge(lang);
+    for (const { bullets } of { en, tr }[lang].experience) for (const bullet of bullets) expect(text).toContain(bullet);
+    for (const { answer } of { en, tr }[lang].faq) expect(text).toContain(answer);
+    const plain = (value: string) => value.replace(/\*\*/g, "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1");
+    for (const { intro, sections, questions } of Object.values(articleTexts[lang])) {
+      for (const line of [...intro, ...sections.map(({ title }) => title), ...questions.map(({ answer }) => answer)]) expect(text).toContain(plain(line));
+    }
+    const { about, layers, security } = uiText[lang];
+    for (const line of [...about.story.paragraphs, ...about.now.items, ...layers.items.map((item) => item.text), ...security.items.map((item) => item.text)]) expect(text).toContain(line);
+    // The made-up events of the moving pictures are no facts
+    for (const line of [layers.returnText, ...layers.items.map((item) => item.event), ...security.scenarios.flatMap(({ events }) => events)]) expect(text).not.toContain(line);
+    expect(new Set(links.map(({ to }) => to)).size).toBe(links.length);
+    for (const { to } of links) {
+      expect(text).toContain(`- ${to} : `);
+      if (!to.startsWith("/publications/")) expect(to.startsWith("/tr")).toBe(lang === "tr");
     }
   });
 });

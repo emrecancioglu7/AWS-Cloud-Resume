@@ -59,6 +59,9 @@ await writeFile(dist("admin.html"), fill("en", '<title>Admin | Emre Çancıoğlu
 await writeFile(dist("sitemap.xml"), ssr.buildSitemap());
 await writeFile(dist("llms.txt"), ssr.buildLlmsTxt());
 await writeFile(dist("llms-full.txt"), ssr.buildLlmsFullTxt());
+// What the assistant answers from (apps/api/src/routes/chat.ts)
+await mkdir(dist("chat/"), { recursive: true });
+for (const lang of ["en", "tr"]) await writeFile(dist(`chat/${lang}.json`), JSON.stringify(ssr.chatKnowledge(lang)));
 await rm(new URL("dist-ssr/", root), { recursive: true, force: true });
 
-console.log(`prerendered + checked ${pages.length} pages; wrote sitemap.xml, llms.txt, llms-full.txt`);
+console.log(`prerendered + checked ${pages.length} pages; wrote sitemap.xml, llms.txt, llms-full.txt, chat/*.json`);

@@ -1,4 +1,5 @@
 import type { APIGatewayProxyHandlerV2 } from "aws-lambda";
+import { handleChat } from "./routes/chat";
 import { handleHealth } from "./routes/health";
 import { handleGetStats, handleHit } from "./routes/stats";
 
@@ -8,6 +9,8 @@ export const handler: APIGatewayProxyHandlerV2 = async (event) => {
       return handleHealth();
     case "POST /hits":
       return handleHit(event);
+    case "POST /chat":
+      return handleChat(event);
     case "GET /stats":
       return handleGetStats(event);
     default:

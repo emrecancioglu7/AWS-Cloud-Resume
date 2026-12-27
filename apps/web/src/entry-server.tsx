@@ -38,6 +38,7 @@ export {
   buildPublicationHead,
   buildServiceHead,
   buildSitemap,
+  chatKnowledge,
   listAddresses,
   listFacts,
   pageFacts,

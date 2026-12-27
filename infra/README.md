@@ -6,7 +6,7 @@ Bu dizindeki Terraform kodu **hiçbir AWS kaynağı oluşturmadan** yazıldı �
 
 - `cognito.tf` — Admin panel için tek kullanıcılı bir Cognito User Pool (self-signup kapalı, TOTP tabanlı MFA zorunlu, SMS MFA yok) + SPA'nın kullanacağı app client.
 - `dynamodb.tf` — Ziyaretçi istatistikleri için tek tablo, on-demand billing mode.
-- `lambda_api.tf` — `apps/api`'deki Lambda handler'ını çalıştıran, HTTP API (API Gateway) üzerinden yayınlayan backend altyapısı (ziyaretçi istatistikleri; `/health` ve `POST /hits` hariç hepsi Cognito JWT authorizer ile korunur).
+- `lambda_api.tf` — `apps/api`'deki Lambda handler'ını çalıştıran, HTTP API (API Gateway) üzerinden yayınlayan backend altyapısı (ziyaretçi istatistikleri; `/health`, `POST /hits` ve `POST /chat` hariç hepsi Cognito JWT authorizer ile korunur).
 - `budget.tf` — aylık $5 eşiğinin %80'i (gerçekleşen) ve %100'ü (tahmini) aşıldığında `admin_email`'e uyarı gönderen ücretsiz bir AWS Budgets alarmı.
 
 ## Apply etmeden önce
@@ -35,6 +35,17 @@ Bu dizindeki Terraform kodu **hiçbir AWS kaynağı oluşturmadan** yazıldı �
 7. `apply` çıktısındaki `api_base_url`'i not edin — frontend'in bu API'ye istek atması için kullanılacak. `GET {api_base_url}/health` auth gerektirmeden `{"status":"ok"}` dönmeli; `GET {api_base_url}/stats` ise geçerli bir Cognito ID token'ı olmadan 401 dönmeli.
 
 `apps/api`'de kod her değiştiğinde `npm run build`'ı tekrar çalıştırıp `terraform apply`'ı yeniden çalıştırmanız gerekir (`source_code_hash` değişikliği algılayıp ilgili Lambda'yı günceller).
+
+## Sitedeki asistanın OpenAI anahtarı
+
+Anahtar Terraform'da, state'te veya depoda **yer almaz**. Değiştirmek için `apps/api` içinde:
+
+```bash
+npm run chat:key       # yeni anahtarı Mac'in Anahtar Zinciri'ne kaydeder (gizli sorar)
+npm run chat:key:aws   # oradan AWS'deki parametreye kopyalar
+```
+
+Lambda anahtarı bellekte tuttuğu için yeni anahtar en geç birkaç saat içinde kullanılır; hemen geçmesi için `terraform apply` ile kod yeniden yüklenebilir. Parametre düz `String` türündedir (`SecureString` bu hesapta çalışmıyor), bu yüzden OpenAI hesabında ön ödemeli bakiye kullanın ve otomatik yüklemeyi kapalı tutun. Asistanı tamamen durdurmanın en hızlı yolu anahtarı OpenAI'da silmektir.
 
 ## Remote state'e geçiş (ileride, opsiyonel)
 
@@ -124,7 +135,7 @@ Bu kullanıcının policy'si, Terraform config'ine yeni bir kaynak türü eklend
 ```
 
 Notlar:
-- `Statements` ve `SsmOpenAiKey` izinleri 2026-12-27'de kaldırılan ekstre özelliği içindi; AWS kaynakları silindi, politikadan çıkarılabilir.
+- `Statements` izni 2026-12-27'de kaldırılan ekstre özelliği içindi, politikadan çıkarılabilir. `SsmOpenAiKey` izni ise **kalmalı**: sitedeki asistanın OpenAI anahtarı `/emrecancioglu-personal-site/openai-api-key` parametresinde durur ve `npm run chat:key:aws` ile yazılır.
 - `logs:DescribeLogGroups` ayrı bir statement'ta çünkü CloudWatch Logs bu işlem için özel bir "hesap geneli" ARN formatı istiyor (`log-group::log-stream:`, boş grup adıyla) — normal log grubu ARN pattern'iyle eşleşmiyor.
 - `iam:ListAttachedRolePolicies` gerekli çünkü Terraform, bir IAM rolü oluşturduktan sonra onun durumunu tam okumak için bunu çağırıyor.
 - `logs:DescribeLogStreams`/`GetLogEvents`/`FilterLogEvents` asıl `terraform apply` için gerekli değil, ama `aws logs tail` ile Lambda loglarını hata ayıklarken kullanışlı — kalıcı olarak bırakıldı.
@@ -136,6 +147,6 @@ Notlar:
 
 - Bu kaynaklar hiçbir GitHub Actions secret'ı veya CI/CD kimlik bilgisi gerektirmez — sadece sizin kendi AWS hesabınızdan elle/lokal olarak apply edilir.
 - `AdministratorAccess` gibi geniş bir IAM politikasıyla apply etmeyin; sadece Cognito, DynamoDB, Lambda, API Gateway ve IAM (rol/politika oluşturma) üzerinde yetkisi olan dar kapsamlı bir IAM kullanıcısı/rolü kullanın.
-- Lambda'nın çalıştığı IAM rolü (`aws_iam_role.api_lambda`) sadece kendi CloudWatch log grubuna yazabilir ve sadece bu tek DynamoDB tablosuna erişebilir — başka hiçbir AWS kaynağına yetkisi yok.
+- Lambda'nın çalıştığı IAM rolü (`aws_iam_role.api_lambda`) sadece kendi CloudWatch log grubuna yazabilir, sadece bu tek DynamoDB tablosuna erişebilir ve sadece OpenAI anahtarının parametresini okuyabilir — başka hiçbir AWS kaynağına yetkisi yok.
 - `/stats` route'u Cognito JWT authorizer ile korunuyor; `cors_allowed_origins` değişkeni varsayılan olarak sadece `emrecancioglu.com` ve yerel geliştirme origin'ine izin veriyor.
 - DynamoDB tablosu, Cognito User Pool ve Lambda/API Gateway ücretsiz katman sınırları içinde kalacak şekilde tasarlandı. `budget.tf` ile aylık $5 eşiğinde bir AWS Budgets alarmı da kurulu — %80 gerçekleşende ve %100 tahmini aşımda `admin_email`'e e-posta gelir.

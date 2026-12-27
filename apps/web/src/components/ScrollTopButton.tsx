@@ -20,7 +20,7 @@ export function ScrollTopButton() {
     <button
       aria-label={uiText[lang].scrollTop}
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-      className={`fixed bottom-6 right-6 z-40 flex h-11 w-11 items-center justify-center rounded-full bg-(--color-accent) text-(--color-bg) shadow-lg transition-opacity hover:opacity-90 ${focusRingOnAccent}`}
+      className={`fixed right-7.5 bottom-23 z-40 flex h-11 w-11 items-center justify-center rounded-full bg-(--color-accent) text-(--color-bg) shadow-lg transition-opacity hover:opacity-90 ${focusRingOnAccent}`}
     >
       <ArrowUp size={20} />
     </button>

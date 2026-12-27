@@ -15,6 +15,8 @@ import { Publication } from "./pages/Publication";
 import { Service } from "./pages/Service";
 
 const AdminApp = lazy(() => import("./pages/admin/AdminApp"));
+// Not in the prerendered pages
+const Chat = import.meta.env.SSR ? null : lazy(() => import("./chat/Chat"));
 
 const homePage: ReactNode = (
   <Layout>
@@ -55,46 +57,53 @@ const articlePage: ReactNode = (
 export default function App() {
   usePageStats();
   return (
-    <Routes>
-      {/* "/" is English, "/tr" Turkish — LanguageProvider reads the language from the path. */}
-      <Route path="/" element={homePage} />
-      <Route path="/tr" element={homePage} />
-      {listPages.flatMap(({ en, tr }) => [en.path, tr.path]).map((path) => (
-        <Route key={path} path={path} element={listPageElement} />
-      ))}
-      <Route path="/projects/:slug" element={projectPage} />
-      <Route path="/tr/projeler/:slug" element={projectPage} />
-      <Route path="/services/:slug" element={servicePage} />
-      <Route path="/tr/hizmetler/:slug" element={servicePage} />
-      {[articleList.en.path, articleList.tr.path].flatMap((path) => [
-        <Route key={path} path={path} element={articleListPage} />,
-        <Route key={`${path}/:slug`} path={`${path}/:slug`} element={articlePage} />,
-      ])}
-      <Route
-        path="/publications/:slug"
-        element={
-          <Layout>
-            <Publication />
-          </Layout>
-        }
-      />
-      <Route
-        path="/admin/*"
-        element={
-          <Suspense fallback={null}>
-            <AdminApp />
-          </Suspense>
-        }
-      />
-      <Route path="/index.html" element={<Navigate to="/" replace />} />
-      <Route
-        path="*"
-        element={
-          <Layout>
-            <NotFound />
-          </Layout>
-        }
-      />
-    </Routes>
+    <>
+      <Routes>
+        {/* "/" is English, "/tr" Turkish — LanguageProvider reads the language from the path. */}
+        <Route path="/" element={homePage} />
+        <Route path="/tr" element={homePage} />
+        {listPages.flatMap(({ en, tr }) => [en.path, tr.path]).map((path) => (
+          <Route key={path} path={path} element={listPageElement} />
+        ))}
+        <Route path="/projects/:slug" element={projectPage} />
+        <Route path="/tr/projeler/:slug" element={projectPage} />
+        <Route path="/services/:slug" element={servicePage} />
+        <Route path="/tr/hizmetler/:slug" element={servicePage} />
+        {[articleList.en.path, articleList.tr.path].flatMap((path) => [
+          <Route key={path} path={path} element={articleListPage} />,
+          <Route key={`${path}/:slug`} path={`${path}/:slug`} element={articlePage} />,
+        ])}
+        <Route
+          path="/publications/:slug"
+          element={
+            <Layout>
+              <Publication />
+            </Layout>
+          }
+        />
+        <Route
+          path="/admin/*"
+          element={
+            <Suspense fallback={null}>
+              <AdminApp />
+            </Suspense>
+          }
+        />
+        <Route path="/index.html" element={<Navigate to="/" replace />} />
+        <Route
+          path="*"
+          element={
+            <Layout>
+              <NotFound />
+            </Layout>
+          }
+        />
+      </Routes>
+      {Chat && (
+        <Suspense fallback={null}>
+          <Chat />
+        </Suspense>
+      )}
+    </>
   );
 }

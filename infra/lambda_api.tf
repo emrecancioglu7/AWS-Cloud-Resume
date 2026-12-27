@@ -61,6 +61,24 @@ resource "aws_iam_role_policy" "api_lambda_dynamodb" {
   })
 }
 
+# Asistanın OpenAI anahtarı: düz String parametre. Değeri Terraform bilmez, `aws ssm put-parameter` ile elle konur
+# (bkz. README); böylece ne state'e ne de depoya girer. Lambda yalnızca bu tek parametreyi okuyabilir.
+data "aws_caller_identity" "current" {}
+
+resource "aws_iam_role_policy" "api_lambda_ssm" {
+  name = "${var.project_name}-api-lambda-ssm"
+  role = aws_iam_role.api_lambda.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = "ssm:GetParameter"
+      Resource = "arn:aws:ssm:${var.aws_region}:${data.aws_caller_identity.current.account_id}:parameter/${var.project_name}/openai-api-key"
+    }]
+  })
+}
+
 # Not: Bu hesaptaki varsayılan Lambda KMS anahtarı (alias/aws/lambda) ortam değişkenlerini
 # decrypt ederken execution role'e rağmen KMSAccessDeniedException veriyor (bu hesaba özgü bir
 # davranış). Ücretli bir customer-managed key kurmak yerine, fonksiyonun hiç ortam değişkeni
@@ -73,7 +91,7 @@ resource "aws_lambda_function" "api" {
   runtime          = "nodejs22.x"
   filename         = data.archive_file.api.output_path
   source_code_hash = data.archive_file.api.output_base64sha256
-  timeout          = 10
+  timeout          = 28 # asistan OpenAI'ı en çok 22 saniye bekler; API Gateway'in kendi sınırı 30
   memory_size      = 256
 
   depends_on = [aws_cloudwatch_log_group.api_lambda]
@@ -111,6 +129,14 @@ resource "aws_apigatewayv2_stage" "default" {
     throttling_rate_limit  = 1
     throttling_burst_limit = 5
   }
+
+  # Sitedeki asistan. Asıl sınırlar kodda (günde 100 soru, kişi başı 10 dakikada 20); bu, sürekli gelen istekleri
+  # Lambda'ya ulaşmadan durdurur.
+  route_settings {
+    route_key              = aws_apigatewayv2_route.chat.route_key
+    throttling_rate_limit  = 1
+    throttling_burst_limit = 5
+  }
 }
 
 resource "aws_apigatewayv2_integration" "lambda" {
@@ -142,6 +168,13 @@ resource "aws_apigatewayv2_route" "health" {
 resource "aws_apigatewayv2_route" "hits" {
   api_id    = aws_apigatewayv2_api.http.id
   route_key = "POST /hits"
+  target    = "integrations/${aws_apigatewayv2_integration.lambda.id}"
+}
+
+# Sitedeki asistan (apps/api/src/routes/chat.ts): herkese açık.
+resource "aws_apigatewayv2_route" "chat" {
+  api_id    = aws_apigatewayv2_api.http.id
+  route_key = "POST /chat"
   target    = "integrations/${aws_apigatewayv2_integration.lambda.id}"
 }
 

@@ -55,6 +55,7 @@ My personal site, **[emrecancioglu.com](https://emrecancioglu.com)**. It started
 | 📝 **Technical articles** | [English](https://emrecancioglu.com/articles) and [Turkish](https://emrecancioglu.com/tr/yazilar), with interactive scenes. Each article is one data entry plus its text in both languages; the lists, sitemap, `llms.txt`, hreflang and structured data follow from it. |
 | 🔐 **Admin API** | Cognito login (SRP + TOTP MFA) → API Gateway HTTP API with a JWT authorizer → one Node 22 Lambda → a single DynamoDB table. |
 | 📊 **Visitor statistics** | The pages report views, clicks and the sections that were read to a throttled public route. A Lambda adds them to daily counters in DynamoDB: no cookies, IP addresses or identifiers. |
+| 🤖 **Site assistant** | Answers visitors' questions in both languages from the site's own content, with links to the pages. The same Lambda calls OpenAI with daily and per-visitor limits; questions are not stored by the site. |
 
 ## 🚀 Deploy pipeline
 
@@ -101,7 +102,7 @@ cd apps/api && npm install && npm run test && npm run build
 3. **API:** exposed it with **API Gateway**, so the database is never reachable directly from the internet.
 4. **CI/CD:** set up **GitHub Actions** to sync the build to S3 and invalidate the CloudFront cache on every push.
 5. **Infrastructure as Code:** moved the backend into **Terraform**, using a least-privilege IAM user.
-6. **Beyond the challenge:** added Cognito auth with MFA, an admin panel with visitor statistics, SSR prerendering with SEO checks, and an AWS Budgets cost alarm. Everything is designed to stay within the free tier.
+6. **Beyond the challenge:** added Cognito auth with MFA, an admin panel with visitor statistics, SSR prerendering with SEO checks, and an AWS Budgets cost alarm. The AWS side is designed to stay within the free tier; the assistant's OpenAI use is prepaid.
 
 > 💡 If you're starting out in the cloud, I highly recommend the [Cloud Resume Challenge](https://cloudresumechallenge.dev/). You learn far more by building it than by reading about it.
 

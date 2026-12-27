@@ -6,7 +6,12 @@
   "scripts": {
     "build": "esbuild src/handler.ts --bundle --platform=node --target=node22 --format=esm --external:@aws-sdk/* --outfile=dist/api/index.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "chat:key": "bash scripts/chat-key.sh",
+    "chat:key:aws": "bash scripts/chat-key-aws.sh",
+    "chat": "node scripts/chat-local.mjs",
+    "chat:check": "node scripts/chat-check.mjs",
+    "chat:suggestions": "node scripts/chat-suggestions.mjs"
   },
   "devDependencies": {
     "@types/aws-lambda": "^8.10.157",
@@ -17,6 +22,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.716.0",
+    "@aws-sdk/client-ssm": "^3.1197.0",
     "@aws-sdk/lib-dynamodb": "^3.716.0"
   }
 }

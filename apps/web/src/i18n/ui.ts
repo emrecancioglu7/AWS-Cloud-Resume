@@ -2,6 +2,8 @@ export const uiText = {
   en: {
     skipToContent: "Skip to content",
     skipSection: "Skip this section",
+    openChat: "Ask the assistant",
+    chatHello: "Hello, do you have a question?",
     nav: {
       sections: "Sections of the page",
       toggleMenu: "Toggle menu",
@@ -607,6 +609,8 @@ export const uiText = {
   tr: {
     skipToContent: "İçeriğe atla",
     skipSection: "Bölümü geç",
+    openChat: "Asistana sorun",
+    chatHello: "Merhaba, bir sorunuz mu var?",
     nav: {
       sections: "Sayfanın bölümleri",
       toggleMenu: "Menüyü aç/kapat",
