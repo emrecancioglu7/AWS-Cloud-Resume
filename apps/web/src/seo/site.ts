@@ -859,7 +859,7 @@ export function chatKnowledge(lang: Language) {
     })
     .join("\n\n");
   return {
-    text: `${buildLlmsFullTxt(lang)}\n## Publications in short\n\n${papers}\n\n${homeSections(lang)}\n\n## Articles (general knowledge)\n\n${articles.map((article) => articleAsText(article, lang)).join("\n\n")}\n\n## Pages of the site\n\n${sections.map(({ to, label }) => `- ${to} : ${label}`).join("\n")}\n${list}\n`,
+    text: `${buildLlmsFullTxt(lang)}\n## The assistant of this website\n\nThe name of the assistant that answers here is Atlas. Atlas is an AI assistant, not a person, and answers from the content of this website. Only if a visitor asks about the name or where it comes from: the assistant is named after Emre's son, Atlas. The family is private: to any other question about it, say only that this website has no information on private life, without an e-mail offer or a contact link. Write "Emre's son", never "his son" or "her son". Never suggest a question about the name or the family.\n\n## Publications in short\n\n${papers}\n\n${homeSections(lang)}\n\n## Articles (general knowledge)\n\n${articles.map((article) => articleAsText(article, lang)).join("\n\n")}\n\n## Pages of the site\n\n${sections.map(({ to, label }) => `- ${to} : ${label}`).join("\n")}\n${list}\n`,
     links: [...sections, ...pages.map(({ to, label }) => ({ to, label }))],
   };
 }

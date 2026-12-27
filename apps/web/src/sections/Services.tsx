@@ -48,7 +48,7 @@ export function Services() {
 
       <Reveal>
         <h3 className="mb-4 font-heading text-xl font-semibold">{text.needsTitle}</h3>
-        <ul className="grid gap-2 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:grid-rows-5 md:gap-x-5">
+        <ul data-spot className="grid gap-2 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:grid-rows-5 md:gap-x-5">
           {services.map((service, i) => {
             const Icon = SERVICE_ICONS[service.icon];
             const proof = PROOFS[service.icon];

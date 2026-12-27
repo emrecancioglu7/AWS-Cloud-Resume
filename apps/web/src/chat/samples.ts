@@ -57,13 +57,13 @@ function buildSamples(lang: Language): Sample[] {
 
   const own: Sample[] = [
     {
-      question: pick("Which projects has Emre worked on?", "Emre hangi projelerde çalıştı?"),
+      question: chatText[lang].questions[0],
       words: pick("project work built portfolio", "proje çalışma geliştirme portföy"),
       text: `${pick("These projects are described in detail on the site:", "Sitede ayrıntılı olarak anlatılan projeler şunlardır:")}\n${bullets(listEntries("projects", lang, content[lang]).map(({ title }) => title))}`,
       links: [{ to: listPage("projects")[lang].path, label: pick("All projects", "Tüm projeler") }],
     },
     {
-      question: pick("Which services are offered?", "Hangi hizmetler sunuluyor?"),
+      question: chatText[lang].questions[1],
       words: pick("service offer consulting help", "hizmet danışmanlık destek sunmak"),
       text: `${pick("Five services are offered to manufacturing plants:", "Üretim tesislerine beş hizmet sunulmaktadır:")}\n${bullets(services.map(({ title }) => title))}`,
       links: [{ to: listPage("services")[lang].path, label: pick("All services", "Tüm hizmetler") }],
@@ -75,7 +75,7 @@ function buildSamples(lang: Language): Sample[] {
       links: [{ to: listPage("publications")[lang].path, label: pick("All publications", "Tüm yayınlar") }],
     },
     {
-      question: pick("How can I get in touch?", "Nasıl iletişime geçebilirim?"),
+      question: chatText[lang].questions[2],
       words: pick("contact mail reach touch", "iletişim posta mail ulaşmak"),
       text: pick("The quickest way is by e-mail. A short description of your need or question is enough.", "En kısa yol e-postadır. İhtiyacınızı veya sorunuzu kısaca yazmanız yeterlidir."),
       links: [{ to: `${home}#contact`, label: pick("Contact", "İletişim") }],

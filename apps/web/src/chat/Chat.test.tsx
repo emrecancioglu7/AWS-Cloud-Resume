@@ -13,6 +13,7 @@ import ChatWindow from "./ChatWindow";
 import { findSample, sampleAnswer } from "./samples";
 import { suggestionsFor } from "./suggestions";
 import { chatText } from "./text";
+import { isUnanswered, topicOf } from "./topic";
 
 const text = chatText.tr;
 
@@ -20,6 +21,7 @@ const fetchMock = vi.fn();
 
 // jsdom does not open dialogs
 beforeEach(() => {
+  sessionStorage.clear();
   // No local assistant: sample answers
   fetchMock.mockReset().mockRejectedValue(new TypeError("Failed to fetch"));
   vi.stubGlobal("fetch", fetchMock);
@@ -46,6 +48,22 @@ describe("Chat", () => {
     expect(screen.getByRole("button", { name: uiText.tr.openChat })).toHaveFocus();
   });
 
+  it("greets once in a visit; the greeting opens the window too", async () => {
+    const hello = () => screen.queryByRole("button", { name: uiText.tr.chatHello });
+    const first = renderWithProviders(<Chat />, { route: "/tr/hizmetler" });
+    fireEvent.click(hello()!);
+    expect(await screen.findByRole("dialog", { name: text.title })).toBeInTheDocument();
+    first.unmount();
+    const second = renderWithProviders(<Chat />, { route: "/tr/hizmetler" });
+    expect(hello()).toBeNull();
+    second.unmount();
+    sessionStorage.clear();
+    renderWithProviders(<Chat />, { route: "/tr/hizmetler" });
+    fireEvent.click(screen.getByRole("button", { name: uiText.tr.closeHello }));
+    expect(hello()).toBeNull();
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
   it("stays out of the hero and the admin panel", () => {
     for (const route of ["/", "/tr", "/admin"]) {
       const { unmount } = renderWithProviders(<Chat />, { route });
@@ -56,7 +74,7 @@ describe("Chat", () => {
 });
 
 describe("ChatWindow", () => {
-  const mood = () => document.querySelector("header .bot")!.getAttribute("class");
+  const mood = () => document.querySelector("header .orb")!.getAttribute("data-mood");
 
   const open = () => renderWithProviders(<ChatWindow isOpen onClose={() => {}} />, { route: "/tr" });
   const wait = () => act(() => vi.advanceTimersByTimeAsync(1000));
@@ -64,11 +82,11 @@ describe("ChatWindow", () => {
   it("answers a suggested question with links, and starts again", async () => {
     vi.useFakeTimers();
     open();
-    fireEvent.click(screen.getByRole("button", { name: "Hangi hizmetler sunuluyor?" }));
+    fireEvent.click(screen.getByRole("button", { name: text.questions[1] }));
     expect(screen.getByText(text.thinking)).toBeInTheDocument();
-    expect(mood()).toContain("bot-thinking");
+    expect(mood()).toBe("thinking");
     await wait();
-    expect(mood()).toContain("bot-happy");
+    expect(mood()).toBe("happy");
     expect(screen.getByRole("log")).toHaveTextContent(tr.services[0].title);
     expect(screen.getByRole("link", { name: "Tüm hizmetler" })).toHaveAttribute("href", "/tr/hizmetler");
     fireEvent.click(screen.getByRole("button", { name: text.restart }));
@@ -84,7 +102,7 @@ describe("ChatWindow", () => {
     expect(input).toHaveValue("");
     await wait();
     expect(screen.getByRole("log")).toHaveTextContent(text.unknown);
-    expect(mood()).toContain("bot-unsure");
+    expect(mood()).toBe("unsure");
     expect(screen.getByRole("link", { name: text.mail })).toHaveAttribute("href", expect.stringContaining(encodeURIComponent("Telefon numarası kaç?")));
   });
 });
@@ -135,6 +153,47 @@ describe("the assistant's answers", () => {
     fireEvent.click(await screen.findByRole("button", { name: text.retry }));
     await waitFor(() => expect(log()).toHaveTextContent("Cevap"));
     expect(screen.queryByText(text.failed)).not.toBeInTheDocument();
+  });
+});
+
+describe("the orb", () => {
+  const to = (...paths: string[]) => ({ text: "", links: paths.map((path) => ({ to: path, label: "" })) });
+
+  it("takes the colour of the subject of the answer, or of the page", () => {
+    expect(topicOf(to("/tr/projeler/kamerayla-is-guvenligi"), "/tr")).toBe("safety");
+    expect(topicOf(to("/services/energy-analytics"), "/")).toBe("energy");
+    expect(topicOf(to("/tr#security"), "/tr")).toBe("network");
+    expect(topicOf(to("/tr#resume", "/publications/ecg-fpga-digital-filter-design-2020"), "/tr")).toBe("reading");
+    expect(topicOf(to(), "/tr/yazilar/oee-nedir")).toBe("reading");
+    expect(topicOf(to("/tr#contact"), "/tr")).toBeUndefined();
+  });
+
+  it("knows when the site had no answer", () => {
+    const answer = (text: string, canMail = true) => isUnanswered({ ...to("/tr#contact"), text, canMail });
+    for (const text of ["Sitede telefon numarası bilgisi bulunmuyor.", "Sitede bu konuda bilgi yok.", "Bu bilgi sitede yer almıyor.", "The site does not list Emre’s phone number.", "I can’t accept a job offer."]) expect(answer(text)).toBe(true);
+    expect(answer("Emre'ye e-posta ile ulaşabilirsiniz.")).toBe(false);
+    expect(answer("Skor makineyi durdurmaz; bu sitede belirtilmiyor.", false)).toBe(false);
+  });
+
+  it("shows what the assistant is doing", async () => {
+    renderWithProviders(<ChatWindow isOpen onClose={() => {}} />, { route: "/tr" });
+    const mood = () => document.querySelector(".orb-place .orb")?.getAttribute("data-mood");
+    expect(mood()).toBe("idle");
+    fetchMock.mockResolvedValueOnce(Response.json({ text: "Sitede bu konuda bilgi yok.", links: [], next: [], canMail: true }));
+    fireEvent.click(screen.getByRole("button", { name: text.questions[0] }));
+    expect(mood()).toBe("thinking");
+    await waitFor(() => expect(mood()).toBe("unsure"));
+    // The one in the title, and the copy that glides
+    expect(document.querySelectorAll(".orb")).toHaveLength(2);
+  });
+
+  it("points at the place of a link, and is still there on wide screens", async () => {
+    const onShow = vi.fn();
+    fetchMock.mockResolvedValueOnce(Response.json({ text: "Cevap", links: [{ to: "/tr#security", label: "Siber Güvenlik" }], next: [], canMail: false }));
+    renderWithProviders(<ChatWindow isOpen onClose={() => {}} onShow={onShow} />, { route: "/tr" });
+    fireEvent.click(screen.getByRole("button", { name: text.questions[0] }));
+    fireEvent.click(await screen.findByRole("link", { name: "Siber Güvenlik" }));
+    expect(onShow).toHaveBeenCalledWith("/tr#security");
   });
 });
 

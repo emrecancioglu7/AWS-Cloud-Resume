@@ -24,6 +24,7 @@ export function Contact() {
           <Stage className="mx-auto mb-6 aspect-[540/424] max-w-xl">{() => <ContactScene />}</Stage>
         </div>
         <a
+          data-spot
           href={mailto(profile.email, text.subject, text.body)}
           className={`inline-flex min-h-12 items-center gap-2.5 rounded-full bg-(--color-accent) px-7 font-medium text-(--color-bg) hover:bg-(--color-accent-strong) ${focusRingOnAccent}`}
         >

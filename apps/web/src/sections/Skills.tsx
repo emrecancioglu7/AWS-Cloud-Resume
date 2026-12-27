@@ -44,23 +44,25 @@ export function Skills() {
       <SectionHeading title={ui.skills.title} description={ui.skills.description} />
       <p className="-mt-4 mb-8 text-center text-sm text-(--color-text-muted)">{ui.skills.hint}</p>
 
-      <RevealGroup className="grid gap-5 lg:grid-cols-2">
-        {areas.map(({ index, category }) => (
-          <RevealItem key={category.name}>
-            <SkillArea
-              index={index}
-              area={category}
-              uses={skillUses[index]}
-              open={open?.area === index && isUsed(skillUses[index][open.skill]) ? open.skill : null}
-              onOpen={(skill) => handleOpen(index, skill)}
-              onShowOnMap={() => {
-                setPicked(open ? (skillUses[open.area][open.skill].topic ?? null) : null);
-                mapRef.current?.scrollIntoView();
-              }}
-            />
-          </RevealItem>
-        ))}
-      </RevealGroup>
+      <div data-spot>
+        <RevealGroup className="grid gap-5 lg:grid-cols-2">
+          {areas.map(({ index, category }) => (
+            <RevealItem key={category.name}>
+              <SkillArea
+                index={index}
+                area={category}
+                uses={skillUses[index]}
+                open={open?.area === index && isUsed(skillUses[index][open.skill]) ? open.skill : null}
+                onOpen={(skill) => handleOpen(index, skill)}
+                onShowOnMap={() => {
+                  setPicked(open ? (skillUses[open.area][open.skill].topic ?? null) : null);
+                  mapRef.current?.scrollIntoView();
+                }}
+              />
+            </RevealItem>
+          ))}
+        </RevealGroup>
+      </div>
 
       <Reveal>
         <dl className="mt-5 grid gap-x-10 gap-y-4 rounded-2xl border border-(--color-border) px-5 py-4 md:grid-cols-[1fr_auto] md:px-6">

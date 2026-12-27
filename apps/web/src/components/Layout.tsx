@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { Nav } from "./Nav";
-import { ScrollTopButton } from "./ScrollTopButton";
 import { ScrollProgressBar } from "./ScrollProgressBar";
 import { useLanguage } from "../i18n/LanguageContext";
 import { uiText } from "../i18n/ui";
@@ -23,7 +22,6 @@ export function Layout({ children }: { children: ReactNode }) {
       <main id="main-content" className="lg:pl-24">
         {children}
       </main>
-      <ScrollTopButton />
     </div>
   );
 }

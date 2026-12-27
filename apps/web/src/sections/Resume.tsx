@@ -70,7 +70,7 @@ export function Resume() {
             {text.download}
           </a>
         </p>
-        <div ref={listRef} role="tablist" aria-label={text.title} onKeyDown={handleKeyDown} className="mb-10 flex flex-wrap justify-center gap-2">
+        <div ref={listRef} data-spot role="tablist" aria-label={text.title} onKeyDown={handleKeyDown} className="mb-10 flex flex-wrap justify-center gap-2">
           {TABS.map((tab) => {
             const Icon = TAB_ICONS[tab];
             const isActive = tab === active;

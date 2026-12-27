@@ -33,7 +33,7 @@ export function About() {
     <section id="about" className="mx-auto max-w-6xl px-6 py-24">
       <SectionHeading title={text.title} description={text.description} gathers />
 
-      <div className="grid items-center gap-8 md:grid-cols-[328px_1fr] md:gap-12">
+      <div data-spot className="grid items-center gap-8 md:grid-cols-[328px_1fr] md:gap-12">
         <Reveal className="flex justify-center">
           <Portrait name={profile.name} fields={text.orbit} lit={pointed ? orbitOf[pointed] : undefined} />
         </Reveal>
