@@ -75,9 +75,9 @@ jobs:
             --content-type "text/html; charset=utf-8" --cache-control "no-cache"
 
           # The same page at "/tr/", which would be a 404 otherwise: its script leads visitors to "/tr" and its
-          # canonical leads search engines there. `s3 cp` takes a trailing slash for a folder, so s3api is used.
-          aws s3api put-object --bucket "$BUCKET" --key "tr/" --body dist/tr.html --acl private \
-            --content-type "text/html; charset=utf-8" --cache-control "no-cache" > /dev/null
+          # canonical leads search engines there. The S3 website endpoint answers "/tr/" with tr/index.html.
+          aws s3 cp dist/tr.html "s3://$BUCKET/tr/index.html" --acl private \
+            --content-type "text/html; charset=utf-8" --cache-control "no-cache"
 
           # The lists of services, projects and publications, also at extensionless keys.
           for key in services projects publications tr/hizmetler tr/projeler tr/yayinlar; do
