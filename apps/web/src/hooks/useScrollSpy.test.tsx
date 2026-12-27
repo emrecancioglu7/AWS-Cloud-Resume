@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { vi, afterEach, beforeEach, describe, expect, it } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 import { useScrollSpy } from "./useScrollSpy";
 
@@ -60,9 +60,34 @@ describe("useScrollSpy", () => {
     expect(result.current).toBe("one");
   });
 
+  it("between two sections, keeps the one that was scrolled past", () => {
+    const { result } = renderHook(() => useScrollSpy(["one", "two"]));
+    const observer = FakeIntersectionObserver.instances[0];
+    const one = document.getElementById("one")!;
+    const two = document.getElementById("two")!;
+    one.getBoundingClientRect = () => ({ top: -900 }) as DOMRect;
+    two.getBoundingClientRect = () => ({ top: 2000 }) as DOMRect;
+
+    act(() => observer.callback([entry(two, 0.5)], observer as unknown as IntersectionObserver));
+    expect(result.current).toBe("two");
+    act(() => observer.callback([entry(two, 0)], observer as unknown as IntersectionObserver));
+    expect(result.current).toBe("one");
+  });
+
   it("falls back to the requested id when no matching element exists on the page", () => {
     const { result } = renderHook(() => useScrollSpy(["missing"]));
     expect(result.current).toBe("missing");
     expect(FakeIntersectionObserver.instances).toHaveLength(0);
+  });
+
+  it("finds the sections of a page that opens later", () => {
+    document.body.innerHTML = "";
+    const observe = vi.spyOn(window.IntersectionObserver.prototype, "observe");
+    const { rerender } = renderHook(({ page }) => useScrollSpy(["one"], page), { initialProps: { page: "/services/x" } });
+    expect(observe).not.toHaveBeenCalled();
+    document.body.innerHTML = '<section id="one"></section>';
+    rerender({ page: "/" });
+    expect(observe).toHaveBeenCalledWith(document.getElementById("one"));
+    observe.mockRestore();
   });
 });

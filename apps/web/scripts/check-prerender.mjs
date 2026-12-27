@@ -22,8 +22,8 @@ function attr(html, pattern) {
   return html.match(pattern)?.[1];
 }
 
-// facts: pageFacts(lang) or publicationFacts(slug) from src/seo/site.ts. Optional fields:
-// requiredMeta (meta names that must be present), minTextChars (overrides MIN_TEXT_CHARS),
+// facts: pageFacts(lang), publicationFacts(slug), serviceFacts(path) or projectFacts(path) from src/seo/site.ts. Optional fields:
+// requiredTypes (JSON-LD types, instead of the home page's), requiredMeta (meta names that must be present), minTextChars (overrides MIN_TEXT_CHARS),
 // resumePdfUrl (a link that must be present). Returns a list of problems (empty = OK).
 export function checkPrerenderedPage(html, facts) {
   const problems = [];
@@ -50,7 +50,7 @@ export function checkPrerenderedPage(html, facts) {
       const types = (JSON.parse(jsonLd)["@graph"] ?? []).map((node) => node["@type"]);
       const parsed = JSON.parse(jsonLd);
       const nodeTypes = parsed["@graph"] ? types : [parsed["@type"]];
-      const expected = facts.requiredMeta ? ["ScholarlyArticle"] : ["ProfilePage", "Person"];
+      const expected = facts.requiredTypes ?? ["ProfilePage", "Person"];
       for (const type of expected) if (!nodeTypes.includes(type)) problems.push(`JSON-LD has no ${type}`);
     } catch (e) {
       problems.push(`JSON-LD is not valid JSON (${e.message})`);

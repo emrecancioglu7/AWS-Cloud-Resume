@@ -1,5 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { projectAt, projectPath } from "../data/projectPages";
+import { serviceAt, servicePath } from "../data/servicePages";
 
 export type Language = "en" | "tr";
 
@@ -18,7 +20,7 @@ export function langPath(lang: Language) {
 // in the URL and fall back to the last explicit choice.
 function langFromPath(pathname: string): Language | null {
   if (pathname === "/tr" || pathname.startsWith("/tr/")) return "tr";
-  if (pathname === "/") return "en";
+  if (pathname === "/" || pathname.startsWith("/services/") || pathname.startsWith("/projects/")) return "en";
   return null;
 }
 
@@ -50,9 +52,13 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       // Storage can be unavailable (private mode) — the URL still carries the language.
     }
     setFallbackLang(next);
+    // A service or project page has a counterpart in the other language; everything else goes to the home page.
+    const service = serviceAt(pathname);
+    const project = projectAt(pathname);
+    const path = service ? servicePath(service.page, next) : project ? projectPath(project.page, next) : langPath(next);
     // window.location.hash rather than useLocation's: Nav's scroll-spy updates the hash via
     // history.replaceState, which the router doesn't observe.
-    if (urlLang !== null && next !== urlLang) navigate({ pathname: langPath(next), hash: window.location.hash });
+    if (urlLang !== null && next !== urlLang) navigate({ pathname: path, hash: window.location.hash });
   };
 
   const toggleLang = () => setLang(lang === "en" ? "tr" : "en");

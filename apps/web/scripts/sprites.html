@@ -1,0 +1,17 @@
+<!doctype html>
+<!-- Used by render-sprites.mjs: renders the plant's machines as pictures and sends them back. -->
+<body>
+  <script type="module">
+    import { loadEnvironment } from "/src/three/environment.ts";
+    import { renderSprites } from "/src/three/plant/sprites.ts";
+
+    const only = new URLSearchParams(location.search).get("only")?.split(",");
+    const pictures = [];
+    try {
+      renderSprites(await loadEnvironment("/src/three/environment.webp"), 46, (name, theme, picture, frame) => pictures.push({ name, theme, frame, data: picture.toDataURL("image/webp", 0.86).split(",")[1] }), only);
+      await fetch("/result", { method: "POST", body: JSON.stringify({ pictures }) });
+    } catch (error) {
+      await fetch("/result", { method: "POST", body: JSON.stringify({ error: error.stack }) });
+    }
+  </script>
+</body>

@@ -26,11 +26,18 @@ export {
   buildHead,
   buildLlmsFullTxt,
   buildLlmsTxt,
+  buildNotFoundHead,
+  buildProjectHead,
   buildPublicationHead,
+  buildServiceHead,
   buildSitemap,
   pageFacts,
   pagePath,
+  projectAddresses,
+  projectFacts,
   publicationFacts,
   publicationSlugs,
+  serviceAddresses,
+  serviceFacts,
 } from "./seo/site";
 export { publicationPath } from "./data/publications";

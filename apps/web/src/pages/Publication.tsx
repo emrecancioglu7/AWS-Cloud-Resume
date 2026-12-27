@@ -1,10 +1,11 @@
 import { useEffect } from "react";
-import { Link, Navigate, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { Footer } from "../components/Footer";
 import { useContent } from "../data/useContent";
 import { citation, pageRange, publicationsBySlug, type Publication as PublicationData } from "../data/publications";
 import { langPath } from "../i18n/LanguageContext";
+import { NotFound } from "./NotFound";
 import { focusRing } from "../styles/focusRing";
 
 function Abstract({ heading, text, lang }: { heading: string; text: string; lang: "en" | "tr" }) {
@@ -37,7 +38,7 @@ export function Publication() {
     };
   }, [p]);
 
-  if (!p) return <Navigate to="/" replace />;
+  if (!p) return <NotFound />;
 
   const abstracts: { heading: string; text: string; lang: "en" | "tr" }[] = [];
   if (p.abstractEn) abstracts.push({ heading: t.abstractEn, text: p.abstractEn, lang: "en" });
@@ -51,7 +52,7 @@ export function Publication() {
     <>
       <article className="mx-auto max-w-3xl px-6 py-24">
         <Link
-          to={{ pathname: langPath(lang), hash: "#resume" }}
+          to={{ pathname: langPath(lang), hash: "#publications" }}
           className={`mb-10 inline-flex items-center gap-2 rounded text-sm text-(--color-text-muted) hover:text-(--color-accent) ${focusRing}`}
         >
           <ArrowLeft size={16} /> {t.backToResume}

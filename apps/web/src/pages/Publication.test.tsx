@@ -3,7 +3,6 @@ import { screen, within } from "@testing-library/react";
 import { renderWithProviders } from "../test/test-utils";
 import App from "../App";
 import { publicationList, publicationPath, publicationsBySlug } from "../data/publications";
-import { profile } from "../data/content.en";
 import { uiText } from "../i18n/ui";
 
 vi.mock("../lib/visitorCounter", () => ({ fetchVisitorCount: () => Promise.resolve(1) }));
@@ -40,10 +39,10 @@ describe("Publication page", () => {
     expect(headings.indexOf(uiText.tr.publication.abstractTr)).toBeLessThan(headings.indexOf(uiText.tr.publication.abstractEn));
   });
 
-  it("sends an unknown slug back to the home page", () => {
+  it("says so when a publication does not exist", () => {
     renderWithProviders(<App />, { route: "/publications/does-not-exist" });
 
-    expect(screen.getByRole("heading", { level: 1, name: profile.name })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Page not found" })).toBeInTheDocument();
   });
 
   it("has a page for every publication", () => {

@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- Used by render-environment.mjs: renders the reflections of the 3D plant and prints them as an image data URL.
+     The picture holds the six faces side by side; below them the same at half the size for rougher surfaces, and so on. -->
+<body>
+  <script type="module">
+    import { PMREMGenerator, WebGLRenderer } from "three";
+    import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+    import { ENVIRONMENT_LEVELS, ENVIRONMENT_MAX, ENVIRONMENT_SIZE } from "/src/three/environment.ts";
+
+    const renderer = new WebGLRenderer();
+    const { texture } = new PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04);
+    const sizes = texture.mipmaps.map(({ width }) => width);
+    if (sizes[0] !== ENVIRONMENT_SIZE || sizes.length !== ENVIRONMENT_LEVELS) throw new Error(`Unexpected levels: ${sizes}`);
+    const gl = renderer.getContext();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, gl.createFramebuffer());
+    const canvas = Object.assign(document.createElement("canvas"), { width: sizes[0] * 6, height: sizes.reduce((a, b) => a + b) });
+    const ctx = canvas.getContext("2d");
+    let brightest = 0;
+    let top = 0;
+    sizes.forEach((size, level) => {
+      // three.js reads loaded cube textures mirrored in x, so left and right trade places here
+      for (let face = 0; face < 6; face++) {
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_CUBE_MAP_POSITIVE_X + [1, 0, 2, 3, 4, 5][face], renderer.properties.get(texture).__webglTexture, level);
+        const light = new Float32Array(size * size * 4);
+        gl.readPixels(0, 0, size, size, gl.RGBA, gl.FLOAT, light);
+        const image = ctx.createImageData(size, size);
+        light.forEach((value, i) => {
+          if (i % 4 < 3) brightest = Math.max(brightest, value);
+          const x = (i >> 2) % size;
+          image.data[i + (size - 1 - 2 * x) * 4] = i % 4 === 3 ? 255 : Math.round(Math.cbrt(Math.min(Math.max(value, 0) / ENVIRONMENT_MAX, 1)) * 255);
+        });
+        ctx.putImageData(image, face * size, top);
+      }
+      top += size;
+    });
+    document.body.innerHTML = `<pre>brightest=${brightest.toFixed(1)} error=${gl.getError()} ${canvas.toDataURL("image/webp", 0.92)}</pre>`;
+  </script>
+</body>

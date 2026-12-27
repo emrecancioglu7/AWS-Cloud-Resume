@@ -3,7 +3,10 @@
 // for the production HTML/sitemap/llms.txt, and by vite.config.ts to fill the head in dev.
 import * as en from "../data/content.en.ts";
 import * as tr from "../data/content.tr.ts";
-import { LAST_UPDATED, SITE_URL } from "../data/site.ts";
+import { LAST_UPDATED, PROJECTS_UPDATED, PUBLICATIONS_UPDATED, RESUME_PDF_UPDATED, SERVICES_UPDATED, SITE_URL } from "../data/site.ts";
+import { projectAt, projectPages, projectPath, type ProjectPage } from "../data/projectPages.ts";
+import { serviceAt, servicePages, servicePath, type ServicePage } from "../data/servicePages.ts";
+import { uiText } from "../i18n/ui.ts";
 import { citation, mscThesis, pageRange, publicationList, publicationPath, publicationsBySlug, type Publication } from "../data/publications.ts";
 
 const content = { en, tr };
@@ -55,8 +58,62 @@ export function publicationFacts(slug: string) {
     url: publicationUrl(slug),
     alternates: [] as string[],
     requiredText: [p.title, "Emre Çancıoğlu"],
+    requiredTypes: ["ScholarlyArticle"],
     requiredMeta: ["citation_title", "citation_author", "citation_publication_date"],
     minTextChars: 300,
+  };
+}
+
+export function serviceUrl(page: ServicePage, lang: Language) {
+  return `${SITE_URL}${servicePath(page, lang)}`;
+}
+
+export const serviceAddresses = servicePages.flatMap((page) => languages.map((lang) => servicePath(page, lang)));
+
+function getService(path: string) {
+  const found = serviceAt(path);
+  if (!found) throw new Error(`No service page at "${path}"`);
+  const { page, lang } = found;
+  return { page, lang, text: page[lang], service: content[lang].services.find((s) => s.icon === page.icon)! };
+}
+
+// Same idea as pageFacts, for a service page.
+export function serviceFacts(path: string) {
+  const { page, lang, text, service } = getService(path);
+  return {
+    lang,
+    url: serviceUrl(page, lang),
+    alternates: languages.map((l) => serviceUrl(page, l)),
+    requiredText: [service.title, text.intro, ...text.questions.map((q) => q.answer)],
+    requiredTypes: ["Service", "FAQPage", "BreadcrumbList", "Person"],
+    minTextChars: 1500,
+  };
+}
+
+export function projectUrl(page: ProjectPage, lang: Language) {
+  return `${SITE_URL}${projectPath(page, lang)}`;
+}
+
+export const projectAddresses = projectPages.flatMap((page) => languages.map((lang) => projectPath(page, lang)));
+
+function getProject(path: string) {
+  const found = projectAt(path);
+  if (!found) throw new Error(`No project page at "${path}"`);
+  const { page, lang } = found;
+  const modules = uiText[lang].platform.groups.flatMap((g) => [...g.modules]);
+  return { page, lang, text: page[lang], name: modules.find((m) => m.id === page.id)!.name };
+}
+
+// Same idea as pageFacts, for a project page.
+export function projectFacts(path: string) {
+  const { page, lang, text, name } = getProject(path);
+  return {
+    lang,
+    url: projectUrl(page, lang),
+    alternates: languages.map((l) => projectUrl(page, l)),
+    requiredText: [name, text.intro, ...text.questions.map((q) => q.answer)],
+    requiredTypes: ["CreativeWork", "FAQPage", "BreadcrumbList", "Person"],
+    minTextChars: 1200,
   };
 }
 
@@ -112,6 +169,10 @@ export function buildJsonLd(lang: Language) {
         recognizedBy: { "@type": "Organization", name: cert.issuer },
       })),
     ],
+    makesOffer: c.services.map((service) => ({
+      "@type": "Offer",
+      itemOffered: { "@type": "Service", name: service.title, description: service.description, url: serviceUrl(servicePages.find((page) => page.icon === service.icon)!, lang) },
+    })),
     sameAs: Object.values(c.profile.social),
   };
 
@@ -152,11 +213,23 @@ export function buildJsonLd(lang: Language) {
         dateModified: LAST_UPDATED,
         mainEntity: { "@id": PERSON_ID },
       },
+      {
+        "@type": "FAQPage",
+        "@id": `${url}#faq`,
+        inLanguage: lang,
+        isPartOf: { "@id": WEBSITE_ID },
+        author: { "@id": PERSON_ID },
+        mainEntity: c.faq.map(questionNode),
+      },
       person,
       ...articles,
       thesis,
     ],
   };
+}
+
+function questionNode({ question, answer }: { question: string; answer: string }) {
+  return { "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: answer } };
 }
 
 // Full ScholarlyArticle for one publication; the resume pages embed all five, each publication
@@ -237,6 +310,94 @@ export function buildPublicationHead(slug: string) {
   ].join("\n    ");
 }
 
+// What the pages of services and projects have in common: their questions, their place in the site and the person
+function detailNodes(lang: Language, url: string, name: string, parent: { name: string; hash: string }, questions: readonly { question: string; answer: string }[], updated: string) {
+  const { profile, experience } = content[lang];
+  const crumbs = [
+    { name: profile.name, item: pageUrl(lang) },
+    { name: parent.name, item: `${pageUrl(lang)}${parent.hash}` },
+    { name, item: url },
+  ];
+  return [
+    { "@type": "FAQPage", "@id": `${url}#faq`, url, inLanguage: lang, isPartOf: { "@id": WEBSITE_ID }, dateModified: updated, mainEntity: questions.map(questionNode) },
+    { "@type": "BreadcrumbList", itemListElement: crumbs.map((crumb, i) => ({ "@type": "ListItem", position: i + 1, ...crumb })) },
+    { "@type": "Person", "@id": PERSON_ID, name: profile.name, jobTitle: experience[0].title, url: `${SITE_URL}/` },
+  ];
+}
+
+export function buildServiceJsonLd(path: string) {
+  const { page, lang, text, service } = getService(path);
+  const url = serviceUrl(page, lang);
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "Service", "@id": `${url}#service`, url, name: service.title, serviceType: service.title, description: text.intro, provider: { "@id": PERSON_ID } },
+      ...detailNodes(lang, url, service.title, { name: uiText[lang].services.title, hash: "#services" }, text.questions, SERVICES_UPDATED),
+    ],
+  };
+}
+
+export function buildProjectJsonLd(path: string) {
+  const { page, lang, text, name } = getProject(path);
+  const url = projectUrl(page, lang);
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      // Contributor, not creator: some of the projects are the work of a team
+      { "@type": "CreativeWork", "@id": `${url}#project`, url, name, headline: text.seoTitle, description: text.intro, inLanguage: lang, contributor: { "@id": PERSON_ID } },
+      ...detailNodes(lang, url, name, { name: uiText[lang].platform.title, hash: "#platform" }, text.questions, PROJECTS_UPDATED),
+    ],
+  };
+}
+
+// Head for a page of its own that exists in both languages: `paths` are its addresses.
+function detailHead(lang: Language, paths: Record<Language, string>, text: { seoTitle: string; intro: string }, jsonLd: object) {
+  const { seo, profile } = content[lang];
+  const urls = { en: `${SITE_URL}${paths.en}`, tr: `${SITE_URL}${paths.tr}` };
+  const url = urls[lang];
+  const title = escapeAttr(`${text.seoTitle} | ${profile.name}`);
+  const description = escapeAttr(truncate(text.intro, 160));
+  const image = `${SITE_URL}${seo.ogImage}`;
+  return [
+    `<title>${title}</title>`,
+    `<meta name="description" content="${description}" />`,
+    `<meta name="author" content="${escapeAttr(profile.name)}" />`,
+    `<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />`,
+    `<link rel="canonical" href="${url}" />`,
+    ...languages.map((l) => `<link rel="alternate" hreflang="${l}" href="${urls[l]}" />`),
+    `<link rel="alternate" hreflang="x-default" href="${urls.en}" />`,
+    `<meta property="og:type" content="website" />`,
+    `<meta property="og:site_name" content="${escapeAttr(profile.name)}" />`,
+    `<meta property="og:title" content="${title}" />`,
+    `<meta property="og:description" content="${description}" />`,
+    `<meta property="og:url" content="${url}" />`,
+    `<meta property="og:locale" content="${seo.locale}" />`,
+    `<meta property="og:image" content="${image}" />`,
+    `<meta property="og:image:width" content="1200" />`,
+    `<meta property="og:image:height" content="630" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:title" content="${title}" />`,
+    `<meta name="twitter:description" content="${description}" />`,
+    `<meta name="twitter:image" content="${image}" />`,
+    `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, "\\u003c")}</script>`,
+  ].join("\n    ");
+}
+
+export function buildServiceHead(path: string) {
+  const { page, lang, text } = getService(path);
+  return detailHead(lang, { en: servicePath(page, "en"), tr: servicePath(page, "tr") }, text, buildServiceJsonLd(path));
+}
+
+export function buildProjectHead(path: string) {
+  const { page, lang, text } = getProject(path);
+  return detailHead(lang, { en: projectPath(page, "en"), tr: projectPath(page, "tr") }, text, buildProjectJsonLd(path));
+}
+
+// dist/404.html. Also what /admin gets from CloudFront below its known addresses, so it must load the app.
+export function buildNotFoundHead() {
+  return [`<title>${uiText.en.notFound.title} | Emre Çancıoğlu</title>`, `<meta name="robots" content="noindex" />`].join("\n    ");
+}
+
 export function buildHead(lang: Language) {
   const c = content[lang];
   const url = pageUrl(lang);
@@ -288,12 +449,19 @@ export function buildSitemap() {
   const pages = languages.map(
     (l) => `  <url>\n    <loc>${pageUrl(l)}</loc>\n    <lastmod>${LAST_UPDATED}</lastmod>\n${alternates}\n  </url>`,
   );
-  const pdfs = languages.map((l) => `  <url>\n    <loc>${SITE_URL}${content[l].profile.resumePdfUrl}</loc>\n    <lastmod>${LAST_UPDATED}</lastmod>\n  </url>`);
-  const papers = publicationSlugs.map((slug) => `  <url>\n    <loc>${publicationUrl(slug)}</loc>\n    <lastmod>${LAST_UPDATED}</lastmod>\n  </url>`);
+  const inBothLanguages = (urlIn: (lang: Language) => string, updated: string) =>
+    languages.map((l) => {
+      const links = [...languages.map((other) => [other, other] as const), ["x-default", "en"] as const];
+      return `  <url>\n    <loc>${urlIn(l)}</loc>\n    <lastmod>${updated}</lastmod>\n${links.map(([code, to]) => `    <xhtml:link rel="alternate" hreflang="${code}" href="${urlIn(to)}" />`).join("\n")}\n  </url>`;
+    });
+  const services = servicePages.flatMap((page) => inBothLanguages((l) => serviceUrl(page, l), SERVICES_UPDATED));
+  const projects = projectPages.flatMap((page) => inBothLanguages((l) => projectUrl(page, l), PROJECTS_UPDATED));
+  const pdfs = languages.map((l) => `  <url>\n    <loc>${SITE_URL}${content[l].profile.resumePdfUrl}</loc>\n    <lastmod>${RESUME_PDF_UPDATED}</lastmod>\n  </url>`);
+  const papers = publicationSlugs.map((slug) => `  <url>\n    <loc>${publicationUrl(slug)}</loc>\n    <lastmod>${PUBLICATIONS_UPDATED}</lastmod>\n  </url>`);
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${[...pages, ...papers, ...pdfs].join("\n")}
+${[...pages, ...services, ...projects, ...papers, ...pdfs].join("\n")}
 </urlset>
 `;
 }
@@ -309,9 +477,23 @@ ${c.profile.name} (also written "Emre Cancioglu") is a ${c.experience[0].title} 
 
 ## Pages
 
-- [Resume website (English)](${pageUrl("en")}): experience, skills, awards, publications, certifications, education
+- [Resume website (English)](${pageUrl("en")}): experience, projects, services, skills, awards, publications, certifications, education, frequently asked questions
 - [Özgeçmiş (Türkçe)](${pageUrl("tr")}): the same resume in Turkish
-- [Full resume as plain text](${SITE_URL}/llms-full.txt): every section of the English resume in Markdown
+- [Full resume as plain text](${SITE_URL}/llms-full.txt): the resume, services, projects and frequently asked questions in English, in Markdown
+
+## Services
+
+${c.services.map((s) => `- [${s.title}](${serviceUrl(servicePages.find((page) => page.icon === s.icon)!, "en")}): ${s.description}`).join("\n")}
+
+## Projects
+
+${uiText.en.platform.description.split(" Select")[0]}
+
+${uiText.en.platform.groups.map((g) => `- [${g.name}](${pageUrl("en")}#platform): ${g.modules.map((m) => m.name).join(", ")}`).join("\n")}
+
+Featured projects:
+
+${projectPages.map((page) => `- [${page.en.seoTitle}](${projectUrl(page, "en")}): ${page.en.intro}`).join("\n")}
 
 ## Publications
 
@@ -348,6 +530,48 @@ export function buildLlmsFullTxt() {
       c.experience.map((e) => `### ${e.title} — ${e.company}\n\n${e.date}\n\n${e.bullets.map((b) => `- ${b}`).join("\n")}`).join("\n\n"),
     ),
     section("Skills", c.skillCategories.map((cat) => `- **${cat.name}:** ${cat.skills.join(", ")}`).join("\n")),
+    section(
+      "Services",
+      c.services
+        .map((s) => {
+          const page = servicePages.find(({ icon }) => icon === s.icon)!;
+          const { intro, signs, steps, project, metric, questions } = page.en;
+          const example = project.map((line, i) => `- ${uiText.en.services.process[i].title}: ${i === 3 && metric ? `${metric} ` : ""}${line}`);
+          return [
+            `### ${s.title}`,
+            `Page: ${serviceUrl(page, "en")}`,
+            intro,
+            `When it is needed:\n${signs.map((item) => `- ${item}`).join("\n")}`,
+            `What is done:\n${steps.map((item) => `- ${item}`).join("\n")}`,
+            `Example project:\n${example.join("\n")}`,
+            ...questions.map((q) => `**${q.question}** ${q.answer}`),
+          ].join("\n\n");
+        })
+        .join("\n\n"),
+    ),
+    section(
+      "Projects: The Factory Platform",
+      `${uiText.en.platform.description.split(" Select")[0]}\n\n${uiText.en.platform.groups.flatMap((g) => g.modules.map((m) => `### ${m.name} (${g.name})\n\n${m.story.map((line, i) => `- ${uiText.en.platform.steps[i]}: ${line}`).join("\n")}`)).join("\n\n")}`,
+    ),
+    section(
+      "Featured Projects in Detail",
+      projectPages
+        .map((page) => {
+          const { seoTitle, intro, role, project, metric, steps, decisions, questions } = page.en;
+          return [
+            `### ${seoTitle}`,
+            `Page: ${projectUrl(page, "en")}`,
+            intro,
+            `Role: ${role}`,
+            project.map((line, i) => `- ${uiText.en.services.process[i].title}: ${i === 3 && metric ? `${metric} ` : ""}${line}`).join("\n"),
+            `How it works:\n${steps.map((item) => `- ${item}`).join("\n")}`,
+            `Design decisions:\n${decisions.map((d) => `- ${d.title}: ${d.text}`).join("\n")}`,
+            ...questions.map((q) => `**${q.question}** ${q.answer}`),
+          ].join("\n\n");
+        })
+        .join("\n\n"),
+    ),
+    section("Frequently Asked Questions", c.faq.map((f) => `### ${f.question}\n\n${f.answer}`).join("\n\n")),
     section("Honors & Awards", `${c.awardsNote}\n\n${c.awards.map((a) => `- ${a.date} — ${a.items.join(", ")}, ${a.title} (${a.place})`).join("\n")}`),
     section(
       "Presentations & Publications",

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
-export function useScrollSpy(ids: readonly string[]) {
+/** The section in view. `page` is the address: the menu outlives a change of page, so the sections have to be looked up again. */
+export function useScrollSpy(ids: readonly string[], page = "") {
   const [activeId, setActiveId] = useState<string>(ids[0]);
 
   useEffect(() => {
@@ -23,6 +24,8 @@ export function useScrollSpy(ids: readonly string[]) {
             bestId = id;
           }
         }
+        // Between two of them (a section that is not in the menu): the last one that was scrolled past
+        bestId ??= elements.findLast((el) => el.getBoundingClientRect().top < window.innerHeight / 2)?.id ?? null;
         if (bestId) setActiveId(bestId);
       },
       { threshold: [0, 0.25, 0.5, 0.75, 1], rootMargin: "-15% 0px -35% 0px" },
@@ -31,7 +34,7 @@ export function useScrollSpy(ids: readonly string[]) {
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ids.join(",")]);
+  }, [ids.join(","), page]);
 
   return activeId;
 }

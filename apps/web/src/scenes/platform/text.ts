@@ -1,0 +1,51 @@
+// Labels inside the platform scenes. Every name and number is a made-up sample.
+export const platformText = {
+  en: {
+    alarm: { sensor: "Furnace 3", limit: "Alarm limit", channels: ["Screen", "E-mail", "Teams"] },
+    maintenance: { vibration: "Vibration", health: "Health", warning: "Early warning", check: "Check the bearing", plan: "Service in 5 days", fine: "No service needed", history: "Score, last 30 days", limit: "Limit" },
+    shift: { legend: ["Running", "Stopped", "Break"], min: "min" },
+    morning: { night: "Reading the night shifts", title: "OEE change", focus: "Focus today", reason: "Mold change", detail: "42 min lost" },
+    capacity: { steps: ["Plates", "Assembly", "Filling", "Test"], bottleneck: "Bottleneck", output: "Output per day" },
+    margin: { bars: ["Before", "Price", "Cost", "Mix", "Volume", "Now"] },
+    receivables: { buckets: ["Not due", "1–30", "31–60", "60+"], customer: "Customer", limit: "Limit", over: "Over limit" },
+    payables: { items: "Open items, oldest first", months: ["Jan", "Feb", "Mar", "Apr"], payment: "Payment", calendar: "Payment calendar", week: "W" },
+    savings: { projects: ["Air leaks", "Scrap", "Packaging"], total: "Saved", target: "Target", decision: "To decide", summary: "AI weekly summary", lines: ["Two projects are on track.", "Packaging needs a decision."] },
+    purchasing: { request: "Quote request", items: ["Bearing", "Contactor", "Pump seal"], supplier: "Supplier", waiting: "Waiting", best: "Lowest", approve: "Buyer approved" },
+    contract: { file: "Contract.docx", risk: "2 risky clauses", approvers: ["Legal", "Finance", "Management"], code: "Verified" },
+    agents: { ask: "Ask:", source: "Live data", questions: [
+      { text: "Which customer is over its limit?", answer: "Customer B, 12% over its limit", bar: "Cust." },
+      { text: "Which line is behind its target?", answer: "Line D, at 91% of its target", bar: "Line" },
+      { text: "Which line used the most energy?", answer: "Line C, 38% of the total", bar: "Line" },
+    ], names: ["Finance", "Production", "Energy", "Quality"] },
+    invoice: { title: "Invoice", fields: ["Supplier", "Period", "Usage", "Amount"], values: ["Energy Co.", "March", "48,200 kWh", "₺ 212,000"], board: "Energy board" },
+    radar: { columns: "Impact × urgency × trust", signals: ["New tariff", "Regulation", "Rival launch"], levels: ["Critical", "High", "Watch"] },
+    vision: { camera: "CAM 2", person: "person", clear: "Area clear", detected: "Person detected", running: "Robot running", stopped: "Robot stopped", move: "Move the person into or out of the robot's area" },
+    particles: { rooms: ["Mill", "Pasting", "Assembly", "Storage"], alarm: "Dust alarm", fan: "Action taken" },
+    energy: { meters: ["Electricity", "Water", "Gas"], units: ["kWh", "m³", "m³"], water: "Waste water, daily", limit: "Limit", over: "Over the limit" },
+  },
+  tr: {
+    alarm: { sensor: "Fırın 3", limit: "Alarm eşiği", channels: ["Ekran", "E-posta", "Teams"] },
+    maintenance: { vibration: "Titreşim", health: "Sağlık", warning: "Erken uyarı", check: "Rulmanı kontrol et", plan: "Bakım 5 gün sonra", fine: "Bakım gerekmiyor", history: "Skor, son 30 gün", limit: "Eşik" },
+    shift: { legend: ["Çalışıyor", "Durdu", "Mola"], min: "dk" },
+    morning: { night: "Gece vardiyaları okunuyor", title: "OEE değişimi", focus: "Bugünün odağı", reason: "Kalıp değişimi", detail: "42 dk kayıp" },
+    capacity: { steps: ["Plaka", "Montaj", "Dolum", "Test"], bottleneck: "Darboğaz", output: "Günlük çıktı" },
+    margin: { bars: ["Önce", "Fiyat", "Maliyet", "Mix", "Hacim", "Şimdi"] },
+    receivables: { buckets: ["Vadesi var", "1–30", "31–60", "60+"], customer: "Müşteri", limit: "Limit", over: "Limit aşıldı" },
+    payables: { items: "Açık kalemler, en eskisi önce", months: ["Oca", "Şub", "Mar", "Nis"], payment: "Ödeme", calendar: "Ödeme takvimi", week: "H" },
+    savings: { projects: ["Hava kaçağı", "Hurda", "Ambalaj"], total: "Kazanç", target: "Hedef", decision: "Karar bekliyor", summary: "YZ haftalık özeti", lines: ["İki proje yolunda.", "Ambalaj için karar gerekiyor."] },
+    purchasing: { request: "Teklif talebi", items: ["Rulman", "Kontaktör", "Pompa keçesi"], supplier: "Tedarikçi", waiting: "Bekleniyor", best: "En düşük", approve: "Satınalma onayladı" },
+    contract: { file: "Sözleşme.docx", risk: "2 riskli madde", approvers: ["Hukuk", "Finans", "Yönetim"], code: "Doğrulandı" },
+    agents: { ask: "Soru:", source: "Canlı veri", questions: [
+      { text: "Hangi müşteri limitini aştı?", answer: "B müşterisi, limitinin %12 üzerinde", bar: "Müşteri" },
+      { text: "Hangi hat hedefinin gerisinde?", answer: "D hattı, hedefinin %91’inde", bar: "Hat" },
+      { text: "En çok enerjiyi hangi hat kullandı?", answer: "C hattı, toplamın %38’i", bar: "Hat" },
+    ], names: ["Finans", "Üretim", "Enerji", "Kalite"] },
+    invoice: { title: "Fatura", fields: ["Tedarikçi", "Dönem", "Tüketim", "Tutar"], values: ["Enerji A.Ş.", "Mart", "48.200 kWh", "₺ 212.000"], board: "Enerji panosu" },
+    radar: { columns: "Etki × aciliyet × güven", signals: ["Yeni tarife", "Regülasyon", "Rakip ürünü"], levels: ["Kritik", "Yüksek", "İzle"] },
+    vision: { camera: "KAM 2", person: "insan", clear: "Alan boş", detected: "İnsan algılandı", running: "Robot çalışıyor", stopped: "Robot durdu", move: "Kişiyi robotun alanına sokun ya da alandan çıkarın" },
+    particles: { rooms: ["Değirmen", "Sıvama", "Montaj", "Depo"], alarm: "Toz alarmı", fan: "Önlem alındı" },
+    energy: { meters: ["Elektrik", "Su", "Doğalgaz"], units: ["kWh", "m³", "m³"], water: "Atık su, günlük", limit: "Limit", over: "Limit aşıldı" },
+  },
+} as const;
+
+export type ModuleId = keyof (typeof platformText)["en"];

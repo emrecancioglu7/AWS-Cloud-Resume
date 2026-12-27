@@ -52,12 +52,12 @@ jobs:
 
           # Images, video, favicon: stable filenames, cache for a day.
           aws s3 sync dist "s3://$BUCKET" --acl private --delete --follow-symlinks \
-            --exclude "assets/*" --exclude "*.html" --exclude "*.xml" --exclude "*.txt" --exclude "*.webmanifest" --exclude "tr" --exclude "publications/*" --exclude "*.pdf" \
+            --exclude "assets/*" --exclude "*.html" --exclude "*.xml" --exclude "*.txt" --exclude "*.webmanifest" --exclude "tr" --exclude "tr/*" --exclude "services/*" --exclude "projects/*" --exclude "admin" --exclude "admin/*" --exclude "publications/*" --exclude "*.pdf" \
             --cache-control "public, max-age=86400"
 
           # Documents that must update as soon as a deploy lands: always revalidate.
           aws s3 sync dist "s3://$BUCKET" --acl private \
-            --exclude "*" --include "*.html" --include "*.xml" --exclude "tr.html" --exclude "publications/*" \
+            --exclude "*" --include "*.html" --include "*.xml" --exclude "tr.html" --exclude "admin.html" --exclude "tr/*" --exclude "services/*" --exclude "projects/*" --exclude "publications/*" \
             --cache-control "no-cache"
           # Resume PDFs keep the same filename across CV updates, so a day of browser caching
           # would keep showing the old CV to anyone who opened it before.
@@ -74,20 +74,29 @@ jobs:
           aws s3 cp dist/tr.html "s3://$BUCKET/tr" --acl private \
             --content-type "text/html; charset=utf-8" --cache-control "no-cache"
 
+          # The admin panel's addresses (routes in src/pages/admin/AdminApp.tsx). Without a key of its
+          # own, an address gets 404.html, which still opens the panel but with the status 404.
+          for key in admin admin/login admin/statements; do
+            aws s3 cp dist/admin.html "s3://$BUCKET/$key" --acl private \
+              --content-type "text/html; charset=utf-8" --cache-control "no-cache"
+          done
+
           # LinkedIn OAuth returns to this extensionless key. It forwards only the OAuth result
           # parameters to the trusted local n8n callback; no credentials are stored on the site.
           aws s3 cp dist/rest/oauth2-credential/callback \
             "s3://$BUCKET/rest/oauth2-credential/callback" --acl private \
             --content-type "text/html; charset=utf-8" --cache-control "no-store"
 
-          # Same for each prerendered publication page: dist/publications/<slug>.html is served at
-          # "/publications/<slug>". Keys for slugs that no longer exist are removed afterwards.
-          for f in dist/publications/*.html; do
-            aws s3 cp "$f" "s3://$BUCKET/publications/$(basename "$f" .html)" --acl private \
-              --content-type "text/html; charset=utf-8" --cache-control "no-cache"
-          done
-          for key in $(aws s3 ls "s3://$BUCKET/publications/" | awk '{print $4}'); do
-            [ -f "dist/publications/$key.html" ] || aws s3 rm "s3://$BUCKET/publications/$key"
+          # Same for each prerendered publication, service and project page: dist/<folder>/<slug>.html is served
+          # at "/<folder>/<slug>". Keys for slugs that no longer exist are removed afterwards.
+          for folder in publications services projects tr/hizmetler tr/projeler; do
+            for f in dist/$folder/*.html; do
+              aws s3 cp "$f" "s3://$BUCKET/$folder/$(basename "$f" .html)" --acl private \
+                --content-type "text/html; charset=utf-8" --cache-control "no-cache"
+            done
+            for key in $(aws s3 ls "s3://$BUCKET/$folder/" | awk '{print $4}'); do
+              [ -f "dist/$folder/$key.html" ] || aws s3 rm "s3://$BUCKET/$folder/$key"
+            done
           done
 
       - name: Create CloudFront invalidation

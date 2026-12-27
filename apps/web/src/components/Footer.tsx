@@ -19,7 +19,7 @@ export function Footer() {
   }, [ui.footer.viewsPrefix, ui.footer.viewsError]);
 
   return (
-    <footer className="border-t border-(--color-border) bg-(--color-surface) py-12 text-center">
+    <footer className="border-t border-(--color-border) bg-(--color-surface) pt-12 pb-24 text-center sm:pb-12">
       <h3 className="font-heading text-lg font-semibold">{profile.name}</h3>
       <p className="mx-auto mt-2 max-w-md text-sm italic text-(--color-text-muted)">"{profile.quote}"</p>
 
@@ -29,7 +29,7 @@ export function Footer() {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="LinkedIn"
-          className={`flex h-9 w-9 items-center justify-center rounded-full border border-(--color-border) text-(--color-text-muted) transition-colors hover:border-(--color-accent) hover:text-(--color-accent) ${focusRing}`}
+          className={`flex h-11 w-11 items-center justify-center rounded-full border border-(--color-border) text-(--color-text-muted) transition-colors hover:border-(--color-accent) hover:text-(--color-accent) ${focusRing}`}
         >
           <LinkedinIcon size={16} />
         </a>
@@ -38,7 +38,7 @@ export function Footer() {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="GitHub"
-          className={`flex h-9 w-9 items-center justify-center rounded-full border border-(--color-border) text-(--color-text-muted) transition-colors hover:border-(--color-accent) hover:text-(--color-accent) ${focusRing}`}
+          className={`flex h-11 w-11 items-center justify-center rounded-full border border-(--color-border) text-(--color-text-muted) transition-colors hover:border-(--color-accent) hover:text-(--color-accent) ${focusRing}`}
         >
           <GithubIcon size={16} />
         </a>
@@ -51,7 +51,7 @@ export function Footer() {
       <p className="mt-1 text-xs text-(--color-text-muted)">{ui.footer.copyright}</p>
       <p className="mt-1 text-xs text-(--color-text-muted)">
         {ui.footer.designedBy}{" "}
-        <a href={profile.social.linkedin} target="_blank" rel="noopener noreferrer" className="text-(--color-accent) underline underline-offset-2">
+        <a href={profile.social.linkedin} target="_blank" rel="noopener noreferrer" className="touch-target inline-block text-(--color-accent) underline underline-offset-2">
           {profile.name}
         </a>{" "}
         | {ui.footer.hostedOn}

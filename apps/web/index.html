@@ -34,12 +34,9 @@
          (scripts/prerender.mjs) and in dev (vite.config.ts). -->
     <!--app-head-->
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/src/assets/fonts/space-grotesk-latin.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/src/assets/fonts/space-grotesk-latin-ext.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/src/assets/fonts/inter-latin.woff2" />
   </head>
   <body>
     <div id="root"><!--app-html--></div>

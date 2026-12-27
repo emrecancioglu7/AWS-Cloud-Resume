@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as en from "../data/content.en";
 import * as tr from "../data/content.tr";
+import { uiText } from "../i18n/ui";
 import { SITE_URL } from "../data/site";
 import { publicationList, publicationsBySlug } from "../data/publications";
 import { buildHead, buildJsonLd, buildLlmsFullTxt, buildLlmsTxt, buildPublicationHead, buildSitemap, pageUrl, publicationUrl } from "./site";
@@ -79,6 +80,20 @@ describe("seo/site", () => {
       const script = head.match(/<script type="application\/ld\+json">(.*)<\/script>/)?.[1] ?? "";
       expect(JSON.parse(script)["@type"]).toBe("ScholarlyArticle");
     }
+  });
+
+  it("offers the same questions in both languages, in the structured data and in llms-full.txt", () => {
+    expect(tr.faq).toHaveLength(en.faq.length);
+    for (const [lang, c] of [["en", en], ["tr", tr]] as const) {
+      const page = buildJsonLd(lang)["@graph"].find((node) => node["@type"] === "FAQPage") as { mainEntity: { name: string }[] };
+      expect(page.mainEntity.map(({ name }) => name)).toEqual(c.faq.map(({ question }) => question));
+    }
+    for (const { answer } of en.faq) expect(buildLlmsFullTxt()).toContain(answer);
+  });
+
+  it("tells AI assistants about the services and projects", () => {
+    for (const { title } of en.services) expect(buildLlmsTxt()).toContain(title);
+    for (const { name } of uiText.en.platform.groups.flatMap(({ modules }) => [...modules])) for (const text of [buildLlmsTxt(), buildLlmsFullTxt()]) expect(text).toContain(name);
   });
 
   it("lists every publication page in the sitemap and llms.txt", () => {

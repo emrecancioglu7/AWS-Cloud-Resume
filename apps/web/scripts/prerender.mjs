@@ -2,7 +2,13 @@
 // page per language plus the generated sitemap and llms.txt files into dist/.
 //   dist/index.html -> "/"   (English)
 //   dist/tr.html    -> "/tr" (Turkish; deploy-web.yml uploads it to the extensionless S3 key "tr")
+//   dist/404.html   -> unknown addresses, with the status 404 (custom error response in CloudFront)
+//   dist/admin.html -> "/admin" and the pages below it: only the app, nothing to index
 //   dist/publications/<slug>.html -> "/publications/<slug>" (same extensionless-key upload)
+//   dist/services/<slug>.html, dist/tr/hizmetler/<slug>.html -> the service pages, in the same way
+//   dist/projects/<slug>.html, dist/tr/projeler/<slug>.html -> the project pages
+import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { checkPrerenderedPage } from "./check-prerender.mjs";
 
@@ -15,11 +21,9 @@ for (const marker of ['<html lang="en">', "<!--app-head-->", "<!--app-html-->"])
   if (!template.includes(marker)) throw new Error(`dist/index.html is missing the "${marker}" prerender marker`);
 }
 
+const fill = (lang, head, body) => template.replace('<html lang="en">', `<html lang="${lang}">`).replace("<!--app-head-->", head).replace("<!--app-html-->", body);
 const page = (file, lang, head, url, facts) => {
-  const html = template
-    .replace('<html lang="en">', `<html lang="${lang}">`)
-    .replace("<!--app-head-->", head)
-    .replace("<!--app-html-->", ssr.render(url));
+  const html = fill(lang, head, ssr.render(url));
   return { file, html, problems: checkPrerenderedPage(html, facts) };
 };
 
@@ -29,6 +33,8 @@ const pages = [
   ...ssr.publicationSlugs.map((slug) =>
     page(`publications/${slug}.html`, "en", ssr.buildPublicationHead(slug), ssr.publicationPath(slug), ssr.publicationFacts(slug)),
   ),
+  ...ssr.serviceAddresses.map((path) => page(`${path.slice(1)}.html`, ssr.serviceFacts(path).lang, ssr.buildServiceHead(path), path, ssr.serviceFacts(path))),
+  ...ssr.projectAddresses.map((path) => page(`${path.slice(1)}.html`, ssr.projectFacts(path).lang, ssr.buildProjectHead(path), path, ssr.projectFacts(path))),
 ];
 
 // Checked before writing anything, so a failed build never leaves a half-updated dist/ behind.
@@ -39,9 +45,13 @@ if (failures.length > 0) {
   process.exit(1);
 }
 
-await mkdir(dist("publications"), { recursive: true });
-for (const { file, html } of pages) await writeFile(dist(file), html);
+for (const { file, html } of pages) {
+  await mkdir(dirname(fileURLToPath(dist(file))), { recursive: true });
+  await writeFile(dist(file), html);
+}
 
+await writeFile(dist("404.html"), fill("en", ssr.buildNotFoundHead(), ssr.render("/404")));
+await writeFile(dist("admin.html"), fill("en", '<title>Admin | Emre Çancıoğlu</title>\n    <meta name="robots" content="noindex" />', ""));
 await writeFile(dist("sitemap.xml"), ssr.buildSitemap());
 await writeFile(dist("llms.txt"), ssr.buildLlmsTxt());
 await writeFile(dist("llms-full.txt"), ssr.buildLlmsFullTxt());

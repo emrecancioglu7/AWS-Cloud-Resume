@@ -25,4 +25,14 @@ describe("Nav", () => {
 
     expect(screen.getByText(/Mode$/).textContent).not.toBe(initialText);
   });
+
+  it.each([
+    ["/tr/projeler/toz-izleme", "Projeler"],
+    ["/services/energy-analytics", "Services"],
+    ["/publications/x", "Resume"],
+  ])("marks the section that %s belongs to", (route, name) => {
+    const { container } = renderWithProviders(<Nav />, { route });
+    const marked = [...container.querySelectorAll("nav [aria-current]")];
+    expect(marked.map((link) => link.textContent)).toEqual([name]);
+  });
 });

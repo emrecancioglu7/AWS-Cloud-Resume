@@ -2,7 +2,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { buildHead } from './src/seo/site.ts'
+import { buildHead, buildProjectHead, buildServiceHead, projectAddresses, serviceAddresses } from './src/seo/site.ts'
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -14,7 +14,11 @@ export default defineConfig({
       // Production builds leave the marker for scripts/prerender.mjs, which writes per-language heads.
       name: 'dev-seo-head',
       apply: 'serve',
-      transformIndexHtml: (html, ctx) => html.replace('<!--app-head-->', buildHead(ctx.originalUrl?.startsWith('/tr') ? 'tr' : 'en')),
+      transformIndexHtml: (html, ctx) => {
+        const path = ctx.originalUrl?.split(/[?#]/)[0] ?? '/'
+        if (projectAddresses.includes(path)) return html.replace('<!--app-head-->', buildProjectHead(path))
+        return html.replace('<!--app-head-->', serviceAddresses.includes(path) ? buildServiceHead(path) : buildHead(path.startsWith('/tr') ? 'tr' : 'en'))
+      },
     },
   ],
   // amazon-cognito-identity-js (via its crypto-js dependency) references Node's `global`

@@ -7,6 +7,7 @@ import {
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
+  useTransform,
   type MotionValue,
   type Variants,
 } from "framer-motion";
@@ -23,10 +24,13 @@ const itemVariants: Variants = {
 
 const TimelineContext = createContext<{ progress: MotionValue<number>; containerRef: RefObject<HTMLDivElement | null> } | null>(null);
 
-export function Timeline({ children }: { children: ReactNode }) {
+/** `hasLight` adds a light that travels down the line with the visitor */
+export function Timeline({ children, hasLight = false }: { children: ReactNode; hasLight?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.85", "end 0.6"] });
+  const lightTop = useTransform(scrollYProgress, (progress) => `calc(${progress * 100}% - ${progress * 0.5}rem)`);
+  const lightOpacity = useTransform(scrollYProgress, [0, 0.01, 0.99, 1], [0, 1, 1, 0]);
 
   return (
     <TimelineContext.Provider value={{ progress: scrollYProgress, containerRef: ref }}>
@@ -44,6 +48,13 @@ export function Timeline({ children }: { children: ReactNode }) {
           style={{ scaleY: prefersReducedMotion ? 1 : scrollYProgress, height: "calc(100% - 0.5rem)" }}
         />
         {children}
+        {hasLight && !prefersReducedMotion && (
+          <motion.div
+            aria-hidden="true"
+            className="pointer-events-none absolute left-[5px] h-3 w-3 -translate-1/2 rounded-full bg-(--color-accent) shadow-[0_0_0_6px_var(--color-accent-soft),0_0_22px_6px_var(--color-accent)]"
+            style={{ top: lightTop, opacity: lightOpacity }}
+          />
+        )}
       </motion.div>
     </TimelineContext.Provider>
   );

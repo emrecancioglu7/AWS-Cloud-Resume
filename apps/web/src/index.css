@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./assets/fonts/fonts.css";
 @custom-variant light (&:where(.light, .light *));
 
 @theme {
@@ -14,6 +15,13 @@
   --color-accent: #34d399;
   --color-accent-strong: #10b981;
   --color-accent-soft: rgba(52, 211, 153, 0.12);
+  --color-danger: #f87171;
+  --color-danger-soft: rgba(248, 113, 113, 0.14);
+  --color-scene-line: rgba(255, 255, 255, 0.22);
+  --color-aurora-2: rgba(56, 189, 248, 0.09);
+  --color-warning: #fbbf24;
+  --color-info: #60a5fa;
+  --color-violet: #a78bfa;
 }
 
 :root.light {
@@ -23,9 +31,16 @@
   --color-border: rgba(0, 0, 0, 0.08);
   --color-text: #17181a;
   --color-text-muted: #5b5c5e;
-  --color-accent: #059669;
-  --color-accent-strong: #047857;
-  --color-accent-soft: rgba(5, 150, 105, 0.08);
+  --color-accent: #047857;
+  --color-accent-strong: #065f46;
+  --color-accent-soft: rgba(4, 120, 87, 0.08);
+  --color-danger: #dc2626;
+  --color-danger-soft: rgba(220, 38, 38, 0.1);
+  --color-scene-line: rgba(0, 0, 0, 0.2);
+  --color-aurora-2: rgba(2, 132, 199, 0.07);
+  --color-warning: #d97706;
+  --color-info: #2563eb;
+  --color-violet: #7c3aed;
 }
 
 html {
@@ -33,15 +48,18 @@ html {
   color-scheme: dark;
 }
 
-*,
-*::before,
-*::after {
-  transition:
-    background-color 0.3s ease,
-    border-color 0.3s ease,
-    color 0.3s ease,
-    fill 0.3s ease,
-    stroke 0.3s ease;
+/* In the base layer so transition utilities (hover lifts, the phone menu sliding in…) can override it. */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    transition:
+      background-color 0.3s ease,
+      border-color 0.3s ease,
+      color 0.3s ease,
+      fill 0.3s ease,
+      stroke 0.3s ease;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -88,8 +106,8 @@ html.light {
 }
 
 /* The transition overlay paints on top of the whole page — without this, the browser routes
-   :hover/pointer events to the snapshot instead of the real sidebar underneath, so hovering
-   the sidebar through a theme change would otherwise flicker it back to its mini width. */
+   :hover/pointer events to the snapshot instead of the real page underneath, so whatever is
+   pointed at would lose its hover look during a theme change. */
 ::view-transition-group(root) {
   animation-duration: 500ms;
   pointer-events: none;
@@ -119,4 +137,301 @@ html.light {
   to {
     clip-path: circle(var(--theme-transition-radius, 150%) at var(--theme-transition-x, 50%) var(--theme-transition-y, 50%));
   }
+}
+
+/* Animated scenes (src/scenes). Every class's un-animated look is the finished picture, because the
+   reduced-motion rule above switches the animations off entirely. */
+/* One-shot entrances always finish: content that appears while paused must not stay invisible. */
+.scene[data-playing="false"] *:not(.scene-pop, .scene-draw, .scene-grow, .scene-type, .story-bar, .platform-drop, .security-infect) {
+  animation-play-state: paused !important;
+}
+
+/* A data packet travelling along its inline offset-path; invisible unless it is moving. */
+.scene-packet {
+  opacity: 0;
+  offset-rotate: 0deg;
+  animation: scene-packet 2.4s linear infinite;
+}
+
+.scene-draw {
+  animation: scene-draw 2.4s ease-in-out both;
+}
+
+.scene-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: scene-pop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+.scene-type {
+  animation: scene-type 1.6s steps(30) both;
+}
+
+/* A wave of light that leaves a box once; invisible before and after */
+.scene-halo {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: scene-halo 0.9s ease-out;
+}
+
+.scene-blink {
+  animation: scene-blink 1s infinite;
+}
+
+.scene-grow {
+  transform-origin: left;
+  animation: scene-grow 0.8s ease-out both;
+}
+
+@keyframes scene-packet {
+  0% { offset-distance: 0%; opacity: 0; }
+  12%, 88% { opacity: 1; }
+  100% { offset-distance: 100%; opacity: 0; }
+}
+
+@keyframes scene-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes scene-pop {
+  from { opacity: 0; transform: scale(0.7); }
+}
+
+@keyframes scene-type {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes scene-halo {
+  from { opacity: 0.8; transform: none; }
+  to { opacity: 0; transform: scale(var(--halo, 1.3)); }
+}
+
+@keyframes scene-blink {
+  0%, 80%, 100% { opacity: 0.25; }
+  40% { opacity: 1; }
+}
+
+@keyframes scene-grow {
+  from { transform: scaleX(0); }
+}
+
+/* Light running around a card's border: a rotating conic gradient, masked down to a thin ring.
+   Only `transform` animates, so the browser never has to repaint the card. */
+@keyframes card-ring {
+  to { transform: rotate(1turn); }
+}
+
+/* Slow drifting light behind the whole public site */
+.aurora {
+  position: fixed;
+  inset: -20%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.aurora::before,
+.aurora::after {
+  content: "";
+  position: absolute;
+  width: 75vmax;
+  height: 75vmax;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--aurora, var(--color-accent-soft)), transparent);
+  animation: aurora 26s ease-in-out infinite alternate;
+}
+
+.aurora::after {
+  --aurora: var(--color-aurora-2);
+  right: 0;
+  bottom: 0;
+  animation-duration: 34s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes aurora {
+  from { transform: translate(-10%, -10%); }
+  to { transform: translate(35%, 25%) scale(1.25); }
+}
+
+/* Scenes of the experience cards (src/scenes/JourneyScene.tsx), partly used by others too */
+.story-spin { transform-box: fill-box; transform-origin: center; animation: card-ring 9s linear infinite; }
+.story-bar { transform-box: fill-box; transform-origin: bottom; animation: story-bar 0.7s ease-out both; }
+.journey-belt { animation: journey-belt 1.8s linear infinite; }
+.journey-line { animation: journey-line 1.8s linear infinite; }
+.journey-flow { animation: journey-flow 0.9s linear infinite; }
+.journey-carry { animation: journey-carry 7s linear infinite; }
+/* The valve comes in four pictures, from closed (0) to open (3); at rest it is open */
+.journey-valve-0, .journey-valve-1, .journey-valve-2 { opacity: 0; }
+.journey-valve-0 { animation: journey-valve-0 7s infinite; }
+.journey-valve-1 { animation: journey-valve-1 7s infinite; }
+.journey-valve-2 { animation: journey-valve-2 7s infinite; }
+.journey-valve-3 { animation: journey-valve-3 7s infinite; }
+.journey-check-0 { animation: journey-check-0 7s infinite; }
+.journey-check-1 { animation: journey-check-1 7s infinite; }
+.journey-check-2 { animation: journey-check-2 7s infinite; }
+
+@keyframes story-bar { from { transform: scaleY(0); } }
+@keyframes journey-belt { to { transform: translateX(64px); } }
+@keyframes journey-line { to { transform: translate(var(--dx), var(--dy)); } }
+@keyframes journey-flow { to { stroke-dashoffset: -32; } }
+@keyframes journey-carry { from { transform: translate(calc(var(--dx) * -1), calc(var(--dy) * -1)); } to { transform: translate(var(--dx), var(--dy)); } }
+@keyframes journey-valve-0 { 0%, 18% { opacity: 1; } 18.1%, 90% { opacity: 0; } 90.1%, 100% { opacity: 1; } }
+@keyframes journey-valve-1 { 0%, 18% { opacity: 0; } 18.1%, 24% { opacity: 1; } 24.1%, 84% { opacity: 0; } 84.1%, 90% { opacity: 1; } 90.1%, 100% { opacity: 0; } }
+@keyframes journey-valve-2 { 0%, 24% { opacity: 0; } 24.1%, 30% { opacity: 1; } 30.1%, 78% { opacity: 0; } 78.1%, 84% { opacity: 1; } 84.1%, 100% { opacity: 0; } }
+@keyframes journey-valve-3 { 0%, 30% { opacity: 0; } 30.1%, 78% { opacity: 1; } 78.1%, 100% { opacity: 0; } }
+/* Each reader confirms the parcel (journey-carry) as it passes, see READERS in JourneyScene.tsx */
+@keyframes journey-check-0 { 0%, 24% { opacity: 0; } 26%, 100% { opacity: 1; } }
+@keyframes journey-check-1 { 0%, 50% { opacity: 0; } 52%, 100% { opacity: 1; } }
+@keyframes journey-check-2 { 0%, 76% { opacity: 0; } 78%, 100% { opacity: 1; } }
+
+/* A resume tab that has just been opened */
+.panel-in { animation: panel-in 0.35s ease-out; }
+@keyframes panel-in { from { opacity: 0; transform: translateY(10px); } }
+
+/* Small buttons and links that a finger still has to hit: the area around them reacts too */
+@layer components {
+  @media (max-width: 767px), (pointer: coarse) {
+    .touch-target { position: relative; }
+    .touch-target::after { content: ""; position: absolute; inset-inline: 0; top: 50%; height: max(100%, 44px); transform: translateY(-50%); }
+  }
+}
+
+/* Engineering-paper dots behind the content sections */
+.dot-grid {
+  background-image: radial-gradient(var(--color-border) 1px, transparent 1.5px);
+  background-size: 26px 26px;
+}
+
+.service-search { animation: service-search 3.6s ease-in-out infinite; }
+@keyframes service-search { 0%, 25% { transform: none; } 35%, 60% { transform: translate(14px, 42px); } 70%, 100% { transform: translate(28px, 84px); } }
+.tab-fill { transform-origin: left; animation: scene-grow 8s linear; }
+
+/* Layers: only the chosen floor moves. The robot in the top floor stops when the visitor has arrived. */
+/* Machines from the pictures in scenes/plant. The arm turns in the plane of the drawing's x axis: the
+   matrices are that rotation (0 to 5 degrees) seen from the isometric angle. */
+.plant-ram { animation: plant-ram 3.6s ease-in-out infinite; }
+.plant-arm { animation: plant-arm 5s ease-in-out infinite; }
+.plant-spark { animation: plant-spark 5s infinite; }
+@keyframes plant-ram { 0%, 45%, 100% { transform: none; } 62%, 72% { transform: translateY(var(--ram, 17px)); } }
+@keyframes plant-arm { 0%, 58% { transform: matrix(1, 0, 0, 1, 0, 0); } 74%, 86% { transform: matrix(0.9526, -0.1258, 0.0755, 1.0398, 0, 0); } 100% { transform: matrix(1, 0, 0, 1, 0, 0); } }
+@keyframes plant-spark { 0%, 9%, 18%, 27%, 36%, 45%, 54% { opacity: 1; } 4%, 13%, 22%, 31%, 40%, 49% { opacity: 0.45; } 58%, 97% { opacity: 0; } }
+.plant-belt { transform: translate(calc(var(--start) * -0.866), calc(var(--start) * 0.5)); }
+.layer-stop { transform-box: fill-box; transform-origin: center; }
+/* Only the chosen floor moves */
+.layer-floor:not(.layer-live) :is(.plant-ram, .plant-arm, .plant-spark) { animation: none; }
+.layer-floor:not(.layer-live) :is(.plant-spark, .layer-spark-stop) { opacity: 0; }
+.layer-live .plant-belt { animation: plant-belt 4s linear infinite; }
+@keyframes plant-belt {
+  from { transform: translate(calc((var(--start) - 46px) * -0.866), calc((var(--start) - 46px) * 0.5)); }
+  to { transform: translate(calc(var(--start) * -0.866), calc(var(--start) * 0.5)); }
+}
+.layer-live .layer-bar { transform-box: fill-box; transform-origin: bottom; animation: story-bar 0.7s ease-out both; }
+.layer-live .layer-hover { animation: layer-hover 2.8s ease-in-out infinite; }
+@keyframes layer-hover { 0%, 100% { transform: none; } 50% { transform: translateY(-4px); } }
+.layer-live .layer-spark-stop { animation: layer-spark-stop 7s infinite; }
+@keyframes layer-spark-stop { 0%, 8%, 16%, 24% { opacity: 1; } 4%, 12%, 20% { opacity: 0.4; } 30%, 100% { opacity: 0; } }
+.layer-live .layer-scan { animation: scene-blink 2.4s infinite; }
+.layer-live .layer-arm-stop { animation: layer-arm-stop 7s ease-in-out infinite; }
+.layer-live .layer-visitor { animation: layer-visitor 7s ease-out infinite; }
+.layer-live .layer-stop { animation: layer-stop 7s infinite; }
+@keyframes layer-arm-stop { 0%, 26% { transform: matrix(1, 0, 0, 1, 0, 0); } 32%, 92% { transform: matrix(0.9526, -0.1258, 0.0755, 1.0398, 0, 0); } 100% { transform: matrix(1, 0, 0, 1, 0, 0); } }
+@keyframes layer-visitor { 0% { transform: translate(44px, 26px); opacity: 0; } 8% { opacity: 1; } 30%, 90% { transform: none; opacity: 1; } 100% { transform: none; opacity: 0; } }
+@keyframes layer-stop { 0%, 29% { transform: scale(0); } 34% { transform: scale(1.25); } 38%, 94% { transform: none; } 100% { transform: scale(0); } }
+.graph-flow { animation: graph-flow 0.9s linear infinite; }
+.security-intruder { offset-rotate: 0deg; animation: security-intruder 2.2s ease-in both; }
+.security-infect { animation: security-infect 0.5s ease-out both; }
+
+@keyframes graph-flow { to { stroke-dashoffset: -20; } }
+@keyframes security-intruder { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes security-infect { from { opacity: 0; } }
+
+/* Platform modules (src/scenes/platform) */
+.platform-paused, .platform-paused * { animation-play-state: paused !important; }
+.platform-ring { animation: platform-ring 0.5s ease-in-out infinite alternate; }
+.platform-shake { animation: platform-shake 0.16s linear infinite alternate; }
+.platform-drop { animation: platform-drop 0.55s cubic-bezier(0.3, 1.3, 0.5, 1) both; }
+.platform-scan { opacity: 0; animation: platform-scan 1.8s ease-in-out; }
+.platform-coin { opacity: 0; offset-rotate: 0deg; animation: platform-coin 0.9s ease-in; }
+.platform-gulp { transform-box: fill-box; transform-origin: bottom; animation: platform-gulp 0.35s 0.8s ease-out; }
+.platform-sweep { animation: card-ring 4s linear infinite; }
+.platform-belt { animation: platform-belt 2.2s linear infinite; }
+.platform-arm { animation: platform-arm 1.9s ease-in-out infinite alternate; }
+
+@keyframes platform-ring { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
+@keyframes platform-shake { from { transform: translateX(calc(var(--shake) * -1)); } to { transform: translateX(var(--shake)); } }
+@keyframes platform-drop { from { opacity: 0; transform: translateY(-60px); } }
+@keyframes platform-scan { from { opacity: 1; } to { opacity: 1; transform: translateY(200px); } }
+@keyframes platform-coin { from { offset-distance: 0%; opacity: 1; } to { offset-distance: 100%; opacity: 1; } }
+@keyframes platform-gulp { 50% { transform: scale(1.06, 0.94); } }
+@keyframes platform-belt { to { transform: translateY(50px); } }
+@keyframes platform-arm { from { transform: rotate(-38deg); } to { transform: rotate(42deg); } }
+
+/* About: the fields of work on their orbit around the photo */
+.portrait-field {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(var(--at)) translateY(-128px) rotate(calc(-1 * var(--at)));
+  animation: portrait-orbit 70s linear infinite;
+}
+.portrait:hover .portrait-field,
+.portrait[data-paused="true"] .portrait-field {
+  animation-play-state: paused;
+}
+@keyframes portrait-orbit {
+  from { transform: translate(-50%, -50%) rotate(var(--at)) translateY(-128px) rotate(calc(-1 * var(--at))); }
+  to { transform: translate(-50%, -50%) rotate(calc(var(--at) + 360deg)) translateY(-128px) rotate(calc(-1 * var(--at) - 360deg)); }
+}
+
+/* About: the signal runs along the chain to the decision (first half), and the decision comes back (second half) */
+.about-link::after,
+.process-line::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  opacity: 0;
+  animation: about-signal 6s linear infinite;
+}
+.about-link:nth-child(4)::after { animation-name: about-signal-2; }
+.about-link:nth-child(6)::after { animation-name: about-signal-3; }
+/* Services: the steps of a project follow each other, one way only */
+.process-line::after { animation: process-signal 4.2s linear infinite; animation-delay: var(--signal-delay); }
+@keyframes process-signal {
+  0% { left: 0; opacity: 1; }
+  20% { left: calc(100% - 8px); opacity: 1; }
+  20.1%, 100% { left: calc(100% - 8px); opacity: 0; }
+}
+@keyframes about-signal {
+  0% { left: 0; opacity: 1; }
+  12% { left: calc(100% - 8px); opacity: 1; }
+  12.1%, 82% { opacity: 0; left: calc(100% - 8px); }
+  82.1% { left: calc(100% - 8px); opacity: 1; background: var(--color-info); }
+  94% { left: 0; opacity: 1; background: var(--color-info); }
+  94.1%, 100% { left: 0; opacity: 0; }
+}
+@keyframes about-signal-2 {
+  0%, 16% { left: 0; opacity: 0; }
+  16.1% { left: 0; opacity: 1; }
+  28% { left: calc(100% - 8px); opacity: 1; }
+  28.1%, 66% { left: calc(100% - 8px); opacity: 0; }
+  66.1% { left: calc(100% - 8px); opacity: 1; background: var(--color-info); }
+  78% { left: 0; opacity: 1; background: var(--color-info); }
+  78.1%, 100% { left: 0; opacity: 0; }
+}
+@keyframes about-signal-3 {
+  0%, 32% { left: 0; opacity: 0; }
+  32.1% { left: 0; opacity: 1; }
+  44% { left: calc(100% - 8px); opacity: 1; }
+  44.1%, 50% { left: calc(100% - 8px); opacity: 0; }
+  50.1% { left: calc(100% - 8px); opacity: 1; background: var(--color-info); }
+  62% { left: 0; opacity: 1; background: var(--color-info); }
+  62.1%, 100% { left: 0; opacity: 0; }
 }

@@ -11,19 +11,25 @@ function parseNumber(raw: string) {
 }
 
 function parseMetric(value: string) {
+  // "3,500" / "3.500": a whole number with a thousands separator
+  const thousands = value.match(/^\d{1,3}([.,])\d{3}$/)?.[1];
+  if (thousands) {
+    return { prefix: "", target: Number(value.replace(thousands, "")), decimals: 0, separator: "", suffix: "", thousands };
+  }
   if (value.startsWith("%")) {
-    return { prefix: "%", ...parseNumber(value.slice(1)), suffix: "" };
+    return { prefix: "%", ...parseNumber(value.slice(1)), suffix: "", thousands: "" };
   }
   const match = value.match(/^(\$)?(\d+(?:\.\d+)?)(%|x|K|k|\+)?$/);
-  return { prefix: match?.[1] ?? "", ...parseNumber(match?.[2] ?? "0"), suffix: match?.[3] ?? "" };
+  return { prefix: match?.[1] ?? "", ...parseNumber(match?.[2] ?? "0"), suffix: match?.[3] ?? "", thousands: "" };
 }
 
 export function CountUpMetric({ value }: { value: string }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const isInView = useInView(ref, { once: true, margin: "-10% 0px" });
+  // No margin at the top: after a jump down the page, a number at the very top must not stay at 0
+  const isInView = useInView(ref, { once: true, margin: "0px 0px -10% 0px" });
   const prefersReducedMotion = useReducedMotion();
 
-  const { prefix, target, decimals, separator, suffix } = parseMetric(value);
+  const { prefix, target, decimals, separator, suffix, thousands } = parseMetric(value);
   // Prerendered HTML (no window) shows the real value so crawlers never index "0%".
   const [display, setDisplay] = useState(typeof window === "undefined" || prefersReducedMotion ? target : 0);
 
@@ -44,7 +50,9 @@ export function CountUpMetric({ value }: { value: string }) {
     return () => cancelAnimationFrame(frame);
   }, [isInView, target, prefersReducedMotion]);
 
-  const formatted = display.toFixed(decimals).replace(".", separator);
+  const formatted = thousands
+    ? display.toFixed(0).replace(/\B(?=\d{3}$)/, thousands)
+    : display.toFixed(decimals).replace(".", separator);
 
   return (
     <strong ref={ref} className="font-semibold text-(--color-accent) tabular-nums">
