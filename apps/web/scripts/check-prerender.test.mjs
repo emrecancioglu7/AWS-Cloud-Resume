@@ -7,7 +7,7 @@ import { checkPrerenderedPage, MIN_TEXT_CHARS } from "./check-prerender.mjs";
 function page(lang, { head = buildHead(lang), body } = {}) {
   const facts = pageFacts(lang);
   const text = body ?? `${facts.requiredText.join(" · ")} ${"Operational efficiency up 19%. ".repeat(Math.ceil(MIN_TEXT_CHARS / 30))}`;
-  return `<!doctype html><html lang="${lang}"><head>${head}</head><body><div id="root"><main><p>${text}</p><a href="${facts.resumePdfUrl}">Resume</a></main></div></body></html>`;
+  return `<!doctype html><html lang="${lang}"><head>${head}</head><body><div id="root"><main><p>${text}</p><a href="${facts.resumePdfUrl}">Resume</a><a href="${lang === "en" ? "/tr" : "/"}">Other language</a></main></div></body></html>`;
 }
 
 describe("checkPrerenderedPage", () => {
@@ -51,5 +51,10 @@ describe("checkPrerenderedPage", () => {
   it("flags a missing link to the resume PDF", () => {
     const html = page("tr").replace(`href="${pageFacts("tr").resumePdfUrl}"`, 'href="/pdf/old.pdf"');
     expect(checkPrerenderedPage(html, pageFacts("tr"))).toContain(`no link to ${pageFacts("tr").resumePdfUrl}`);
+  });
+
+  it("flags a missing link to the other language", () => {
+    const html = page("en").replace('href="/tr">Other', 'href="/">Other');
+    expect(checkPrerenderedPage(html, pageFacts("en")).some((p) => p.includes("other language"))).toBe(true);
   });
 });

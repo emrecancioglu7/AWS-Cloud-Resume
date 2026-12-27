@@ -237,7 +237,7 @@ export const experience = [
       "OT veri entegrasyon altyapısını PLC, SCADA, MES ve historian sistemleri genelinde 300+ yönetilen veri kanalı ve veritabanı bağlantısına büyüttü (önceki seviyenin yaklaşık 1,5 katı) — 2026 yılında 36 yeni üretim hattı/makine (fırınlar, değirmenler, montaj, dolum ve kaynak istasyonları) entegre etti, yılın %20 bağlantı hedefini aşarak tesis genelinde %25,76 makine kapsamına ulaştı ve herhangi bir kullanıcının tüm bağlı makineler için gerçek zamanlı özel alarmlar yapılandırabildiği, kendi kendine hizmet veren OPC UA tabanlı bir uyarı platformu kurdu.",
       "Uygulamalı yapay zeka portföyünü 4 aktif kestirimci bakım/kalite modeline ve 25 yapay zeka destekli otomasyon projesine büyüttü; günlerce süren raporlama döngülerini saniyelere indiren RAG tabanlı bilgi sistemleri ile GenAI/çoklu ajan iş akışları (n8n, Microsoft Copilot, GPT, Claude) dahil; tüm departmanların kendi yapay zeka ajanlarını oluşturmasını sağlayan AI Elçileri programını yürütüyor.",
       "Kurşun tozu maruziyeti yüksek alanlarda gerçek zamanlı hava kalitesi/partikül izlemesi kurarak çalışanların kandaki kurşun seviyesinin %58,62 oranında azaltılmasına katkı sağladı; ayrıca potansiyel bir yangın olayını önlemeye yardımcı olan gerçek zamanlı anomali tespiti devreye aldı.",
-      "YOLO tabanlı iki bilgisayarlı görü güvenlik modeli entegre etti: robot çalışma alanına insan girdiğinde robotu otomatik durduran AI-ODS ve kör noktalarda forklift-yaya ile forklift-forklift çarpışmalarını gerçek zamanlı ışık projeksiyonu uyarılarıyla önleyen AI-FDS — uygulandığı alanlarda 4 yıl kesintisiz sıfır iş kazası sağlandı.",
+      "Ekip çalışmasıyla YOLO tabanlı iki bilgisayarlı görü güvenlik modelini devreye aldı: robot çalışma alanına insan girdiğinde robotu otomatik durduran AI-ODS ve kör noktalarda forklift-yaya ile forklift-forklift çarpışmalarını gerçek zamanlı ışık projeksiyonu uyarılarıyla önleyen AI-FDS — uygulandığı alanlarda 4 yıl kesintisiz sıfır iş kazası sağlandı.",
       "200+ elektrik, su ve doğal gaz sayacını uzaktan okumalı sayaçlara çevirdi, altyapı veritabanını kurdu ve makine bazlı enerji tüketimini, birim ürün başına enerji tüketimini ve karbon ayak izini görselleştiren bir enerji dashboard'u geliştirdi — SAP ile entegre ederek tesisi ISO 50001 sertifikasyonuna hazırladı.",
       "Kompresör basınç verisi, MES'ten gelen anlık üretim bilgisi ve SAP'den makine bazlı üretim teyit verilerini birleştiren bir hava kaçağı anomali tespit algoritması geliştirdi; erken müdahale ile kompresör enerji tüketimini azalttı.",
       "Planlanan üretim miktarlarına dayalı ML tabanlı enerji tahminlemesi ekledi (XGBoost, LightGBM, GBM regresyonu, R² değeri 0,944'e kadar); bu çalışma 13. Uluslararası Avrupa Disiplinlerarası Bilimsel Araştırmalar Konferansı'nda hakemli araştırma olarak yayınlandı (Tiran, Arnavutluk, Mayıs 2026).",
@@ -270,7 +270,7 @@ export const experience = [
       "SAP, MES ve PLC/SCADA/DCS tabanlı saha ekipmanlarını — OPC UA, MQTT, Kafka, Profinet, EtherNet/IP ve CC-Link üzerinden — enerji analizörleri ve üçüncü parti sistemlerle birleştiren bir Unified Namespace (UNS) mimarisi kurarak fabrikanın dijital ikizini oluşturdu; 20 kişilik bir ekibe liderlik ederek her akünün ham maddeden sevkiyata kadar tüm süreç ve test verilerini izlenebilir hale getirdi.",
       "OT ağ mimarisinin tasarım ve devreye alma sürecine liderlik etti; VLAN segmentasyonu, NAT ve endüstriyel firewall'lar üzerinde üretim sürekliliğini ve veri güvenliğini sağlamak için ISA-95/Purdue modeli ve IEC 62443 uyumlu 80+ yapılandırılmış siber güvenlik ve felaket kurtarma işlemi yürüttü.",
       "3 fabrikada 46 veri kanalı ve 156 veritabanından (MS SQL, MongoDB, PostgreSQL) oluşan altyapıyı özel bir Node.js/React/Redux/TypeScript yazılım yığını ve ETL/stream-processing hatlarıyla kurarak tamamen manuel olan saha iş akışlarını otonomlaştırdı; operasyonel verimliliği %19, veri güvenilirliğini %14 artırdı ve OEM/AFM müşterilerinin veri isteklerine yanıt süresini %90 iyileştirdi.",
-      "Gerçek zamanlı makine verisi, birim ürün bazlı test sonuçları ve SPC tabanlı anomali uyarılarını gösteren Power BI raporları ve özel dashboard'larla uçtan uca izlenebilirlik sağladı — fabrikanın dijital ikizini güçlendirdi ve Digital Product Passport'unu besledi; raporlama süresini %60 hızlandırdı, yıllık $156K tasarruf sağladı.",
+      "Gerçek zamanlı makine verisi, birim ürün bazlı test sonuçları ve SPC tabanlı anomali uyarılarını gösteren Power BI raporları ve özel dashboard'larla uçtan uca izlenebilirlik sağladı — fabrikanın dijital ikizini güçlendirdi ve Digital Product Passport'unu besledi; raporlama süresini %60 kısalttı, yıllık $156K tasarruf sağladı.",
     ],
   },
   {
@@ -400,7 +400,7 @@ export const services = [
       "Şirket verisiyle çalışan yapay zeka ajanları ve bilgi sistemleri",
       "Kestirimci bakım ve kalite modelleri",
     ],
-    result: { value: "%60", label: "raporlama süresinde hızlanma" },
+    result: { value: "%60", label: "raporlama süresinde kısalma" },
   },
   {
     icon: "server",

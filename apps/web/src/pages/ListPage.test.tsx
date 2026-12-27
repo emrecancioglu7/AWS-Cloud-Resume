@@ -26,7 +26,7 @@ describe("List pages", () => {
   it("switches to the same list in the other language", async () => {
     const page = listPage("publications");
     renderWithProviders(<App />, { route: page.en.path });
-    await userEvent.click(screen.getByRole("button", { name: /Türkçe/ }));
+    await userEvent.click(screen.getByRole("link", { name: /Türkçe/ }));
     expect(screen.getByRole("heading", { level: 1, name: page.tr.title })).toBeInTheDocument();
   });
 

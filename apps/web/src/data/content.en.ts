@@ -37,7 +37,7 @@ export const seo = {
 export const safetyRecord = { metric: "4", label: "Accident-free Years" };
 
 export const highlights = [
-  { metric: "9+", label: "Years Experience" },
+  { metric: "9+", label: "Years of Experience" },
   { metric: "3", label: "Facilities" },
   { metric: "2", label: "Person Team" },
   { metric: "57%", label: "Cost Reduction" },
@@ -237,7 +237,7 @@ export const experience = [
       "Scaled the OT data integration backbone to 300+ managed data channels and database connections (up from ~200) across PLC, SCADA, MES, and historian systems — integrating 36 new production lines/machines in 2026 alone (furnaces, mills, assembly, filling, and welding stations), surpassing the year's 20% connectivity target to reach 25.76% facility-wide machine coverage, and building a self-service OPC UA-based alerting platform that lets any user configure real-time custom alarms across all connected machines.",
       "Grew the applied-AI portfolio to 4 active predictive-maintenance/quality models and 25 AI-driven automation projects, including RAG-based knowledge systems and GenAI/multi-agent workflows (n8n, Microsoft Copilot, GPT, Claude) that cut day-long reporting cycles down to seconds; leading the AI Ambassador (AI Elçileri) program, driving every department to build and own its own AI agent.",
       "Deployed real-time air-quality/particulate monitoring in areas with high lead-dust exposure, contributing to a 58.62% reduction in workers' blood lead levels; also added real-time anomaly detection on production/utility systems that helped prevent a potential fire incident.",
-      "Integrated two YOLO-based computer-vision safety models: AI-ODS, which auto-stops robots when a person enters their work envelope, and AI-FDS, which uses real-time light-projection warnings to prevent forklift-pedestrian and forklift-forklift collisions at blind spots — sustaining zero workplace accidents for 4 consecutive years in the areas where they were deployed.",
+      "As part of a team, deployed two YOLO-based computer-vision safety models: AI-ODS, which auto-stops robots when a person enters their work envelope, and AI-FDS, which uses real-time light-projection warnings to prevent forklift-pedestrian and forklift-forklift collisions at blind spots — sustaining zero workplace accidents for 4 consecutive years in the areas where they were deployed.",
       "Retrofitted 200+ electricity, water, and natural-gas meters to remote-reading, built the underlying database, and launched an energy dashboard visualizing machine-level consumption, per-unit-product energy use, and carbon footprint — integrated with SAP and preparing the facility for ISO 50001 certification.",
       "Built a compressed-air leak anomaly-detection algorithm fusing compressor pressure data, real-time MES production signals, and SAP machine-level production-confirmation data, enabling early leak intervention and reducing compressor energy consumption.",
       "Added ML-based energy forecasting driven by planned production volumes (XGBoost, LightGBM, GBM regression, R² up to 0.944), co-authored as peer-reviewed research at the 13th International European Conference on Interdisciplinary Scientific Research (Tirana, Albania, May 2026).",

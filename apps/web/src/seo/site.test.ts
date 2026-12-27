@@ -78,7 +78,10 @@ describe("seo/site", () => {
       expect(head).toContain(`<meta name="citation_publication_date" content="${p.date}" />`);
       if (p.doi) expect(head).toContain(`<meta name="citation_doi" content="${p.doi}" />`);
       const script = head.match(/<script type="application\/ld\+json">(.*)<\/script>/)?.[1] ?? "";
-      expect(JSON.parse(script)["@type"]).toBe("ScholarlyArticle");
+      const [article, person] = JSON.parse(script)["@graph"];
+      expect(article["@type"]).toBe("ScholarlyArticle");
+      expect(article.author).toContainEqual({ "@id": person["@id"] });
+      expect(person).toMatchObject({ "@type": "Person", name: "Emre Çancıoğlu" });
     }
   });
 

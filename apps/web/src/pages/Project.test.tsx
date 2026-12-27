@@ -32,7 +32,7 @@ describe("Project pages", () => {
 
   it("switches to the same project in the other language", async () => {
     renderWithProviders(<App />, { route: projectPath(projectPages[1], "tr") });
-    await userEvent.click(screen.getByRole("button", { name: /English/ }));
+    await userEvent.click(screen.getByRole("link", { name: /English/ }));
     expect(screen.getByRole("heading", { level: 1, name: projectPages[1].en.seoTitle })).toBeInTheDocument();
   });
 

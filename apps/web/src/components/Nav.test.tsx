@@ -35,4 +35,15 @@ describe("Nav", () => {
     const marked = [...container.querySelectorAll("nav [aria-current]")];
     expect(marked.map((link) => link.textContent)).toEqual([name]);
   });
+
+  it.each([
+    ["/", "/tr"],
+    ["/tr", "/"],
+    ["/services/energy-analytics", "/tr/hizmetler/enerji-analitigi"],
+    ["/tr/yayinlar", "/publications"],
+    ["/publications/unified-namespace-mqtt-opc-ua-2024", "/tr/yayinlar"],
+  ])("links from %s to the other language", (route, target) => {
+    renderWithProviders(<Nav />, { route });
+    expect(screen.getByRole("link", { name: /Türkçe|English/ })).toHaveAttribute("href", target);
+  });
 });

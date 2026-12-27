@@ -59,7 +59,7 @@ export function publicationFacts(slug: string) {
     url: publicationUrl(slug),
     alternates: [] as string[],
     requiredText: [p.title, "Emre Çancıoğlu"],
-    requiredTypes: ["ScholarlyArticle"],
+    requiredTypes: ["ScholarlyArticle", "Person"],
     requiredMeta: ["citation_title", "citation_author", "citation_publication_date"],
     minTextChars: 300,
   };
@@ -299,7 +299,10 @@ export function buildPublicationHead(slug: string) {
   const description = escapeAttr(truncate(p.abstractEn ?? p.abstractTr ?? p.title, 160));
   const image = `${SITE_URL}${en.seo.ogImage}`;
   const cite = (name: string, value: string | undefined) => (value ? [`<meta name="${name}" content="${escapeAttr(value)}" />`] : []);
-  const jsonLd = JSON.stringify({ "@context": "https://schema.org", ...scholarlyArticle(p) }).replace(/</g, "\\u003c");
+  // The article names its author only by @id, so the page needs the person as well
+  const orcid = p.authors.find((a) => a.self)?.orcid;
+  const person = { ...personNode("en"), ...(orcid ? { sameAs: `https://orcid.org/${orcid}` } : {}) };
+  const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": [scholarlyArticle(p), person] }).replace(/</g, "\\u003c");
 
   return [
     `<title>${title}</title>`,

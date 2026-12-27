@@ -34,7 +34,7 @@ describe("Service pages", () => {
   it("switches to the same service in the other language", async () => {
     const page = servicePages[2];
     renderWithProviders(<App />, { route: servicePath(page, "en") });
-    await userEvent.click(screen.getByRole("button", { name: /Türkçe/ }));
+    await userEvent.click(screen.getByRole("link", { name: /Türkçe/ }));
     expect(screen.getByRole("heading", { level: 1, name: tr.services[2].title })).toBeInTheDocument();
   });
 

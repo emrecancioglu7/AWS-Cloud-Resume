@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Boxes, FileText, Home, Languages, Layers, Mail, Menu, Moon, ShieldCheck, Sun, User, Waypoints, Wrench, X } from "lucide-react";
 import { uiText } from "../i18n/ui";
-import { langPath, useLanguage } from "../i18n/LanguageContext";
+import { langPath, pathInLanguage, storeLanguage, useLanguage } from "../i18n/LanguageContext";
 import { useTheme } from "../theme/ThemeContext";
 import { useScrollSpy } from "../hooks/useScrollSpy";
 import { focusRingInset } from "../styles/focusRing";
@@ -36,7 +36,8 @@ export function Nav() {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
   const { theme, toggleTheme } = useTheme();
-  const { lang, toggleLang } = useLanguage();
+  const { lang, setLang } = useLanguage();
+  const otherLang = lang === "en" ? "tr" : "en";
   const ui = uiText[lang];
   const homePath = langPath(lang);
   const isHome = pathname === homePath;
@@ -105,17 +106,24 @@ export function Nav() {
         </div>
 
         <div className="flex flex-col gap-1">
-          <button
+          {/* A real link, so that search engines get from one language to the other */}
+          <Link
+            to={pathInLanguage(pathname, otherLang)}
+            hrefLang={otherLang}
             aria-label={`${lang === "en" ? "Türkçe" : "English"} (${ui.nav.switchLanguage})`}
-            onClick={(e: MouseEvent<HTMLButtonElement>) => {
-              toggleLang();
+            onClick={(e: MouseEvent<HTMLAnchorElement>) => {
+              // Opened in a new tab: only remember the choice, or "/" would lead back to "/tr"
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return storeLanguage(otherLang);
+              e.preventDefault(); // setLang keeps the place on the page
+              setLang(otherLang);
               if (e.detail !== 0) e.currentTarget.blur();
             }}
+            onAuxClick={(e) => e.button === 1 && storeLanguage(otherLang)}
             className={`${itemClass} cursor-pointer text-(--color-text-muted) hover:bg-(--color-surface-2) hover:text-(--color-text) ${focusRingInset}`}
           >
             <Languages size={20} className="shrink-0" />
             <span>{lang === "en" ? "Türkçe" : "English"}</span>
-          </button>
+          </Link>
 
           <button
             onClick={(e: MouseEvent<HTMLButtonElement>) => {

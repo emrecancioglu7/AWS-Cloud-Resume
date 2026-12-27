@@ -36,6 +36,9 @@ export function checkPrerenderedPage(html, facts) {
   for (const href of facts.alternates) {
     if (!html.includes(`" href="${href}" />`) || !html.includes("hreflang=")) problems.push(`missing hreflang alternate ${href}`);
   }
+  for (const href of facts.alternates.filter((a) => a !== facts.url)) {
+    if (!new RegExp(`<a [^>]*href="${new URL(href).pathname}"`).test(html)) problems.push(`no link to the page in the other language (${href})`);
+  }
   if (facts.alternates.length > 0 && !html.includes('hreflang="x-default"')) problems.push("missing hreflang x-default");
   for (const name of facts.requiredMeta ?? []) {
     if (!new RegExp(`<meta name="${name}" content="[^"]+"`).test(html)) problems.push(`missing <meta name="${name}">`);

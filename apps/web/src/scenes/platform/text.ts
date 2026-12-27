@@ -44,7 +44,7 @@ export const platformText = {
     radar: { columns: "Etki × aciliyet × güven", signals: ["Yeni tarife", "Regülasyon", "Rakip ürünü"], levels: ["Kritik", "Yüksek", "İzle"] },
     vision: { camera: "KAM 2", person: "insan", clear: "Alan boş", detected: "İnsan algılandı", running: "Robot çalışıyor", stopped: "Robot durdu", move: "Kişiyi robotun alanına sokun ya da alandan çıkarın" },
     particles: { rooms: ["Değirmen", "Sıvama", "Montaj", "Depo"], alarm: "Toz alarmı", fan: "Önlem alındı" },
-    energy: { meters: ["Elektrik", "Su", "Doğalgaz"], units: ["kWh", "m³", "m³"], water: "Atık su, günlük", limit: "Limit", over: "Limit aşıldı" },
+    energy: { meters: ["Elektrik", "Su", "Doğal gaz"], units: ["kWh", "m³", "m³"], water: "Atık su, günlük", limit: "Limit", over: "Limit aşıldı" },
   },
 } as const;
 

@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { listAt } from "../data/listPages";
+import { listAt, listPage } from "../data/listPages";
 import { projectAt, projectPath } from "../data/projectPages";
 import { serviceAt, servicePath } from "../data/servicePages";
 
@@ -14,6 +14,27 @@ const STORAGE_KEY = "lang";
 
 export function langPath(lang: Language) {
   return lang === "tr" ? "/tr" : "/";
+}
+
+/** The address of the same page in the other language, or the nearest page to it */
+export function pathInLanguage(pathname: string, lang: Language) {
+  const list = listAt(pathname);
+  if (list) return list.page[lang].path;
+  const service = serviceAt(pathname);
+  if (service) return servicePath(service.page, lang);
+  const project = projectAt(pathname);
+  if (project) return projectPath(project.page, lang);
+  // The page of a single publication exists only once, under an English address
+  if (pathname.startsWith("/publications/")) return lang === "tr" ? listPage("publications").tr.path : pathname;
+  return langPath(lang);
+}
+
+export function storeLanguage(lang: Language) {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, lang);
+  } catch {
+    // Storage can be unavailable (private mode) — the URL still carries the language.
+  }
 }
 
 // The public pages carry their language in the URL ("/" = English, "/tr" = Turkish) so each
@@ -49,20 +70,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }, [lang]);
 
   const setLang = (next: Language) => {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      // Storage can be unavailable (private mode) — the URL still carries the language.
-    }
+    storeLanguage(next);
     setFallbackLang(next);
-    // A list, service or project page has a counterpart in the other language; everything else goes to the home page.
-    const service = serviceAt(pathname);
-    const project = projectAt(pathname);
-    const list = listAt(pathname);
-    const path = list ? list.page[next].path : service ? servicePath(service.page, next) : project ? projectPath(project.page, next) : langPath(next);
     // window.location.hash rather than useLocation's: Nav's scroll-spy updates the hash via
     // history.replaceState, which the router doesn't observe.
-    if (urlLang !== null && next !== urlLang) navigate({ pathname: path, hash: window.location.hash });
+    if (urlLang !== null && next !== urlLang) navigate({ pathname: pathInLanguage(pathname, next), hash: window.location.hash });
   };
 
   const toggleLang = () => setLang(lang === "en" ? "tr" : "en");
