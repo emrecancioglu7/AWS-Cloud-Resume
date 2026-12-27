@@ -1,16 +1,7 @@
-# Tek tablo tasarımı: Fund / Transaction / PriceHistory ve (Faz 4) kredi kartı Statement/TXN
-# kayıtlarının hepsi bu tabloda tutulur.
-#
-# Erişim örüntüleri:
-#   Fund metadata          pk = FUND#<fundCode>       sk = METADATA
-#   Fund transaction       pk = FUND#<fundCode>       sk = TXN#<isoDate>#<txnId>
-#   Fund price history     pk = FUND#<fundCode>       sk = PRICE#<isoDate>
-#   Tüm portföyde tarihe göre sıralı liste (GSI1)     gsi1pk = FUND|PRICE|TXN         gsi1sk = <isoDate>#<fundCode>
-#   Kredi kartı ekstre metadata (Faz 4)               pk = STATEMENT#<statementId>    sk = METADATA
-#   Kredi kartı işlemi (Faz 4)                        pk = STATEMENT#<statementId>    sk = TXN#<isoDate>#<txnId>
-#   Ekstreleri tarihe göre sıralı liste (GSI1)        gsi1pk = STATEMENT              gsi1sk = <uploadedAt>#<statementId>
-#   Tüm kart işlemlerini tarihe göre sıralı liste (GSI1) gsi1pk = CCTXN               gsi1sk = <isoDate>#<statementId>#<txnId>
-#   Ziyaretçi istatistikleri (günlük sayaç)            pk = STATS                    sk = <gün>#<olay>#<kaynak>#<sayfa>
+# Ziyaretçi istatistikleri: günlük sayaçlar.
+#   pk = STATS    sk = <gün>#<olay>#<kaynak>#<sayfa>
+# Tablo adındaki "portfolio" ve gsi1, 2026-12-27'de kaldırılan fon takibinden kaldı; adı değiştirmek tabloyu
+# (ve istatistikleri) silip yeniden oluşturur, bu yüzden böyle bırakıldı.
 resource "aws_dynamodb_table" "portfolio" {
   name         = "${var.project_name}-portfolio"
   billing_mode = "PAY_PER_REQUEST" # ücretsiz katmana uygun, sabit kapasite maliyeti yok

@@ -13,11 +13,14 @@ import { Faq } from "../sections/Faq";
 import { Contact } from "../sections/Contact";
 import { SectionGuide } from "../components/SectionGuide";
 import { Footer } from "../components/Footer";
+import { countSections } from "../lib/stats";
 
 export function Home() {
-  const { hash } = useLocation();
+  const { hash, pathname } = useLocation();
 
   const arrivedAt = useRef(hash);
+
+  useEffect(() => countSections(pathname), [pathname]);
 
   useEffect(() => {
     if (!hash) return;

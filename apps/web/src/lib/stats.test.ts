@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { countView, eventOf, sourceOf, statPath } from "./stats";
+import { readFileSync } from "node:fs";
+import { countView, eventOf, SECTIONS, sourceOf, statPath } from "./stats";
 
 describe("statPath", () => {
   it.each(["/", "/tr", "/services", "/tr/hizmetler", "/tr/yazilar"])("knows %s", (path) => expect(statPath(path)).toBe(path));
@@ -40,5 +41,18 @@ describe("countView", () => {
   it("sends nothing from any other host, such as localhost", () => {
     countView("/");
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("SECTIONS", () => {
+  it("lists the home page's sections in their order", () => {
+    const home = readFileSync("src/pages/Home.tsx", "utf8");
+    const onPage = [...home.matchAll(/^ {8}<(\w+) \/>/gm)].map(([, name]) => name.toLowerCase());
+    expect(onPage).toEqual([...SECTIONS]);
+  });
+
+  it("matches the list of the API", () => {
+    const api = readFileSync("../api/src/routes/stats.ts", "utf8");
+    expect(api).toContain(`const SECTIONS = ${JSON.stringify(["home", ...SECTIONS]).replaceAll(",", ", ")};`);
   });
 });

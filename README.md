@@ -35,7 +35,7 @@ My personal site, **[emrecancioglu.com](https://emrecancioglu.com)**. It started
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/readme/features-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="docs/readme/features-light.svg" />
-    <img src="docs/readme/features-dark.svg" alt="Public resume site, private admin panel, AI statement analysis, infrastructure as code" width="100%" />
+    <img src="docs/readme/features-dark.svg" alt="Public resume site, private admin panel, visitor statistics, infrastructure as code" width="100%" />
   </picture>
 </p>
 
@@ -45,7 +45,7 @@ My personal site, **[emrecancioglu.com](https://emrecancioglu.com)**. It started
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/readme/architecture-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="docs/readme/architecture-light.svg" />
-    <img src="docs/readme/architecture-dark.svg" alt="Architecture: Browser → Route 53 → CloudFront → S3 for the public site; Browser → Cognito → API Gateway → Lambda → DynamoDB for the admin API; Browser → S3 statements bucket → processor Lambda ⇄ OpenAI → DynamoDB for statement analysis" width="100%" />
+    <img src="docs/readme/architecture-dark.svg" alt="Architecture: Browser → Route 53 → CloudFront → S3 for the public site; Browser → Cognito → API Gateway → Lambda → DynamoDB for the admin API" width="100%" />
   </picture>
 </p>
 
@@ -53,7 +53,7 @@ My personal site, **[emrecancioglu.com](https://emrecancioglu.com)**. It started
 |---|---|
 | 🌐 **Public site** | Route 53 + ACM certificate → CloudFront → S3. Pages are prerendered (English `/` and Turkish `/tr`), so crawlers and link previews get the full resume without running JavaScript. |
 | 🔐 **Admin API** | Cognito login (SRP + TOTP MFA) → API Gateway HTTP API with a JWT authorizer → one Node 22 Lambda → a single DynamoDB table. |
-| 🤖 **Statement analysis** | The browser uploads a PDF straight to S3 with a presigned URL. The S3 event triggers a processor Lambda, which gets its API key from SSM and asks OpenAI (structured outputs) for categorized transactions, then writes them to DynamoDB. |
+| 📊 **Visitor statistics** | The pages report views, clicks and the sections that were read to a throttled public route. A Lambda adds them to daily counters in DynamoDB: no cookies, IP addresses or identifiers. |
 
 ## 🚀 Deploy pipeline
 
@@ -73,8 +73,8 @@ The build fails if a prerendered page is broken: a wrong title, canonical or hre
 
 ```
 apps/web/   Vite + React 19 + TypeScript + Tailwind v4: public site and admin panel
-apps/api/   Lambda backend (Node 22, TypeScript, esbuild): API + statement processor
-infra/      Terraform: Cognito, DynamoDB, Lambda, API Gateway, S3, budget alarm
+apps/api/   Lambda backend (Node 22, TypeScript, esbuild): API for the panel and the statistics
+infra/      Terraform: Cognito, DynamoDB, Lambda, API Gateway, budget alarm
 docs/readme/  Animated SVGs used in this README (generated)
 ```
 
@@ -99,7 +99,7 @@ cd apps/api && npm install && npm run test && npm run build
 3. **API:** exposed it with **API Gateway**, so the database is never reachable directly from the internet.
 4. **CI/CD:** set up **GitHub Actions** to sync the build to S3 and invalidate the CloudFront cache on every push.
 5. **Infrastructure as Code:** moved the backend into **Terraform**, using a least-privilege IAM user.
-6. **Beyond the challenge:** added Cognito auth with MFA, an admin panel with visitor statistics, AI statement analysis, SSR prerendering with SEO checks, and an AWS Budgets cost alarm. Everything is designed to stay within the free tier.
+6. **Beyond the challenge:** added Cognito auth with MFA, an admin panel with visitor statistics, SSR prerendering with SEO checks, and an AWS Budgets cost alarm. Everything is designed to stay within the free tier.
 
 > 💡 If you're starting out in the cloud, I highly recommend the [Cloud Resume Challenge](https://cloudresumechallenge.dev/). You learn far more by building it than by reading about it.
 

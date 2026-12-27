@@ -1,7 +1,5 @@
-# Faz 2: backend API iskeleti. İki route var:
-#   GET /health     — auth yok, basit bir canlılık kontrolü.
-#   GET /portfolio  — Cognito JWT authorizer ile korunur, DynamoDB'deki fon listesini döner
-#                     (Faz 3'teki TEFAS scraper veri yazana kadar boş liste döner).
+# Backend API: canlılık kontrolü (GET /health) ve ziyaretçi istatistikleri (POST /hits herkese açık,
+# GET /stats yalnızca panelden, Cognito JWT authorizer ile).
 #
 # `terraform apply` etmeden önce apps/api içinde `npm run build` çalıştırılmış olmalı —
 # aşağıdaki archive_file, apps/api/dist klasörünü zipler.
@@ -45,7 +43,7 @@ resource "aws_iam_role_policy" "api_lambda_logs" {
   })
 }
 
-# En az yetki: sadece bu tek tabloya (ve GSI'larına) okuma/yazma, başka hiçbir DynamoDB kaynağına değil.
+# En az yetki: sadece bu tek tabloya okuma/yazma, başka hiçbir DynamoDB kaynağına değil.
 resource "aws_iam_role_policy" "api_lambda_dynamodb" {
   name = "${var.project_name}-api-lambda-dynamodb"
   role = aws_iam_role.api_lambda.id
@@ -55,35 +53,10 @@ resource "aws_iam_role_policy" "api_lambda_dynamodb" {
     Statement = [{
       Effect = "Allow"
       Action = [
-        "dynamodb:GetItem",
-        "dynamodb:PutItem",
         "dynamodb:UpdateItem",
-        "dynamodb:DeleteItem",
         "dynamodb:Query",
-        "dynamodb:BatchWriteItem",
       ]
-      Resource = [
-        aws_dynamodb_table.portfolio.arn,
-        "${aws_dynamodb_table.portfolio.arn}/index/*",
-      ]
-    }]
-  })
-}
-
-# API Lambda, ekstre yükleme ve orijinal PDF görüntüleme için tarayıcıya presigned S3 URL'leri
-# üretiyor (bkz. routes/statements.ts). Presigned URL'nin imzalayıcı kimlik bilgileri gerçekten
-# ilgili S3 iznine sahip olmazsa, tarayıcı URL'i kullanmaya çalıştığında S3 403 döner — bu yüzden
-# PutObject kadar GetObject de burada gerekli.
-resource "aws_iam_role_policy" "api_lambda_s3_statements" {
-  name = "${var.project_name}-api-lambda-s3-statements"
-  role = aws_iam_role.api_lambda.id
-
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [{
-      Effect   = "Allow"
-      Action   = ["s3:PutObject", "s3:GetObject"]
-      Resource = "${aws_s3_bucket.statements.arn}/*"
+      Resource = aws_dynamodb_table.portfolio.arn
     }]
   })
 }
@@ -175,190 +148,6 @@ resource "aws_apigatewayv2_route" "hits" {
 resource "aws_apigatewayv2_route" "stats" {
   api_id             = aws_apigatewayv2_api.http.id
   route_key          = "GET /stats"
-  target             = "integrations/${aws_apigatewayv2_integration.lambda.id}"
-  authorization_type = "JWT"
-  authorizer_id      = aws_apigatewayv2_authorizer.cognito.id
-}
-
-resource "aws_apigatewayv2_route" "portfolio" {
-  api_id             = aws_apigatewayv2_api.http.id
-  route_key          = "GET /portfolio"
-  target             = "integrations/${aws_apigatewayv2_integration.lambda.id}"
-  authorization_type = "JWT"
-  authorizer_id      = aws_apigatewayv2_authorizer.cognito.id
-}
-
-resource "aws_apigatewayv2_route" "funds_create" {
-  api_id             = aws_apigatewayv2_api.http.id
-  route_key          = "POST /funds"
-  target             = "integrations/${aws_apigatewayv2_integration.lambda.id}"
-  authorization_type = "JWT"
-  authorizer_id      = aws_apigatewayv2_authorizer.cognito.id
-}
-
-resource "aws_apigatewayv2_route" "funds_add_price" {
-  api_id             = aws_apigatewayv2_api.http.id
-  route_key          = "POST /funds/{fundCode}/prices"
-  target             = "integrations/${aws_apigatewayv2_integration.lambda.id}"
-  authorization_type = "JWT"
-  authorizer_id      = aws_apigatewayv2_authorizer.cognito.id
-}
-
-resource "aws_apigatewayv2_route" "funds_list_prices" {
-  api_id             = aws_apigatewayv2_api.http.id
-  route_key          = "GET /funds/{fundCode}/prices"
-  target             = "integrations/${aws_apigatewayv2_integration.lambda.id}"
-  authorization_type = "JWT"
-  authorizer_id      = aws_apigatewayv2_authorizer.cognito.id
-}
-
-resource "aws_apigatewayv2_route" "portfolio_summary" {
-  api_id             = aws_apigatewayv2_api.http.id
-  route_key          = "GET /portfolio/summary"
-  target             = "integrations/${aws_apigatewayv2_integration.lambda.id}"
-  authorization_type = "JWT"
-  authorizer_id      = aws_apigatewayv2_authorizer.cognito.id
-}
-
-resource "aws_apigatewayv2_route" "funds_update" {
-  api_id             = aws_apigatewayv2_api.http.id
-  route_key          = "PUT /funds/{fundCode}"
-  target             = "integrations/${aws_apigatewayv2_integration.lambda.id}"
-  authorization_type = "JWT"
-  authorizer_id      = aws_apigatewayv2_authorizer.cognito.id
-}
-
-resource "aws_apigatewayv2_route" "funds_delete" {
-  api_id             = aws_apigatewayv2_api.http.id
-  route_key          = "DELETE /funds/{fundCode}"
-  target             = "integrations/${aws_apigatewayv2_integration.lambda.id}"
-  authorization_type = "JWT"
-  authorizer_id      = aws_apigatewayv2_authorizer.cognito.id
-}
-
-resource "aws_apigatewayv2_route" "funds_update_price" {
-  api_id             = aws_apigatewayv2_api.http.id
-  route_key          = "PUT /funds/{fundCode}/prices/{date}"
-  target             = "integrations/${aws_apigatewayv2_integration.lambda.id}"
-  authorization_type = "JWT"
-  authorizer_id      = aws_apigatewayv2_authorizer.cognito.id
-}
-
-resource "aws_apigatewayv2_route" "funds_delete_price" {
-  api_id             = aws_apigatewayv2_api.http.id
-  route_key          = "DELETE /funds/{fundCode}/prices/{date}"
-  target             = "integrations/${aws_apigatewayv2_integration.lambda.id}"
-  authorization_type = "JWT"
-  authorizer_id      = aws_apigatewayv2_authorizer.cognito.id
-}
-
-resource "aws_apigatewayv2_route" "funds_add_transaction" {
-  api_id             = aws_apigatewayv2_api.http.id
-  route_key          = "POST /funds/{fundCode}/transactions"
-  target             = "integrations/${aws_apigatewayv2_integration.lambda.id}"
-  authorization_type = "JWT"
-  authorizer_id      = aws_apigatewayv2_authorizer.cognito.id
-}
-
-resource "aws_apigatewayv2_route" "funds_list_transactions" {
-  api_id             = aws_apigatewayv2_api.http.id
-  route_key          = "GET /funds/{fundCode}/transactions"
-  target             = "integrations/${aws_apigatewayv2_integration.lambda.id}"
-  authorization_type = "JWT"
-  authorizer_id      = aws_apigatewayv2_authorizer.cognito.id
-}
-
-resource "aws_apigatewayv2_route" "funds_delete_transaction" {
-  api_id             = aws_apigatewayv2_api.http.id
-  route_key          = "DELETE /funds/{fundCode}/transactions/{txnId}"
-  target             = "integrations/${aws_apigatewayv2_integration.lambda.id}"
-  authorization_type = "JWT"
-  authorizer_id      = aws_apigatewayv2_authorizer.cognito.id
-}
-
-resource "aws_apigatewayv2_route" "statements_create" {
-  api_id             = aws_apigatewayv2_api.http.id
-  route_key          = "POST /statements"
-  target             = "integrations/${aws_apigatewayv2_integration.lambda.id}"
-  authorization_type = "JWT"
-  authorizer_id      = aws_apigatewayv2_authorizer.cognito.id
-}
-
-resource "aws_apigatewayv2_route" "statements_list" {
-  api_id             = aws_apigatewayv2_api.http.id
-  route_key          = "GET /statements"
-  target             = "integrations/${aws_apigatewayv2_integration.lambda.id}"
-  authorization_type = "JWT"
-  authorizer_id      = aws_apigatewayv2_authorizer.cognito.id
-}
-
-resource "aws_apigatewayv2_route" "statements_get" {
-  api_id             = aws_apigatewayv2_api.http.id
-  route_key          = "GET /statements/{statementId}"
-  target             = "integrations/${aws_apigatewayv2_integration.lambda.id}"
-  authorization_type = "JWT"
-  authorizer_id      = aws_apigatewayv2_authorizer.cognito.id
-}
-
-resource "aws_apigatewayv2_route" "statements_delete" {
-  api_id             = aws_apigatewayv2_api.http.id
-  route_key          = "DELETE /statements/{statementId}"
-  target             = "integrations/${aws_apigatewayv2_integration.lambda.id}"
-  authorization_type = "JWT"
-  authorizer_id      = aws_apigatewayv2_authorizer.cognito.id
-}
-
-resource "aws_apigatewayv2_route" "statements_update_month" {
-  api_id             = aws_apigatewayv2_api.http.id
-  route_key          = "PUT /statements/{statementId}"
-  target             = "integrations/${aws_apigatewayv2_integration.lambda.id}"
-  authorization_type = "JWT"
-  authorizer_id      = aws_apigatewayv2_authorizer.cognito.id
-}
-
-resource "aws_apigatewayv2_route" "spending_summary" {
-  api_id             = aws_apigatewayv2_api.http.id
-  route_key          = "GET /spending/summary"
-  target             = "integrations/${aws_apigatewayv2_integration.lambda.id}"
-  authorization_type = "JWT"
-  authorizer_id      = aws_apigatewayv2_authorizer.cognito.id
-}
-
-resource "aws_apigatewayv2_route" "statements_update_transaction_category" {
-  api_id             = aws_apigatewayv2_api.http.id
-  route_key          = "PUT /statements/{statementId}/transactions/{txnId}"
-  target             = "integrations/${aws_apigatewayv2_integration.lambda.id}"
-  authorization_type = "JWT"
-  authorizer_id      = aws_apigatewayv2_authorizer.cognito.id
-}
-
-resource "aws_apigatewayv2_route" "budgets_list" {
-  api_id             = aws_apigatewayv2_api.http.id
-  route_key          = "GET /budgets"
-  target             = "integrations/${aws_apigatewayv2_integration.lambda.id}"
-  authorization_type = "JWT"
-  authorizer_id      = aws_apigatewayv2_authorizer.cognito.id
-}
-
-resource "aws_apigatewayv2_route" "budgets_set" {
-  api_id             = aws_apigatewayv2_api.http.id
-  route_key          = "PUT /budgets"
-  target             = "integrations/${aws_apigatewayv2_integration.lambda.id}"
-  authorization_type = "JWT"
-  authorizer_id      = aws_apigatewayv2_authorizer.cognito.id
-}
-
-resource "aws_apigatewayv2_route" "bank_limits_list" {
-  api_id             = aws_apigatewayv2_api.http.id
-  route_key          = "GET /bank-limits"
-  target             = "integrations/${aws_apigatewayv2_integration.lambda.id}"
-  authorization_type = "JWT"
-  authorizer_id      = aws_apigatewayv2_authorizer.cognito.id
-}
-
-resource "aws_apigatewayv2_route" "bank_limits_set" {
-  api_id             = aws_apigatewayv2_api.http.id
-  route_key          = "PUT /bank-limits"
   target             = "integrations/${aws_apigatewayv2_integration.lambda.id}"
   authorization_type = "JWT"
   authorizer_id      = aws_apigatewayv2_authorizer.cognito.id

@@ -20,8 +20,27 @@ describe("handleHit", () => {
     expect((await hit({ event: "view", path: "/tr", source: "google", name: "x" })).statusCode).toBe(204);
     const { input } = send.mock.calls[0][0];
     expect(input.Key).toEqual({ pk: "STATS", sk: "2026-12-28#view#google#/tr" });
-    expect(input.UpdateExpression).toBe("ADD #count :one");
+    expect(input.UpdateExpression).toBe("ADD #c0 :one");
+    expect(input.ExpressionAttributeNames).toEqual({ "#c0": "count" });
     expect(input.ExpressionAttributeValues).toEqual({ ":one": 1 });
+  });
+
+  it("counts all sections of the home page in one write", async () => {
+    await hit({ event: "sections", path: "/tr", sections: ["about", "home", "about", "x#y", 5] });
+    expect(send).toHaveBeenCalledTimes(1);
+    const { input } = send.mock.calls[0][0];
+    expect(input.Key.sk).toBe("2026-12-28#sections#-#/tr");
+    expect(input.UpdateExpression).toBe("ADD #c0 :one, #c1 :one");
+    expect(input.ExpressionAttributeNames).toEqual({ "#c0": "home", "#c1": "about" });
+  });
+
+  it.each([
+    ["of another page", { path: "/services", sections: ["home"] }],
+    ["that do not exist", { path: "/", sections: ["x"] }],
+    ["that are no list", { path: "/", sections: "home" }],
+  ])("ignores sections %s", async (_, body) => {
+    await hit({ event: "sections", ...body });
+    expect(send).not.toHaveBeenCalled();
   });
 
   it("reads a base64 body", async () => {
@@ -55,14 +74,18 @@ describe("handleHit", () => {
 describe("handleGetStats", () => {
   it("adds up all pages of the answer", async () => {
     send
-      .mockResolvedValueOnce({ Items: [{ sk: "2026-12-27#view#google#/tr", count: 3 }, { sk: "2026-12-27#view#-#/services", count: 2 }], LastEvaluatedKey: { pk: "STATS" } })
-      .mockResolvedValueOnce({ Items: [{ sk: "2026-12-28#contact#-#/services", count: 1 }, { sk: "2026-12-28#view#direct#/services", count: 4 }] });
+      .mockResolvedValueOnce({ Items: [{ sk: "2026-12-21#view#google#/tr", count: 9 }, { sk: "2026-12-21#view#-#/tr", count: 1 }, { sk: "2026-12-20#contact#-#/tr", count: 2 }, { sk: "2026-12-20#sections#-#/tr", home: 5 }, { sk: "2026-12-27#sections#-#/tr", home: 4, about: 3 }, { sk: "2026-12-28#sections#-#/", home: 1 }, { sk: "2026-12-27#view#google#/tr", count: 3 }, { sk: "2026-12-27#view#-#/services", count: 2 }], LastEvaluatedKey: { pk: "STATS" } })
+      .mockResolvedValueOnce({ Items: [{ sk: "2026-12-28#contact#-#/services", count: 1 }, { sk: "2026-12-28#view#direct#/services", count: 4 }] })
+      .mockResolvedValueOnce({ Items: [{ sk: "2026-12-01#view#-#/" }] });
     const res = await handleGetStats(makeEvent({ queryStringParameters: { days: "7" } }));
-    expect(send.mock.calls[0][0].input.ExpressionAttributeValues).toEqual({ ":pk": "STATS", ":from": "2026-12-22#", ":to": "2026-12-28$" });
+    expect(send.mock.calls[0][0].input.ExpressionAttributeValues).toEqual({ ":pk": "STATS", ":from": "2026-12-15#", ":to": "2026-12-28$" });
     expect(send.mock.calls[1][0].input.ExclusiveStartKey).toEqual({ pk: "STATS" });
     expect(JSON.parse(res.body!)).toEqual({
       from: "2026-12-22",
       to: "2026-12-28",
+      since: "2026-12-01",
+      previous: { from: "2026-12-15", visits: 9, views: 10, contact: 2, pdf: 0 },
+      sections: expect.objectContaining({ home: 5, about: 3, contact: 0 }),
       days: [{ date: "2026-12-27", visits: 3, views: 5 }, { date: "2026-12-28", visits: 4, views: 4 }],
       pages: [{ path: "/services", count: 6 }, { path: "/tr", count: 3 }],
       sources: [{ source: "direct", count: 4 }, { source: "google", count: 3 }],
@@ -70,7 +93,7 @@ describe("handleGetStats", () => {
     });
   });
 
-  it.each([["abc", "2026-11-29#"], ["9999", "2025-12-28#"], ["0", "2026-12-28#"]])("limits the period for days=%s", async (days, from) => {
+  it.each([["abc", "2026-10-30#"], ["9999", "2024-12-27#"], ["0", "2026-12-27#"]])("limits the period for days=%s", async (days, from) => {
     await handleGetStats(makeEvent({ queryStringParameters: { days } }));
     expect(send.mock.calls[0][0].input.ExpressionAttributeValues[":from"]).toBe(from);
   });

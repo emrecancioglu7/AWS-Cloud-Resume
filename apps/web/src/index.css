@@ -340,6 +340,12 @@ html.light {
 @keyframes layer-arm-stop { 0%, 26% { transform: matrix(1, 0, 0, 1, 0, 0); } 32%, 92% { transform: matrix(0.9526, -0.1258, 0.0755, 1.0398, 0, 0); } 100% { transform: matrix(1, 0, 0, 1, 0, 0); } }
 @keyframes layer-visitor { 0% { transform: translate(44px, 26px); opacity: 0; } 8% { opacity: 1; } 30%, 90% { transform: none; opacity: 1; } 100% { transform: none; opacity: 0; } }
 @keyframes layer-stop { 0%, 29% { transform: scale(0); } 34% { transform: scale(1.25); } 38%, 94% { transform: none; } 100% { transform: scale(0); } }
+/* Scenes of the articles (src/scenes/article) */
+.article-flow { animation: journey-flow 1.4s linear infinite; stroke-dasharray: 8; }
+.article-wave { transform-box: fill-box; transform-origin: center; animation: article-wave 2.6s ease-out infinite; }
+.article-bar { transform-box: fill-box; transform-origin: bottom; animation: article-bar 2.6s ease-in-out infinite; }
+@keyframes article-wave { from { transform: scale(0.75); opacity: 0.9; } to { transform: scale(1.35); opacity: 0; } }
+@keyframes article-bar { 50% { transform: scaleY(0.6); } }
 .graph-flow { animation: graph-flow 0.9s linear infinite; }
 .security-intruder { offset-rotate: 0deg; animation: security-intruder 2.2s ease-in both; }
 .security-infect { animation: security-infect 0.5s ease-out both; }

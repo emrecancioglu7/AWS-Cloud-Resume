@@ -27,7 +27,8 @@ jobs:
 
       - name: Install dependencies
         working-directory: apps/api
-        run: npm ci
+        # Not `npm ci`: it fails on optional wasm packages missing from the lockfile (see deploy-web.yml).
+        run: npm install
 
       - name: Typecheck
         working-directory: apps/api

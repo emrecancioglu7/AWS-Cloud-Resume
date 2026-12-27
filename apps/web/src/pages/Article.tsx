@@ -1,15 +1,32 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
+import { motion, useReducedMotion, useScroll } from "framer-motion";
 import { Link, useLocation } from "react-router-dom";
+import { CountUpMetric } from "../components/AnimatedMetrics";
 import { BackLink, ContactButton, DetailSection, EntryList, NumberedSteps, PageLinks } from "../components/DetailParts";
 import { Footer } from "../components/Footer";
 import { QuestionList } from "../components/QuestionList";
-import { articleAt, articleList, articlePath, articles, type Article as ArticleData, type ArticleBlock } from "../data/articles";
+import { articleAt, articleList, articlePath, articles, type Article as ArticleData, type ArticleBlock, type ArticleSceneName } from "../data/articles";
 import { publicationPath, publicationsBySlug } from "../data/publications";
 import { servicePages, servicePath } from "../data/servicePages";
 import { useContent } from "../data/useContent";
 import { useDetailPage } from "../hooks/useDetailPage";
+import { lazyScene } from "../scenes/lazyScene";
+import { Stage } from "../scenes/Stage";
 import { focusRing } from "../styles/focusRing";
 import { NotFound } from "./NotFound";
+
+const ArticleScene = lazyScene(() => import("../scenes/article"));
+
+const FRAME = "overflow-hidden rounded-2xl border border-(--color-border) bg-(--color-surface-2)";
+
+// Room for each scene before it is loaded, so that the text below does not move. The wide ones reach beyond the text.
+const SCENE_ROOM: Partial<Record<ArticleSceneName, string>> = {
+  temperature: "min-h-[46rem] sm:min-h-[34rem] xl:-mx-28",
+  connections: "min-h-[25rem] sm:min-h-[30rem]",
+  methods: "min-h-[48rem] sm:min-h-[34rem]",
+  value: "min-h-[35.5rem] md:min-h-[20rem]",
+  network: "min-h-[33rem] sm:min-h-[30.5rem]",
+};
 
 const formatDate = (date: string) => new Intl.DateTimeFormat("tr-TR", { dateStyle: "long", timeZone: "UTC" }).format(new Date(date));
 
@@ -40,6 +57,21 @@ function rich(text: string): ReactNode[] {
   });
 }
 
+/** Numbered steps on a line that fills up while the visitor reads on */
+function StepLine({ steps }: { steps: readonly string[] }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 75%", "end 45%"] });
+  return (
+    <div ref={ref} className="relative isolate">
+      <span aria-hidden="true" className="absolute top-3 bottom-6 left-[13px] -z-10 w-0.5 bg-(--color-border)">
+        <motion.span className="block size-full origin-top bg-(--color-accent)" style={{ scaleY: prefersReducedMotion ? 1 : scrollYProgress }} />
+      </span>
+      <NumberedSteps steps={steps} render={rich} />
+    </div>
+  );
+}
+
 function Block({ block, label }: { block: ArticleBlock; label: string }) {
   if (typeof block === "string") return <p>{rich(block)}</p>;
   if ("code" in block) {
@@ -58,7 +90,32 @@ function Block({ block, label }: { block: ArticleBlock; label: string }) {
       </ul>
     );
   }
-  if ("steps" in block) return <NumberedSteps steps={block.steps} render={rich} />;
+  if ("steps" in block) return <StepLine steps={block.steps} />;
+  if ("scene" in block) {
+    return (
+      <figure className="py-4">
+        {/* On phones the pause button goes left: the back-to-top button would cover it */}
+        <Stage isPausable className={`${FRAME} p-4 pb-14 max-sm:[&>button]:right-auto max-sm:[&>button]:left-3 sm:p-6 sm:pb-14 ${SCENE_ROOM[block.scene]}`}>
+          {(playing) => <ArticleScene name={block.scene} playing={playing} />}
+        </Stage>
+        <figcaption className="mt-3 text-center text-sm">{block.caption}</figcaption>
+      </figure>
+    );
+  }
+  if ("figures" in block) {
+    return (
+      <ul className="grid grid-cols-2 gap-3 py-2 md:grid-cols-4">
+        {block.figures.map(({ metric, label }) => (
+          <li key={label} className="rounded-2xl border border-(--color-border) bg-(--color-surface)/80 p-4 text-center text-sm">
+            <span className="mb-1 block font-heading text-3xl">
+              <CountUpMetric value={metric} />
+            </span>
+            {label}
+          </li>
+        ))}
+      </ul>
+    );
+  }
   return (
     // On phones every row becomes a block with the column names inside, so that no column is out of sight.
     // The roles keep it a table for screen readers although its parts are no longer laid out as one.
@@ -127,7 +184,10 @@ function ArticleText({ article }: { article: ArticleData }) {
               </>
             )}
           </p>
-          <div className="mt-6 space-y-4 text-lg leading-relaxed text-(--color-text-muted)">
+          <Stage label={article.cover.label} className={`mt-8 aspect-[6/5] sm:aspect-[24/11] ${FRAME}`}>
+            {(playing) => <ArticleScene name={article.cover.scene} playing={playing} />}
+          </Stage>
+          <div className="mt-8 space-y-4 text-lg leading-relaxed text-(--color-text-muted)">
             {article.intro.map((text) => (
               <p key={text}>{rich(text)}</p>
             ))}
@@ -174,7 +234,17 @@ export function ArticleList() {
         <BackLink to={{ hash: "" }}>{ui.listPage.back}</BackLink>
         <h1 className="font-heading text-3xl leading-tight font-bold sm:text-4xl">{articleList.title}</h1>
         <p className="mt-5 text-lg leading-relaxed text-(--color-text-muted)">{articleList.intro}</p>
-        <EntryList entries={articles.map((article) => ({ to: articlePath(article), title: article.title, text: article.description, note: formatDate(article.published) }))} />
+        <EntryList
+          entries={articles.map((article) => ({
+            to: articlePath(article),
+            title: article.title,
+            text: article.description,
+            note: formatDate(article.published),
+            picture: (
+              <Stage className="aspect-[6/5] h-full w-full">{(playing) => <ArticleScene name={article.cover.scene} playing={playing} isSmall />}</Stage>
+            ),
+          }))}
+        />
       </div>
       <Footer />
     </>

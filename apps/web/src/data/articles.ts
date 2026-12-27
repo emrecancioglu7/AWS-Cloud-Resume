@@ -2,7 +2,10 @@ import type { ServiceSceneName } from "../scenes/text.ts";
 
 // Articles (/tr/yazilar/<slug>), in Turkish only so far; texts approved by the owner. Facts about projects come
 // only from the resume and the publications. In the texts **bold**, `code` and [links](/address) work, nothing else.
-export type ArticleBlock = string | { list: readonly string[] } | { steps: readonly string[] } | { code: string } | { head: readonly string[]; rows: readonly (readonly string[])[] };
+/** The moving pictures in scenes/article; `gateway` and `hub` are covers */
+export type ArticleSceneName = "gateway" | "hub" | "methods" | "value" | "network" | "temperature" | "connections";
+
+export type ArticleBlock = string | { list: readonly string[] } | { steps: readonly string[] } | { code: string } | { head: readonly string[]; rows: readonly (readonly string[])[] } | { scene: ArticleSceneName; caption: string } | { figures: readonly { metric: string; label: string }[] };
 
 export type Article = {
   slug: string;
@@ -14,6 +17,8 @@ export type Article = {
   /** YYYY-MM-DD. Change `updated` only when the text changes. */
   published: string;
   updated: string;
+  /** The moving picture at the top and on the card in the list, and what it shows */
+  cover: { scene: ArticleSceneName; label: string };
   /** The service and the publication on the same subject; both link back to the article */
   service: ServiceSceneName;
   publication?: string;
@@ -28,6 +33,18 @@ export const articleList = {
   intro: "Üretim tesislerinde veri altyapısı, OT dijitalleşmesi ve yapay zeka üzerine, saha deneyimine dayanan teknik yazılar.",
 };
 
+/** Ways to connect a machine; the scene beside the table shows the same rows */
+export const connectionMethods = {
+  head: ["Makinenin durumu", "Uygun yöntem", "PLC programına müdahale"],
+  rows: [
+    ["OPC UA desteği var", "Doğrudan bağlantı", "Genellikle yalnızca ayar"],
+    ["Ethernet var, OPC UA yok", "OPC sunucusu veya ağ geçidi", "Çoğunlukla gerekmez"],
+    ["Yalnızca seri port var", "Seri haberleşmeyi Ethernet'e çeviren ağ geçidi", "Bazen gerekir"],
+    ["Haberleşme çıkışı yok", "Ek giriş modülü veya harici sensör", "Gerekmez"],
+    ["Kontrol sistemi ömrünü doldurmuş", "Panonun ve PLC'nin yenilenmesi", "Yeniden yazılır"],
+  ],
+} as const;
+
 // Newest first
 export const articles: readonly Article[] = [
   {
@@ -37,6 +54,7 @@ export const articles: readonly Article[] = [
     description: "Eski bir PLC'den veri toplamak için çoğu zaman PLC'yi değiştirmek gerekmez. OPC UA, MQTT ve ağ geçidiyle yöntem seçimi, yedi adım ve güvenlik önlemleri.",
     published: "2026-12-27",
     updated: "2026-12-27",
+    cover: { scene: "gateway", label: "Animasyon: eski makinelerin ham verileri ağ geçidinden geçip anlamlı biçimde izleme ekranına ulaşıyor." },
     service: "cpu",
     publication: "unified-namespace-mqtt-opc-ua-2024",
     intro: [
@@ -47,16 +65,8 @@ export const articles: readonly Article[] = [
         title: "Önce makineyi tanıyın",
         blocks: [
           "\"Eski PLC\" tek bir durum değildir. Doğru yöntem, makinenin bugün neyi desteklediğine bağlıdır.",
-          {
-            head: ["Makinenin durumu", "Uygun yöntem", "PLC programına müdahale"],
-            rows: [
-              ["OPC UA desteği var", "Doğrudan bağlantı", "Genellikle yalnızca ayar"],
-              ["Ethernet var, OPC UA yok", "OPC sunucusu veya ağ geçidi", "Çoğunlukla gerekmez"],
-              ["Yalnızca seri port var", "Seri haberleşmeyi Ethernet'e çeviren ağ geçidi", "Bazen gerekir"],
-              ["Haberleşme çıkışı yok", "Ek giriş modülü veya harici sensör", "Gerekmez"],
-              ["Kontrol sistemi ömrünü doldurmuş", "Panonun ve PLC'nin yenilenmesi", "Yeniden yazılır"],
-            ],
-          },
+          connectionMethods,
+          { scene: "methods", caption: "Makinenizin durumunu seçin, uygun bağlantıyı görün." },
           "Sahaya çıkmadan önce her makine için şu bilgileri toplayın: PLC'nin marka ve modeli, boş haberleşme portu, kullanılan protokol, güncel program yedeği ve garanti durumu. Program yedeği yoksa ilk iş onu almaktır.",
         ],
       },
@@ -95,6 +105,7 @@ export const articles: readonly Article[] = [
           "Eski PLC'lerde değerler çoğunlukla ölçeklenmemiş tam sayılar olarak tutulur. Örneğin 71,8 °C, bellekte `718` olarak durabilir. Ağ geçidinde ölçek uygulanır ve değer anlamıyla birlikte yayınlanır:",
           { code: "Konu: tesis/hat-a/pres/sicaklik" },
           { code: "{ \"deger\": 71.8, \"birim\": \"°C\", \"zaman\": \"2026-01-15T08:30:00+03:00\", \"kalite\": \"iyi\" }" },
+          { scene: "value", caption: "Tek bir değerin yolculuğu: ham sayıdan güvenilir veriye." },
           "Kalite bilgisi önemlidir. Bağlantı koptuğunda son değerin ekranda \"güncel\" gibi kalması, hiç veri olmamasından daha yanıltıcıdır.",
         ],
       },
@@ -102,6 +113,7 @@ export const articles: readonly Article[] = [
         title: "Güvenliği sonraya bırakmayın",
         blocks: [
           "Eski PLC'lerin çoğunda kimlik doğrulama yoktur. Ağa bağlanan bir PLC'ye, aynı ağdaki herkes ulaşabilir.",
+          { scene: "network", caption: "Aynı PLC, iki farklı ağ yapısı. Karşılaştırmak için seçin." },
           {
             list: [
               "PLC'yi ofis ağına veya internete doğrudan açmayın. Arada ağ geçidi ve güvenlik duvarı bulunsun.",
@@ -153,6 +165,7 @@ export const articles: readonly Article[] = [
     description: "Unified Namespace (UNS), tesisin güncel verilerini ortak bir adlandırmayla tek merkezde toplar. Klasik SCADA/MES entegrasyonundan farkı ve ilk adımlar.",
     published: "2026-12-27",
     updated: "2026-12-27",
+    cover: { scene: "hub", label: "Animasyon: makineler verilerini tek bir merkeze gönderiyor, tüm sistemler aynı veriyi oradan alıyor." },
     service: "cpu",
     publication: "unified-namespace-mqtt-opc-ua-2024",
     intro: [
@@ -164,6 +177,7 @@ export const articles: readonly Article[] = [
         blocks: [
           "Bir presin sıcaklığını beş ayrı sistemin kullandığını düşünün. Biri 71,8 °C gösterir, biri 64 °C. Üçüncüsü değeri Fahrenheit olarak okur, dördüncüsü 40 dakika önceki veriyi gösterir, beşincisine ise hiç veri gelmez.",
           "Bu örnek temsilîdir, ancak nedeni pek çok tesiste aynıdır: her sistem veriyi kendi bağlantısıyla, kendi adıyla ve kendi zamanlamasıyla alır. Toplantıda önce sorunun nedeni değil, hangi rakamın doğru olduğu konuşulur.",
+          { scene: "temperature", caption: "Temsilî örnek: beş farklı değerden tek ve doğrulanmış değere. İlk adımı seçerseniz baştan oynar." },
           "Benim çalıştığım sahada sorun daha temel bir yerdeydi. Makine verileri, test sonuçları ve kalite uyarıları ortak bir ekranda izlenemiyordu ve saha iş akışları manuel yürütülüyordu. Bu nedenle raporlama uzun sürüyordu. Bir müşteri tek bir ürünün geçmişini sorduğunda, yanıt farklı kaynaklardan elle derleniyordu.",
         ],
       },
@@ -171,6 +185,7 @@ export const articles: readonly Article[] = [
         title: "Klasik entegrasyon neden zorlaşır?",
         blocks: [
           "Noktadan noktaya bağlantı, iki sistem için en hızlı çözümdür. Sorun, sistem sayısı arttıkça başlar. On sistemin her biri diğerleriyle konuşacaksa 45 ayrı bağlantı gerekebilir. Ortak bir merkezde ise on bağlantı yeterlidir.",
+          { scene: "connections", caption: "Sistem sayısını değiştirin, bağlantı sayısının nasıl arttığını görün." },
           "Her bağlantının kendi veri biçimi, yetkisi ve bakım ihtiyacı vardır. Bir PLC'de tek bir etiketin adı değiştiğinde hangi raporların bozulacağını önceden görmek güçleşir.",
         ],
       },
@@ -226,6 +241,14 @@ export const articles: readonly Article[] = [
             ],
           },
           "Altyapı SAP, MES ve saha ekipmanlarını birleştiriyor. Veri güvenilirliği %14 yükseldi, müşterilerin veri isteklerine yanıt süresi %90 iyileşti. Bugün altyapıda 300'den fazla veri kanalı ve veritabanı bağlantısı var.",
+          {
+            figures: [
+              { metric: "%19", label: "Operasyonel verimlilik artışı" },
+              { metric: "%14", label: "Veri güvenilirliğinde artış" },
+              { metric: "%90", label: "Veri isteklerine yanıt süresinde iyileşme" },
+              { metric: "300+", label: "Veri kanalı ve veritabanı bağlantısı" },
+            ],
+          },
           "Bu rakamlar belirli bir çalışmaya aittir. Sonuç, başlangıçtaki duruma göre her tesiste farklı olur.",
         ],
       },

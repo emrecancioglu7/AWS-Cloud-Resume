@@ -158,7 +158,7 @@ export function AdminLogin() {
         ? "İki adımlı doğrulamayı kurun."
         : status === "mfa-required"
           ? "İki adımlı doğrulama kodunuzu girin."
-          : "Portföyünüzü yönetmek için giriş yapın.";
+          : "Site istatistiklerini görmek için giriş yapın.";
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-(--color-bg) px-6">

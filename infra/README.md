@@ -5,10 +5,9 @@ Bu dizindeki Terraform kodu **hiçbir AWS kaynağı oluşturmadan** yazıldı �
 Şu an tanımlı olanlar:
 
 - `cognito.tf` — Admin panel için tek kullanıcılı bir Cognito User Pool (self-signup kapalı, TOTP tabanlı MFA zorunlu, SMS MFA yok) + SPA'nın kullanacağı app client.
-- `dynamodb.tf` — Portföy verileri (Fund/Transaction/PriceHistory) için tek tablo (single-table design), on-demand billing mode.
-- `lambda_api.tf` — `apps/api`'deki Lambda handler'ını çalıştıran, HTTP API (API Gateway) üzerinden yayınlayan backend altyapısı (fon/fiyat/işlem CRUD route'ları + portföy özeti, hepsi `/health` hariç Cognito JWT authorizer ile korunur).
+- `dynamodb.tf` — Ziyaretçi istatistikleri için tek tablo, on-demand billing mode.
+- `lambda_api.tf` — `apps/api`'deki Lambda handler'ını çalıştıran, HTTP API (API Gateway) üzerinden yayınlayan backend altyapısı (ziyaretçi istatistikleri; `/health` ve `POST /hits` hariç hepsi Cognito JWT authorizer ile korunur).
 - `budget.tf` — aylık $5 eşiğinin %80'i (gerçekleşen) ve %100'ü (tahmini) aşıldığında `admin_email`'e uyarı gönderen ücretsiz bir AWS Budgets alarmı.
-- `statements.tf` — (Faz 4) kredi kartı ekstresi yükleme: özel S3 bucket, ekstre yüklendiğinde otomatik tetiklenen ayrı bir "processor" Lambda (OpenAI ile PDF'ten işlem çıkarımı + kategorizasyon), gerekli IAM rolleri.
 
 ## Apply etmeden önce
 
@@ -19,29 +18,21 @@ Bu dizindeki Terraform kodu **hiçbir AWS kaynağı oluşturmadan** yazıldı �
    export TF_VAR_admin_email="you@example.com"
    export TF_VAR_admin_temp_password="$(openssl rand -base64 24)"
    ```
-4. Lambda kodunu derleyin — `npm run build` artık **iki** bundle üretir (`dist/api` ve `dist/processor`), `lambda_api.tf`/`statements.tf`'teki `archive_file`'lar bunları zipler; apply'dan önce derlenmiş olmalı:
+4. Lambda kodunu derleyin (`npm run build` → `dist/api`, `lambda_api.tf`'teki `archive_file` bunu zipler); apply'dan önce derlenmiş olmalı:
    ```bash
    cd apps/api
    npm install
    npm run build
    cd ../../infra
    ```
-5. **(Faz 4, sadece ilk seferde)** OpenAI API key'ini SSM Parameter Store'a elle koyun — Terraform bu değeri **asla** görmez/yazmaz:
-   ```bash
-   aws ssm put-parameter \
-     --name /emrecancioglu-personal-site/openai-api-key \
-     --type String \
-     --value "sk-..."
-   ```
-   (SecureString değil, düz `String` — bu hesaptaki KMS decrypt tuzağını burada da yaşamamak için, bkz. aşağıdaki notlar.)
-6. Gözden geçirin ve uygulayın:
+5. Gözden geçirin ve uygulayın:
    ```bash
    terraform init
    terraform plan
    terraform apply
    ```
-7. Admin panel ilk girişte bu geçici şifreyi değiştirmenizi isteyecek ve TOTP MFA kurulumunu tamamlamanız gerekecek.
-8. `apply` çıktısındaki `api_base_url`'i not edin — frontend'in bu API'ye istek atması için kullanılacak. `GET {api_base_url}/health` auth gerektirmeden `{"status":"ok"}` dönmeli; `GET {api_base_url}/portfolio` ise geçerli bir Cognito ID token'ı olmadan 401 dönmeli.
+6. Admin panel ilk girişte bu geçici şifreyi değiştirmenizi isteyecek ve TOTP MFA kurulumunu tamamlamanız gerekecek.
+7. `apply` çıktısındaki `api_base_url`'i not edin — frontend'in bu API'ye istek atması için kullanılacak. `GET {api_base_url}/health` auth gerektirmeden `{"status":"ok"}` dönmeli; `GET {api_base_url}/stats` ise geçerli bir Cognito ID token'ı olmadan 401 dönmeli.
 
 `apps/api`'de kod her değiştiğinde `npm run build`'ı tekrar çalıştırıp `terraform apply`'ı yeniden çalıştırmanız gerekir (`source_code_hash` değişikliği algılayıp ilgili Lambda'yı günceller).
 
@@ -127,42 +118,24 @@ Bu kullanıcının policy'si, Terraform config'ine yeni bir kaynak türü eklend
       "Effect": "Allow",
       "Action": ["budgets:ViewBudget", "budgets:ModifyBudget", "budgets:ListTagsForResource"],
       "Resource": "arn:aws:budgets::761018862186:budget/emrecancioglu-personal-site-*"
-    },
-    {
-      "Sid": "Statements",
-      "Effect": "Allow",
-      "Action": "s3:*",
-      "Resource": [
-        "arn:aws:s3:::emrecancioglu-personal-site-statements-*",
-        "arn:aws:s3:::emrecancioglu-personal-site-statements-*/*"
-      ]
-    },
-    {
-      "Sid": "SsmOpenAiKey",
-      "Effect": "Allow",
-      "Action": ["ssm:PutParameter", "ssm:GetParameter", "ssm:DeleteParameter"],
-      "Resource": "arn:aws:ssm:eu-north-1:761018862186:parameter/emrecancioglu-personal-site/openai-api-key"
     }
   ]
 }
 ```
 
 Notlar:
+- `Statements` ve `SsmOpenAiKey` izinleri 2026-12-27'de kaldırılan ekstre özelliği içindi; AWS'deki ekstre kaynakları silindikten sonra politikadan çıkarılabilir.
 - `logs:DescribeLogGroups` ayrı bir statement'ta çünkü CloudWatch Logs bu işlem için özel bir "hesap geneli" ARN formatı istiyor (`log-group::log-stream:`, boş grup adıyla) — normal log grubu ARN pattern'iyle eşleşmiyor.
 - `iam:ListAttachedRolePolicies` gerekli çünkü Terraform, bir IAM rolü oluşturduktan sonra onun durumunu tam okumak için bunu çağırıyor.
 - `logs:DescribeLogStreams`/`GetLogEvents`/`FilterLogEvents` asıl `terraform apply` için gerekli değil, ama `aws logs tail` ile Lambda loglarını hata ayıklarken kullanışlı — kalıcı olarak bırakıldı.
 - `budgets:ListTagsForResource` gerekli çünkü Terraform, budget'ı oluşturduktan sonra tam durumunu okumak için bunu da çağırıyor (aynı `iam:ListAttachedRolePolicies` deseni).
 - **KMS izinleri kasıtlı olarak yok.** Bir noktada Lambda'nın ortam değişkenlerini decrypt edememesi sorunuyla karşılaşıldı (bu hesaba özgü bir AWS tuhaflığı — bkz. `CLAUDE.md`'deki "Known gotchas"), KMS customer-managed key ile çözmek yerine Lambda'nın hiç ortam değişkeni kullanmaması tercih edildi. Bu yüzden KMS'e hiç ihtiyaç yok; tekrar env var eklemeyi denerseniz KMS izinlerini de tekrar eklemeniz gerekecek (ve muhtemelen aynı sorunla karşılaşacaksınız).
 - Yeni bir Terraform kaynak türü eklerseniz (`terraform apply` bir `AccessDenied` hatasıyla dururken), önce bu politikaya ilgili aksiyonu eklemeyi deneyin, Terraform kodunun yanlış olduğunu düşünmeden önce.
-- `Statements` statement'ı `s3:*` gibi geniş bir aksiyon seti kullanıyor (diğerlerinde olduğu gibi kaynak ismiyle dar tutuluyor) çünkü S3 bucket oluşturma/yapılandırma (public access block, encryption, notification) için gereken tam aksiyon listesi Terraform provider sürümüne göre değişebiliyor — önceki KMS/IAM/logs deneyimlerinde olduğu gibi tek tek `AccessDenied` ile keşfetmek yerine baştan geniş tutuldu, ama yine de sadece bu bucket'a özel.
-- OpenAI API key'i **hiçbir zaman** `terraform.tfstate`'e girmez çünkü Terraform onu bir kaynak olarak yönetmiyor — sadece IAM izni ile Lambda'nın SSM'den okumasına izin veriliyor. Key'i kendiniz `aws ssm put-parameter` ile koyuyorsunuz (yukarıdaki "Apply etmeden önce" adım 5).
 
 ## Güvenlik notları
 
 - Bu kaynaklar hiçbir GitHub Actions secret'ı veya CI/CD kimlik bilgisi gerektirmez — sadece sizin kendi AWS hesabınızdan elle/lokal olarak apply edilir.
 - `AdministratorAccess` gibi geniş bir IAM politikasıyla apply etmeyin; sadece Cognito, DynamoDB, Lambda, API Gateway ve IAM (rol/politika oluşturma) üzerinde yetkisi olan dar kapsamlı bir IAM kullanıcısı/rolü kullanın.
-- Lambda'nın çalıştığı IAM rolü (`aws_iam_role.api_lambda`) sadece kendi CloudWatch log grubuna yazabilir ve sadece bu tek DynamoDB tablosuna (ve GSI'larına) erişebilir — başka hiçbir AWS kaynağına yetkisi yok.
-- `/portfolio` route'u Cognito JWT authorizer ile korunuyor; `cors_allowed_origins` değişkeni varsayılan olarak sadece `emrecancioglu.com` ve yerel geliştirme origin'ine izin veriyor.
+- Lambda'nın çalıştığı IAM rolü (`aws_iam_role.api_lambda`) sadece kendi CloudWatch log grubuna yazabilir ve sadece bu tek DynamoDB tablosuna erişebilir — başka hiçbir AWS kaynağına yetkisi yok.
+- `/stats` route'u Cognito JWT authorizer ile korunuyor; `cors_allowed_origins` değişkeni varsayılan olarak sadece `emrecancioglu.com` ve yerel geliştirme origin'ine izin veriyor.
 - DynamoDB tablosu, Cognito User Pool ve Lambda/API Gateway ücretsiz katman sınırları içinde kalacak şekilde tasarlandı. `budget.tf` ile aylık $5 eşiğinde bir AWS Budgets alarmı da kurulu — %80 gerçekleşende ve %100 tahmini aşımda `admin_email`'e e-posta gelir.
-- **Faz 4 (kredi kartı ekstreleri) AWS ücretsiz katman dışında kalan ilk parça** — OpenAI API kullanım başına ücretli, ayrı bir OpenAI hesabı/faturalandırma gerektirir. AWS tarafındaki her şey (S3, processor Lambda, SSM) ücretsiz katmanda kalacak şekilde tasarlandı.
-- Ekstre bucket'ı tamamen private (`aws_s3_bucket_public_access_block`), sadece kısa ömürlü (5 dakika) presigned URL'lerle yüklenip okunabiliyor. Ekstre PDF'leri ve içindeki işlem verisi OpenAI'ye gönderiliyor — bu, kendi finansal verinizin üçüncü bir servise gönderilmesi anlamına gelir, kabul ettiğiniz bir trade-off.

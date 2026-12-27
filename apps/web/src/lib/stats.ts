@@ -10,6 +10,10 @@ import { API_BASE_URL } from "./apiUrl";
 export type StatEvent = "view" | "contact" | "pdf" | "linkedin";
 export type StatSource = "google" | "bing" | "search" | "linkedin" | "github" | "ai" | "other" | "direct";
 
+/** The home page's sections in their order; also listed in apps/api/src/routes/stats.ts */
+export const SECTIONS = ["about", "approach", "layers", "platform", "security", "skills", "resume", "services", "faq", "contact"] as const;
+export type StatSection = (typeof SECTIONS)[number];
+
 const SITE_HOST = "emrecancioglu.com";
 const OWNER_KEY = "no-stats";
 
@@ -70,9 +74,9 @@ export function sourceOf(referrer: string, search: string, pathname: string, isR
   return SOURCES.find(([pattern]) => pattern.test(origin))?.[1] ?? "other";
 }
 
-function send(event: StatEvent, path: string, source?: StatSource) {
+function send(event: StatEvent | "sections", path: string, details: { source?: StatSource; sections?: string[] } = {}) {
   // no-cors with a plain text body: one request without a preflight; the answer is not needed.
-  void fetch(`${API_BASE_URL}/hits`, { method: "POST", mode: "no-cors", credentials: "omit", keepalive: true, body: JSON.stringify({ event, path, source }) }).catch(() => {});
+  void fetch(`${API_BASE_URL}/hits`, { method: "POST", mode: "no-cors", credentials: "omit", keepalive: true, body: JSON.stringify({ event, path, ...details }) }).catch(() => {});
 }
 
 let hasLanded = false;
@@ -82,7 +86,7 @@ export function countView(pathname: string) {
   const navigation = performance.getEntriesByType?.("navigation")[0] as PerformanceNavigationTiming | undefined;
   const source = hasLanded ? undefined : sourceOf(document.referrer, window.location.search, pathname, navigation?.type === "reload");
   hasLanded = true;
-  send("view", statPath(pathname), source);
+  send("view", statPath(pathname), { source });
 }
 
 /** What a click on a link means for the statistics, if anything */
@@ -97,4 +101,49 @@ export function countClick(target: EventTarget | null) {
   const link = target instanceof Element ? target.closest("a[href]") : null;
   const event = link && eventOf((link as HTMLAnchorElement).href);
   if (event && isCounted()) send(event, statPath(window.location.pathname));
+}
+
+const READING_MS = 1000;
+
+/** Notes which sections of the home page were in the middle of the window for a moment, so that jumping past one does
+    not count, and sends them together when the visitor leaves or hides the page. Returns the clean-up. */
+export function countSections(pathname: string) {
+  if (!isCounted()) return undefined;
+  let unsent = ["home"];
+  const timers = new Map<Element, ReturnType<typeof setTimeout>>();
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) {
+        clearTimeout(timers.get(target));
+        if (!isIntersecting) continue;
+        const note = () => {
+          unsent.push(target.id);
+          observer.unobserve(target);
+        };
+        timers.set(target, setTimeout(note, READING_MS));
+      }
+    },
+    { rootMargin: "-50% 0px -50% 0px" },
+  );
+  for (const id of SECTIONS) {
+    const section = document.getElementById(id);
+    if (section) observer.observe(section);
+  }
+
+  const flush = () => {
+    if (unsent.length > 0) send("sections", statPath(pathname), { sections: unsent });
+    unsent = [];
+  };
+  const onHide = () => {
+    if (document.visibilityState === "hidden") flush();
+  };
+  document.addEventListener("visibilitychange", onHide);
+  window.addEventListener("pagehide", flush);
+  return () => {
+    observer.disconnect();
+    timers.forEach(clearTimeout);
+    document.removeEventListener("visibilitychange", onHide);
+    window.removeEventListener("pagehide", flush);
+    flush();
+  };
 }
