@@ -26,14 +26,14 @@ describe("Project pages", () => {
   it.each(projectPages.flatMap((page) => [["en", page] , ["tr", page]] as const))("shows the %s page", (lang, page) => {
     const { container } = renderWithProviders(<App />, { route: projectPath(page, lang) });
     const text = page[lang];
-    expect(screen.getByRole("heading", { level: 1, name: nameOf(lang, page.id) })).toBeInTheDocument();
-    for (const line of [text.intro, text.role, ...text.project, ...text.steps, ...text.decisions.map((d) => d.text)]) expect(container.textContent).toContain(line);
+    expect(screen.getByRole("heading", { level: 1, name: text.seoTitle })).toBeInTheDocument();
+    for (const line of [nameOf(lang, page.id), text.intro, text.role, ...text.project, ...text.steps, ...text.decisions.map((d) => d.text)]) expect(container.textContent).toContain(line);
   });
 
   it("switches to the same project in the other language", async () => {
     renderWithProviders(<App />, { route: projectPath(projectPages[1], "tr") });
     await userEvent.click(screen.getByRole("button", { name: /English/ }));
-    expect(screen.getByRole("heading", { level: 1, name: nameOf("en", projectPages[1].id) })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: projectPages[1].en.seoTitle })).toBeInTheDocument();
   });
 
   it("says so when a project does not exist", () => {

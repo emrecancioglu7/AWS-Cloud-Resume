@@ -1,7 +1,11 @@
 import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ExternalLink } from "lucide-react";
+import { DetailSection, PageLinks } from "../components/DetailParts";
 import { Footer } from "../components/Footer";
+import { listPage } from "../data/listPages";
+import { projectPages, projectPath } from "../data/projectPages";
+import { servicePages, servicePath } from "../data/servicePages";
 import { useContent } from "../data/useContent";
 import { citation, pageRange, publicationsBySlug, type Publication as PublicationData } from "../data/publications";
 import { langPath } from "../i18n/LanguageContext";
@@ -24,7 +28,7 @@ function venueDetails(p: PublicationData, pagesLabel: string) {
 
 export function Publication() {
   const { slug = "" } = useParams();
-  const { ui, lang } = useContent();
+  const { services, ui, lang } = useContent();
   const p = publicationsBySlug.get(slug);
   const t = ui.publication;
 
@@ -47,6 +51,14 @@ export function Publication() {
   if (lang === "tr") abstracts.reverse();
 
   const details = venueDetails(p, t.pages);
+  const service = servicePages.find(({ icon }) => icon === p.related?.service);
+  const project = projectPages.find(({ id }) => id === p.related?.project);
+  const list = listPage("publications")[lang];
+  const links = [
+    ...(service ? [{ to: servicePath(service, lang), label: services.find(({ icon }) => icon === service.icon)!.title }] : []),
+    ...(project ? [{ to: projectPath(project, lang), label: project[lang].seoTitle }] : []),
+    { to: list.path, label: t.all },
+  ];
 
   return (
     <>
@@ -163,6 +175,12 @@ export function Publication() {
             {citation(p)}
           </p>
         </section>
+
+        <div className="mt-10">
+          <DetailSection title={t.related}>
+            <PageLinks links={links} />
+          </DetailSection>
+        </div>
       </article>
       <Footer />
     </>

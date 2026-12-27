@@ -7,6 +7,9 @@
 // Links always point at the official copy (DOI, journal, proceedings book); nothing is re-hosted
 // here. `#page=N` opens a multi-paper PDF directly at the paper's first page.
 
+import type { ModuleId } from "../scenes/platform/text.ts";
+import type { ServiceSceneName } from "../scenes/text.ts";
+
 export type Author = { name: string; orcid?: string; self?: boolean };
 
 export type Publication = {
@@ -35,10 +38,17 @@ export type Publication = {
   /** Official copy of the paper. */
   url?: string;
   urlLabel?: string;
-  license?: string;
+  license?: keyof typeof LICENSE_URLS;
   abstractEn?: string;
   abstractTr?: string;
   keywords: string[];
+  /** The service, and the project if there is one, on the same subject */
+  related?: { service: ServiceSceneName; project?: ModuleId };
+};
+
+export const LICENSE_URLS = {
+  "CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/",
+  "CC BY-NC 4.0": "https://creativecommons.org/licenses/by-nc/4.0/",
 };
 
 const EMRE: Author = { name: "Emre Çancıoğlu", orcid: "0000-0002-9918-4668", self: true };
@@ -69,6 +79,7 @@ export const publicationList: Publication[] = [
     abstractTr:
       "Bu çalışma, üretim hatlarından elde edilen saatlik elektrik ve basınçlı hava tüketim verileri, üretim onay kayıtları, arıza süresi verileri ve hava durumu parametrelerini kullanarak kısa vadeli tüketim tahmini yapabilen, makine öğrenimi tabanlı regresyon modellerinin geliştirilmesini sunmaktadır. Farklı kaynaklardan elde edilen veri kümeleri zamansal olarak birleştirilmiş, uç değerler çıkarılmış, eksik veriler analiz edilmiş ve uygun doldurma ve enterpolasyon yöntemleri ile veri kümesi model eğitimi için uygun hale getirilmiştir. Ardından, gecikme değerleri, hareketli ortalamalar, fark değişkenleri, döngüsel zaman değişkenleri ve üretim/kesinti bilgilerine dayalı özellikler çıkarılmıştır. Daha sonra bu özellikler kullanılarak, hem elektrik hem de basınçlı hava tüketimi için 1 saatlik ve 24 saatlik tahmin modelleri dahil olmak üzere dört farklı tahmin problemi ele alınmıştır. SVR, Gradient Boosting Machine, LightGBM, XGBoost, KNN ve Random Forest gibi regresyon algoritmaları eğitilmiş ve karşılaştırılmıştır. Geliştirilen modeller, RMSE ve R2 gibi metrikler kullanılarak değerlendirildi ve pratiklikleri fabrika ortamında yapılan testlerle değerlendirildi. Bu çalışmanın, fabrikadaki enerji tüketimi tahminlerinin iyileştirilmesine, kaynak tahsisinin daha iyi planlanmasına ve ilgili operasyonel prosedürlerin optimizasyonuna katkıda bulunması beklenmektedir.",
     keywords: ["Machine Learning", "Regression Models", "Energy Consumption Forecasting", "Electricity Consumption", "Compressed Air Consumption", "Time Series Forecasting"],
+    related: { service: "book" },
   },
   {
     slug: "unified-namespace-mqtt-opc-ua-2024",
@@ -89,6 +100,7 @@ export const publicationList: Publication[] = [
     abstractTr:
       "Endüstri 4.0 ve Endüstriyel Nesnelerin İnterneti (IoT), üretim süreçlerini dönüştüren, verilerin hızlı ve etkili bir biçimde işlenmesini mümkün kılan bir devrimin kapılarını aralamaktadır. Bu yenilikçi teknolojiler, üretim hatlarında dijitalleşme ve otomasyon süreçlerini hızlandırarak, verimliliği artırmak ve daha akıllı üretim sistemleri oluşturmak adına büyük fırsatlar sunmaktadır. Bu çalışmada, üretim makineleri arasındaki iletişimi ve veri entegrasyonunu optimize etmek için UNS (Unified Namespace) mimarisinin kullanımı ele alınmaktadır. UNS mimarisi, makineler ve uygulamalar arasındaki doğrudan bağlantıyı ortadan kaldırarak, esnek ve ölçeklenebilir bir yapı sunar. Bu yapı, dikey entegrasyon sağlayarak farklı üretim aşamalarındaki sistemlerin verimli bir şekilde iletişim kurmasına olanak tanır. Ayrıca, bu mimari sayesinde canlı makine izleme yapılabilir, proses yeterliliği değerlendirilebilir ve yapay zekâ destekli analizlerle proses önceden tahmin edilebilir. MQTT (Message Queuing Telemetry Transport) ve OPC UA (Open Platform Communications Unified Architecture) protokollerinden yararlanarak, PLC (Programmable Logic Controller) cihazlarından alınan veriler bir Node.js tabanlı sistemde merkezi bir yapıya dönüştürülmekte, böylece verilerin hızlı bir şekilde analiz platformlarına aktarılması sağlanmaktadır. Sonuç olarak, UNS mimarisi ile üretim süreçleri dijital dönüşüm sürecine hızla uyum sağlamış olup firmamızda veri çekme hızı 126ms mertebesine düşürülüp, projenin dokunduğu üretim süreçlerinde operasyonel verimlilik %19 artış göstermiş ve stratejik hedeflere ulaşmaya yardımcı olmuştur. Bu çalışma ile, endüstriyel sistemlerin daha sürdürülebilir, esnek ve ölçeklenebilir hale gelmesi sağlanmıştır.",
     keywords: ["Unified Namespace", "Dikey Entegrasyon", "Dijital İkiz", "Yapay Zekâ"],
+    related: { service: "cpu" },
   },
   {
     slug: "fault-detection-poincare-ensemble-2021",
@@ -113,6 +125,7 @@ export const publicationList: Publication[] = [
     abstractTr:
       "Bu çalışmada, farklı kimyasal birimlere ait doğrusal olmayan süreçler içeren bir endüstriyel tesisteki 20 farklı arızanın tespiti ve sınıflandırılması yapılmıştır. Kullanılan veri seti büyük bir endüstriyel tesisten elde edilen IEEEDataPort çevrimiçi veri kümesidir. Tennessee Eastman Süreci olarak bilinen bu veri seti 20 farklı hata türü ile 52 işlem noktasından alınan ölçümleri içerir. Bu ölçümler üzerinden Poincare çizimleri elde edilerek her işlem noktası için sık kullanılan doğrusal olmayan öznitelikler çıkarılmıştır. Bu öznitelikler %5 istatistiksel anlamlılık düzeyinde tek yönlü ANOVA testine uygulanarak hata türleri arasında istatistiksel olarak anlamlı fark olduğunu gösterenler seçilmiştir. Hem tüm öznitelikler hem de sadece ANOVA ile seçilen öznitelikler beş farklı topluluk öğrenmesi algoritması (Boosted Trees, Bagged Trees, Subspace Discriminant, Subspace KNN ve RUSBoosted Trees) kullanılarak sınıflandırılmıştır. Bu çalışmada elde edilen en yüksek sınıflandırıcı doğruluğu Subspace Discriminant algoritması kulanılarak %89,5 olarak elde edilmiştir. Aynı verisetini kullanan benzer çalışmalarla kıyaslanabilir bir başarı düzeyine ulaşılmıştır. Öte yandan, ANOVA tabanlı öznitelik seçiminin bu tür endüstriyel proses tesislerinde arızaların teşhisinde bariz bir üstünlük sağlamadığı görülmüştür.",
     keywords: ["Tennessee Eastman Process System", "Fault Detection", "Fault Diagnosis", "Ensemble Learning", "Poincare Plot Measures", "One-Way ANOVA Test"],
+    related: { service: "cloud-check", project: "maintenance" },
   },
   {
     slug: "lstm-heart-sound-classification-2020",
@@ -127,11 +140,13 @@ export const publicationList: Publication[] = [
     issue: "1",
     firstPage: "25",
     lastPage: "28",
-    date: "2020",
-    displayDate: "2020",
+    doi: "10.54856/jiswa.202005104",
+    date: "2020/05/02",
+    displayDate: "May 2020",
     place: "İzmir, Türkiye",
-    url: "https://www.researchgate.net/profile/Yalcin-Isler-2/publication/357078829_Heart_Sounds_Analysis_and_Classification_Based_on_Long-Short_Term_Memory/links/61c338cdabcb1b520ad8e586/Heart-Sounds-Analysis-and-Classification-Based-on-Long-Short-Term-Memory.pdf",
-    urlLabel: "Full text on ResearchGate (PDF)",
+    url: "https://doi.org/10.54856/jiswa.202005104",
+    urlLabel: "Article at the Journal of Intelligent Systems with Applications",
+    license: "CC BY 4.0",
     abstractEn:
       "In this study, the development of an algorithm for the classification of heart sound phonocardiogram waveforms such as Normal, Murmur, Extrasystole, Artifact. By presenting the approach used for classification from a general machine learning application point of view, the types of classifiers used were detailed by comparing their features and their performance. The Long-Short Term Memory method which supports the classification of each cardiac cycle in sound recordings. In addition to the LSTM-based features, our method incorporates spectral features to summarize the characteristics of the entire sound recording.",
     abstractTr:
@@ -150,9 +165,13 @@ export const publicationList: Publication[] = [
     issue: "1",
     firstPage: "17",
     lastPage: "19",
-    date: "2020",
-    displayDate: "2020",
+    doi: "10.54856/jiswa.202005102",
+    date: "2020/05/02",
+    displayDate: "May 2020",
     place: "İzmir, Türkiye",
+    url: "https://doi.org/10.54856/jiswa.202005102",
+    urlLabel: "Article at the Journal of Intelligent Systems with Applications",
+    license: "CC BY 4.0",
     abstractEn:
       "This study provides design and implementation of four digital filters (low pass, high pass, band pass and band stop) for ECG (electrocardiogram) data on FPGA with MATLAB™ by a serial communication. The study is conducted with using ECG data which is obtained from PhysioBank Database platform. SysGen (System Generator for DSP™) which is a toolbox for MATLAB™ is used for designing and implementing the digital filters. The aim of the study is to perform four different digital filters with various blocks on the SysGen Toolbox. The study then examines the results of four different digital filters.",
     abstractTr:

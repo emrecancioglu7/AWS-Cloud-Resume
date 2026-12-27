@@ -6,6 +6,7 @@
 //   dist/admin.html -> "/admin" and the pages below it: only the app, nothing to index
 //   dist/publications/<slug>.html -> "/publications/<slug>" (same extensionless-key upload)
 //   dist/services/<slug>.html, dist/tr/hizmetler/<slug>.html -> the service pages, in the same way
+//   dist/services.html, dist/tr/hizmetler.html, ... -> the lists of services, projects and publications
 //   dist/projects/<slug>.html, dist/tr/projeler/<slug>.html -> the project pages
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -33,6 +34,7 @@ const pages = [
   ...ssr.publicationSlugs.map((slug) =>
     page(`publications/${slug}.html`, "en", ssr.buildPublicationHead(slug), ssr.publicationPath(slug), ssr.publicationFacts(slug)),
   ),
+  ...ssr.listAddresses.map((path) => page(`${path.slice(1)}.html`, ssr.listFacts(path).lang, ssr.buildListHead(path), path, ssr.listFacts(path))),
   ...ssr.serviceAddresses.map((path) => page(`${path.slice(1)}.html`, ssr.serviceFacts(path).lang, ssr.buildServiceHead(path), path, ssr.serviceFacts(path))),
   ...ssr.projectAddresses.map((path) => page(`${path.slice(1)}.html`, ssr.projectFacts(path).lang, ssr.buildProjectHead(path), path, ssr.projectFacts(path))),
 ];

@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { GithubIcon, LinkedinIcon } from "./BrandIcons";
+import { Link } from "react-router-dom";
+import { listPages } from "../data/listPages";
 import { useContent } from "../data/useContent";
 import { fetchVisitorCount } from "../lib/visitorCounter";
 import { LAST_UPDATED } from "../data/site";
@@ -22,6 +24,16 @@ export function Footer() {
     <footer className="border-t border-(--color-border) bg-(--color-surface) pt-12 pb-24 text-center sm:pb-12">
       <h3 className="font-heading text-lg font-semibold">{profile.name}</h3>
       <p className="mx-auto mt-2 max-w-md text-sm italic text-(--color-text-muted)">"{profile.quote}"</p>
+
+      <ul className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-1 px-6 text-sm">
+        {listPages.map((page) => (
+          <li key={page.id}>
+            <Link to={page[lang].path} className={`touch-target inline-flex items-center rounded text-(--color-text-muted) hover:text-(--color-accent) max-md:min-h-11 ${focusRing}`}>
+              {page[lang].title}
+            </Link>
+          </li>
+        ))}
+      </ul>
 
       <div className="mt-4 flex justify-center gap-4">
         <a

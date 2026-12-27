@@ -22,9 +22,9 @@ const icons: Record<string, React.ComponentType<{ size?: number; className?: str
 
 // A page of its own belongs to the section that leads to it
 const PAGE_SECTIONS: [RegExp, string][] = [
-  [/^(\/tr\/projeler|\/projects)\//, "platform"],
-  [/^(\/tr\/hizmetler|\/services)\//, "services"],
-  [/^\/publications\//, "resume"],
+  [/^(\/tr\/projeler|\/projects)(\/|$)/, "platform"],
+  [/^(\/tr\/hizmetler|\/services)(\/|$)/, "services"],
+  [/^(\/tr\/yayinlar|\/publications)(\/|$)/, "resume"],
 ];
 
 const sectionIds = uiText.en.nav.links.map((l) => l.href.slice(1));

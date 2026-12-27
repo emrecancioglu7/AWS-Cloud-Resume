@@ -52,12 +52,12 @@ jobs:
 
           # Images, video, favicon: stable filenames, cache for a day.
           aws s3 sync dist "s3://$BUCKET" --acl private --delete --follow-symlinks \
-            --exclude "assets/*" --exclude "*.html" --exclude "*.xml" --exclude "*.txt" --exclude "*.webmanifest" --exclude "tr" --exclude "tr/*" --exclude "services/*" --exclude "projects/*" --exclude "admin" --exclude "admin/*" --exclude "publications/*" --exclude "*.pdf" \
+            --exclude "assets/*" --exclude "*.html" --exclude "*.xml" --exclude "*.txt" --exclude "*.webmanifest" --exclude "tr" --exclude "tr/*" --exclude "services/*" --exclude "projects/*" --exclude "admin" --exclude "admin/*" --exclude "publications/*" --exclude "services" --exclude "projects" --exclude "publications" --exclude "*.pdf" \
             --cache-control "public, max-age=86400"
 
           # Documents that must update as soon as a deploy lands: always revalidate.
           aws s3 sync dist "s3://$BUCKET" --acl private \
-            --exclude "*" --include "*.html" --include "*.xml" --exclude "tr.html" --exclude "admin.html" --exclude "tr/*" --exclude "services/*" --exclude "projects/*" --exclude "publications/*" \
+            --exclude "*" --include "*.html" --include "*.xml" --exclude "tr.html" --exclude "admin.html" --exclude "services.html" --exclude "projects.html" --exclude "publications.html" --exclude "tr/*" --exclude "services/*" --exclude "projects/*" --exclude "publications/*" \
             --cache-control "no-cache"
           # Resume PDFs keep the same filename across CV updates, so a day of browser caching
           # would keep showing the old CV to anyone who opened it before.
@@ -73,6 +73,17 @@ jobs:
           # Content-Type has to be set explicitly (S3 can't infer it from a filename).
           aws s3 cp dist/tr.html "s3://$BUCKET/tr" --acl private \
             --content-type "text/html; charset=utf-8" --cache-control "no-cache"
+
+          # The same page at "/tr/", which would be a 404 otherwise: its script leads visitors to "/tr" and its
+          # canonical leads search engines there. `s3 cp` takes a trailing slash for a folder, so s3api is used.
+          aws s3api put-object --bucket "$BUCKET" --key "tr/" --body dist/tr.html --acl private \
+            --content-type "text/html; charset=utf-8" --cache-control "no-cache" > /dev/null
+
+          # The lists of services, projects and publications, also at extensionless keys.
+          for key in services projects publications tr/hizmetler tr/projeler tr/yayinlar; do
+            aws s3 cp "dist/$key.html" "s3://$BUCKET/$key" --acl private \
+              --content-type "text/html; charset=utf-8" --cache-control "no-cache"
+          done
 
           # The admin panel's addresses (routes in src/pages/admin/AdminApp.tsx). Without a key of its
           # own, an address gets 404.html, which still opens the panel but with the status 404.

@@ -22,7 +22,7 @@ function attr(html, pattern) {
   return html.match(pattern)?.[1];
 }
 
-// facts: pageFacts(lang), publicationFacts(slug), serviceFacts(path) or projectFacts(path) from src/seo/site.ts. Optional fields:
+// facts: pageFacts(lang), publicationFacts(slug), serviceFacts(path), projectFacts(path) or listFacts(path) from src/seo/site.ts. Optional fields:
 // requiredTypes (JSON-LD types, instead of the home page's), requiredMeta (meta names that must be present), minTextChars (overrides MIN_TEXT_CHARS),
 // resumePdfUrl (a link that must be present). Returns a list of problems (empty = OK).
 export function checkPrerenderedPage(html, facts) {

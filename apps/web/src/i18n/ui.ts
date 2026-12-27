@@ -524,6 +524,8 @@ export const uiText = {
       cite: "How to cite",
       license: "License",
       noOnlineCopy: "No online copy is available; the reference below identifies the published version.",
+      related: "Related pages",
+      all: "All publications",
     },
     services: {
       title: "Services",
@@ -559,6 +561,7 @@ export const uiText = {
       others: "Other projects",
       note: "Values in the scene are examples, and times are estimates.",
     },
+    listPage: { back: "Back to the home page" },
     servicePage: {
       back: "All services",
       signs: "When is it needed?",
@@ -1115,6 +1118,8 @@ export const uiText = {
       cite: "Atıf",
       license: "Lisans",
       noOnlineCopy: "Çevrimiçi bir kopyası bulunmuyor; aşağıdaki künye yayımlanmış sürümü tanımlar.",
+      related: "İlgili sayfalar",
+      all: "Tüm yayınlar",
     },
     services: {
       title: "Hizmetler",
@@ -1150,6 +1155,7 @@ export const uiText = {
       others: "Diğer projeler",
       note: "Sahnedeki değerler örnektir, süreler tahmindir.",
     },
+    listPage: { back: "Ana sayfaya dönün" },
     servicePage: {
       back: "Tüm hizmetler",
       signs: "Hangi durumlarda gerekir?",

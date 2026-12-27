@@ -6,6 +6,7 @@ import { ProcessSteps } from "../components/ProcessSteps";
 import { QuestionList } from "../components/QuestionList";
 import { StarSteps } from "../components/StarSteps";
 import { projectPages, projectPath } from "../data/projectPages";
+import { listPage } from "../data/listPages";
 import { publicationPath, publicationsBySlug } from "../data/publications";
 import { serviceAt, servicePages, servicePath, type ServicePage } from "../data/servicePages";
 import { useContent } from "../data/useContent";
@@ -38,7 +39,7 @@ function ServiceArticle({ page }: { page: ServicePage }) {
     <>
       <article className="mx-auto max-w-6xl space-y-16 px-6 py-24">
         <header>
-          <BackLink hash="#services">{t.back}</BackLink>
+          <BackLink to={listPage("services")[lang].path}>{t.back}</BackLink>
           <div className="grid items-center gap-8 md:grid-cols-2">
             <div>
               <h1 className="font-heading text-3xl leading-tight font-bold sm:text-4xl">{title}</h1>

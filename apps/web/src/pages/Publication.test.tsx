@@ -3,6 +3,7 @@ import { screen, within } from "@testing-library/react";
 import { renderWithProviders } from "../test/test-utils";
 import App from "../App";
 import { publicationList, publicationPath, publicationsBySlug } from "../data/publications";
+import { servicePages } from "../data/servicePages";
 import { uiText } from "../i18n/ui";
 
 vi.mock("../lib/visitorCounter", () => ({ fetchVisitorCount: () => Promise.resolve(1) }));
@@ -26,9 +27,12 @@ describe("Publication page", () => {
   });
 
   it("says there's no online copy when a paper has no link", () => {
-    renderWithProviders(<App />, { route: publicationPath("ecg-fpga-digital-filter-design-2020") });
+    const p = publicationsBySlug.get("ecg-fpga-digital-filter-design-2020")!;
+    const spy = vi.spyOn(publicationsBySlug, "get").mockReturnValue({ ...p, url: undefined });
+    renderWithProviders(<App />, { route: publicationPath(p.slug) });
 
     expect(screen.getByText(uiText.en.publication.noOnlineCopy)).toBeInTheDocument();
+    spy.mockRestore();
   });
 
   it("puts the Turkish abstract first for a visitor who chose Turkish", () => {
@@ -43,6 +47,18 @@ describe("Publication page", () => {
     renderWithProviders(<App />, { route: "/publications/does-not-exist" });
 
     expect(screen.getByRole("heading", { level: 1, name: "Page not found" })).toBeInTheDocument();
+  });
+
+  it("leads to the service and project on the same subject, and to all publications", () => {
+    renderWithProviders(<App />, { route: publicationPath("fault-detection-poincare-ensemble-2021") });
+
+    expect(screen.getByRole("link", { name: "Applied AI & GenAI Automation" })).toHaveAttribute("href", "/services/applied-ai-automation");
+    expect(screen.getByRole("link", { name: "Predictive Maintenance with Vibration Health Scores" })).toHaveAttribute("href", "/projects/predictive-maintenance");
+    expect(screen.getByRole("link", { name: uiText.en.publication.all })).toHaveAttribute("href", "/publications");
+  });
+
+  it("links back to the service that names it", () => {
+    for (const { icon, publication } of servicePages) if (publication) expect(publicationsBySlug.get(publication)!.related?.service).toBe(icon);
   });
 
   it("has a page for every publication", () => {

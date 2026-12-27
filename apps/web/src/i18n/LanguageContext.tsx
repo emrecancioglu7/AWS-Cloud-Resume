@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { listAt } from "../data/listPages";
 import { projectAt, projectPath } from "../data/projectPages";
 import { serviceAt, servicePath } from "../data/servicePages";
 
@@ -20,7 +21,9 @@ export function langPath(lang: Language) {
 // in the URL and fall back to the last explicit choice.
 function langFromPath(pathname: string): Language | null {
   if (pathname === "/tr" || pathname.startsWith("/tr/")) return "tr";
-  if (pathname === "/" || pathname.startsWith("/services/") || pathname.startsWith("/projects/")) return "en";
+  if (pathname === "/" || /^\/(services|projects)\//.test(pathname)) return "en";
+  // The list of publications has a Turkish counterpart, the page of a single publication does not
+  if (listAt(pathname)) return "en";
   return null;
 }
 
@@ -52,10 +55,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       // Storage can be unavailable (private mode) — the URL still carries the language.
     }
     setFallbackLang(next);
-    // A service or project page has a counterpart in the other language; everything else goes to the home page.
+    // A list, service or project page has a counterpart in the other language; everything else goes to the home page.
     const service = serviceAt(pathname);
     const project = projectAt(pathname);
-    const path = service ? servicePath(service.page, next) : project ? projectPath(project.page, next) : langPath(next);
+    const list = listAt(pathname);
+    const path = list ? list.page[next].path : service ? servicePath(service.page, next) : project ? projectPath(project.page, next) : langPath(next);
     // window.location.hash rather than useLocation's: Nav's scroll-spy updates the hash via
     // history.replaceState, which the router doesn't observe.
     if (urlLang !== null && next !== urlLang) navigate({ pathname: path, hash: window.location.hash });

@@ -4,10 +4,11 @@
 import * as en from "../data/content.en.ts";
 import * as tr from "../data/content.tr.ts";
 import { LAST_UPDATED, PROJECTS_UPDATED, PUBLICATIONS_UPDATED, RESUME_PDF_UPDATED, SERVICES_UPDATED, SITE_URL } from "../data/site.ts";
+import { listAt, listEntries, listPage, listPages, type ListPage } from "../data/listPages.ts";
 import { projectAt, projectPages, projectPath, type ProjectPage } from "../data/projectPages.ts";
 import { serviceAt, servicePages, servicePath, type ServicePage } from "../data/servicePages.ts";
 import { uiText } from "../i18n/ui.ts";
-import { citation, mscThesis, pageRange, publicationList, publicationPath, publicationsBySlug, type Publication } from "../data/publications.ts";
+import { citation, LICENSE_URLS, mscThesis, pageRange, publicationList, publicationPath, publicationsBySlug, type Publication } from "../data/publications.ts";
 
 const content = { en, tr };
 // Declared locally rather than imported from LanguageContext: vite.config.ts imports this file,
@@ -114,6 +115,32 @@ export function projectFacts(path: string) {
     requiredText: [name, text.intro, ...text.questions.map((q) => q.answer)],
     requiredTypes: ["CreativeWork", "FAQPage", "BreadcrumbList", "Person"],
     minTextChars: 1200,
+  };
+}
+
+export function listUrl(page: ListPage, lang: Language) {
+  return `${SITE_URL}${page[lang].path}`;
+}
+
+export const listAddresses = listPages.flatMap((page) => languages.map((lang) => page[lang].path));
+
+function getList(path: string) {
+  const found = listAt(path);
+  if (!found) throw new Error(`No list page at "${path}"`);
+  const { page, lang } = found;
+  return { page, lang, entries: listEntries(page.id, lang, content[lang]) };
+}
+
+// Same idea as pageFacts, for a list page.
+export function listFacts(path: string) {
+  const { page, lang, entries } = getList(path);
+  return {
+    lang,
+    url: listUrl(page, lang),
+    alternates: languages.map((l) => listUrl(page, l)),
+    requiredText: [page[lang].title, page[lang].intro, ...entries.map((entry) => entry.title)],
+    requiredTypes: ["CollectionPage", "BreadcrumbList", "Person"],
+    minTextChars: 700,
   };
 }
 
@@ -259,7 +286,7 @@ function scholarlyArticle(p: Publication) {
       : { "@type": "Book", name: p.venue, ...(p.isbn ? { isbn: p.isbn } : {}), ...(p.publisher ? { publisher: { "@type": "Organization", name: p.publisher } } : {}) },
     ...(p.abstractEn || p.abstractTr ? { abstract: p.abstractEn ?? p.abstractTr } : {}),
     keywords: p.keywords.join(", "),
-    ...(p.license ? { license: "https://creativecommons.org/licenses/by-nc/4.0/" } : {}),
+    ...(p.license ? { license: LICENSE_URLS[p.license] } : {}),
   };
 }
 
@@ -310,18 +337,25 @@ export function buildPublicationHead(slug: string) {
   ].join("\n    ");
 }
 
-// What the pages of services and projects have in common: their questions, their place in the site and the person
-function detailNodes(lang: Language, url: string, name: string, parent: { name: string; hash: string }, questions: readonly { question: string; answer: string }[], updated: string) {
+function breadcrumb(crumbs: readonly { name: string; item: string }[]) {
+  return { "@type": "BreadcrumbList", itemListElement: crumbs.map((crumb, i) => ({ "@type": "ListItem", position: i + 1, ...crumb })) };
+}
+
+function personNode(lang: Language) {
   const { profile, experience } = content[lang];
-  const crumbs = [
-    { name: profile.name, item: pageUrl(lang) },
-    { name: parent.name, item: `${pageUrl(lang)}${parent.hash}` },
-    { name, item: url },
-  ];
+  return { "@type": "Person", "@id": PERSON_ID, name: profile.name, jobTitle: experience[0].title, url: `${SITE_URL}/` };
+}
+
+// What the pages of services and projects have in common: their questions, their place in the site and the person
+function detailNodes(lang: Language, url: string, name: string, parent: ListPage, questions: readonly { question: string; answer: string }[], updated: string) {
   return [
     { "@type": "FAQPage", "@id": `${url}#faq`, url, inLanguage: lang, isPartOf: { "@id": WEBSITE_ID }, dateModified: updated, mainEntity: questions.map(questionNode) },
-    { "@type": "BreadcrumbList", itemListElement: crumbs.map((crumb, i) => ({ "@type": "ListItem", position: i + 1, ...crumb })) },
-    { "@type": "Person", "@id": PERSON_ID, name: profile.name, jobTitle: experience[0].title, url: `${SITE_URL}/` },
+    breadcrumb([
+      { name: content[lang].profile.name, item: pageUrl(lang) },
+      { name: parent[lang].title, item: listUrl(parent, lang) },
+      { name, item: url },
+    ]),
+    personNode(lang),
   ];
 }
 
@@ -332,7 +366,7 @@ export function buildServiceJsonLd(path: string) {
     "@context": "https://schema.org",
     "@graph": [
       { "@type": "Service", "@id": `${url}#service`, url, name: service.title, serviceType: service.title, description: text.intro, provider: { "@id": PERSON_ID } },
-      ...detailNodes(lang, url, service.title, { name: uiText[lang].services.title, hash: "#services" }, text.questions, SERVICES_UPDATED),
+      ...detailNodes(lang, url, service.title, listPage("services"), text.questions, SERVICES_UPDATED),
     ],
   };
 }
@@ -345,7 +379,39 @@ export function buildProjectJsonLd(path: string) {
     "@graph": [
       // Contributor, not creator: some of the projects are the work of a team
       { "@type": "CreativeWork", "@id": `${url}#project`, url, name, headline: text.seoTitle, description: text.intro, inLanguage: lang, contributor: { "@id": PERSON_ID } },
-      ...detailNodes(lang, url, name, { name: uiText[lang].platform.title, hash: "#platform" }, text.questions, PROJECTS_UPDATED),
+      ...detailNodes(lang, url, name, listPage("projects"), text.questions, PROJECTS_UPDATED),
+    ],
+  };
+}
+
+export function buildListJsonLd(path: string) {
+  const { page, lang, entries } = getList(path);
+  const url = listUrl(page, lang);
+  const { title, intro } = page[lang];
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${url}#list`,
+        url,
+        name: title,
+        description: intro,
+        inLanguage: lang,
+        isPartOf: { "@id": WEBSITE_ID },
+        about: { "@id": PERSON_ID },
+        dateModified: page.updated,
+        mainEntity: {
+          "@type": "ItemList",
+          numberOfItems: entries.length,
+          itemListElement: entries.map((entry, i) => ({ "@type": "ListItem", position: i + 1, name: entry.title, url: `${SITE_URL}${entry.to}` })),
+        },
+      },
+      breadcrumb([
+        { name: content[lang].profile.name, item: pageUrl(lang) },
+        { name: title, item: url },
+      ]),
+      personNode(lang),
     ],
   };
 }
@@ -391,6 +457,12 @@ export function buildServiceHead(path: string) {
 export function buildProjectHead(path: string) {
   const { page, lang, text } = getProject(path);
   return detailHead(lang, { en: projectPath(page, "en"), tr: projectPath(page, "tr") }, text, buildProjectJsonLd(path));
+}
+
+export function buildListHead(path: string) {
+  const { page, lang } = getList(path);
+  const { title, intro } = page[lang];
+  return detailHead(lang, { en: page.en.path, tr: page.tr.path }, { seoTitle: title, intro }, buildListJsonLd(path));
 }
 
 // dist/404.html. Also what /admin gets from CloudFront below its known addresses, so it must load the app.
@@ -454,6 +526,7 @@ export function buildSitemap() {
       const links = [...languages.map((other) => [other, other] as const), ["x-default", "en"] as const];
       return `  <url>\n    <loc>${urlIn(l)}</loc>\n    <lastmod>${updated}</lastmod>\n${links.map(([code, to]) => `    <xhtml:link rel="alternate" hreflang="${code}" href="${urlIn(to)}" />`).join("\n")}\n  </url>`;
     });
+  const lists = listPages.flatMap((page) => inBothLanguages((l) => listUrl(page, l), page.updated));
   const services = servicePages.flatMap((page) => inBothLanguages((l) => serviceUrl(page, l), SERVICES_UPDATED));
   const projects = projectPages.flatMap((page) => inBothLanguages((l) => projectUrl(page, l), PROJECTS_UPDATED));
   const pdfs = languages.map((l) => `  <url>\n    <loc>${SITE_URL}${content[l].profile.resumePdfUrl}</loc>\n    <lastmod>${RESUME_PDF_UPDATED}</lastmod>\n  </url>`);
@@ -461,7 +534,7 @@ export function buildSitemap() {
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${[...pages, ...services, ...projects, ...papers, ...pdfs].join("\n")}
+${[...pages, ...lists, ...services, ...projects, ...papers, ...pdfs].join("\n")}
 </urlset>
 `;
 }
@@ -479,6 +552,7 @@ ${c.profile.name} (also written "Emre Cancioglu") is a ${c.experience[0].title} 
 
 - [Resume website (English)](${pageUrl("en")}): experience, projects, services, skills, awards, publications, certifications, education, frequently asked questions
 - [Özgeçmiş (Türkçe)](${pageUrl("tr")}): the same resume in Turkish
+${listPages.map((page) => `- [${page.en.title}](${listUrl(page, "en")}): ${page.en.intro}`).join("\n")}
 - [Full resume as plain text](${SITE_URL}/llms-full.txt): the resume, services, projects and frequently asked questions in English, in Markdown
 
 ## Services

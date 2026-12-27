@@ -8,11 +8,11 @@ import { focusRing, focusRingOnAccent } from "../styles/focusRing";
 
 // Shared by the service and project pages
 
-/** Back to a section of the home page */
-export function BackLink({ hash, children }: { hash: string; children: ReactNode }) {
+/** Back to a page, or to a section of the home page */
+export function BackLink({ to, children }: { to: string | { hash: string }; children: ReactNode }) {
   const { lang } = useContent();
   return (
-    <Link to={{ pathname: langPath(lang), hash }} className={`touch-target mb-8 inline-flex items-center gap-2 rounded text-sm text-(--color-text-muted) hover:text-(--color-accent) ${focusRing}`}>
+    <Link to={typeof to === "string" ? to : { pathname: langPath(lang), ...to }} className={`touch-target mb-8 inline-flex items-center gap-2 rounded text-sm text-(--color-text-muted) hover:text-(--color-accent) ${focusRing}`}>
       <ArrowLeft size={16} aria-hidden="true" /> {children}
     </Link>
   );

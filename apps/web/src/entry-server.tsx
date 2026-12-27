@@ -24,6 +24,7 @@ export function render(url: string) {
 
 export {
   buildHead,
+  buildListHead,
   buildLlmsFullTxt,
   buildLlmsTxt,
   buildNotFoundHead,
@@ -31,6 +32,8 @@ export {
   buildPublicationHead,
   buildServiceHead,
   buildSitemap,
+  listAddresses,
+  listFacts,
   pageFacts,
   pagePath,
   projectAddresses,

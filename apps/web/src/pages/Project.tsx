@@ -3,6 +3,7 @@ import { BackLink, ContactButton, DetailSection, NumberedSteps, PageLinks } from
 import { Footer } from "../components/Footer";
 import { QuestionList } from "../components/QuestionList";
 import { StarSteps } from "../components/StarSteps";
+import { listPage } from "../data/listPages";
 import { projectAt, projectPages, projectPath, type ProjectPage } from "../data/projectPages";
 import { servicePages, servicePath } from "../data/servicePages";
 import { useContent } from "../data/useContent";
@@ -33,10 +34,11 @@ function ProjectArticle({ page }: { page: ProjectPage }) {
     <>
       <article className="mx-auto max-w-6xl space-y-16 px-6 py-24">
         <header>
-          <BackLink hash="#platform">{t.back}</BackLink>
+          <BackLink to={listPage("projects")[lang].path}>{t.back}</BackLink>
           <div className="grid items-center gap-8 lg:grid-cols-2">
             <div>
-              <h1 className="font-heading text-3xl leading-tight font-bold sm:text-4xl">{title}</h1>
+              <p className="mb-3 text-sm font-semibold text-(--color-accent)">{title}</p>
+              <h1 className="font-heading text-3xl leading-tight font-bold sm:text-4xl">{text.seoTitle}</h1>
               <p className="mt-5 text-lg leading-relaxed text-(--color-text-muted)">{text.intro}</p>
               <p className="mt-6 border-l-2 border-(--color-accent) pl-4 text-sm">
                 <span className="block font-semibold text-(--color-accent)">{t.role}</span>
