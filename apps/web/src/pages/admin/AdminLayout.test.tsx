@@ -20,11 +20,9 @@ function renderLayout() {
 }
 
 describe("AdminLayout", () => {
-  it("renders the email, nav tabs, and children", () => {
+  it("renders the email and children", () => {
     renderLayout();
     expect(screen.getByText("admin@example.com")).toBeInTheDocument();
-    expect(screen.getByText("Portföy")).toBeInTheDocument();
-    expect(screen.getByText("Harcamalar")).toBeInTheDocument();
     expect(screen.getByText("İçerik")).toBeInTheDocument();
   });
 

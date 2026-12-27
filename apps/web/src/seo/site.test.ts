@@ -7,7 +7,7 @@ import { publicationList, publicationsBySlug } from "../data/publications";
 import { buildHead, buildJsonLd, buildLlmsFullTxt, buildLlmsTxt, buildPublicationHead, buildSitemap, pageUrl, publicationUrl } from "./site";
 
 describe("seo/site", () => {
-  it("never points at the www host, which has no DNS record", () => {
+  it("never points at the www host, which only redirects", () => {
     const everything = [buildHead("en"), buildHead("tr"), buildSitemap(), buildLlmsTxt(), buildLlmsFullTxt(), JSON.stringify(en), JSON.stringify(tr), ...publicationList.map((p) => buildPublicationHead(p.slug))].join("\n");
     expect(everything).not.toContain("www.emrecancioglu.com");
   });

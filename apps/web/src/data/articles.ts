@@ -1,7 +1,7 @@
 import type { ServiceSceneName } from "../scenes/text.ts";
 
 // Articles (/tr/yazilar/<slug>), in Turkish only so far; texts approved by the owner. Facts about projects come
-// only from the resume and the publications. In the texts **bold** and [links](/address) work, nothing else.
+// only from the resume and the publications. In the texts **bold**, `code` and [links](/address) work, nothing else.
 export type ArticleBlock = string | { list: readonly string[] } | { steps: readonly string[] } | { code: string } | { head: readonly string[]; rows: readonly (readonly string[])[] };
 
 export type Article = {
@@ -28,7 +28,124 @@ export const articleList = {
   intro: "Üretim tesislerinde veri altyapısı, OT dijitalleşmesi ve yapay zeka üzerine, saha deneyimine dayanan teknik yazılar.",
 };
 
+// Newest first
 export const articles: readonly Article[] = [
+  {
+    slug: "eski-plc-veri-toplama",
+    title: "Eski PLC'lerden veri nasıl toplanır? OPC UA ve MQTT ile adım adım",
+    seoTitle: "Eski PLC'lerden Veri Toplama: OPC UA ve MQTT",
+    description: "Eski bir PLC'den veri toplamak için çoğu zaman PLC'yi değiştirmek gerekmez. OPC UA, MQTT ve ağ geçidiyle yöntem seçimi, yedi adım ve güvenlik önlemleri.",
+    published: "2026-12-27",
+    updated: "2026-12-27",
+    service: "cpu",
+    publication: "unified-namespace-mqtt-opc-ua-2024",
+    intro: [
+      "**Eski bir PLC'den veri toplamak için çoğu zaman PLC'yi değiştirmek gerekmez.** Araya bir ağ geçidi veya OPC sunucusu konur. Bu katman makineyle kendi protokolünde konuşur, veriyi OPC UA veya MQTT ile üst sistemlere iletir. Haberleşme çıkışı hiç olmayan makinelerde ise sinyal, ek bir giriş modülü veya sensörle dışarıdan alınır.",
+    ],
+    sections: [
+      {
+        title: "Önce makineyi tanıyın",
+        blocks: [
+          "\"Eski PLC\" tek bir durum değildir. Doğru yöntem, makinenin bugün neyi desteklediğine bağlıdır.",
+          {
+            head: ["Makinenin durumu", "Uygun yöntem", "PLC programına müdahale"],
+            rows: [
+              ["OPC UA desteği var", "Doğrudan bağlantı", "Genellikle yalnızca ayar"],
+              ["Ethernet var, OPC UA yok", "OPC sunucusu veya ağ geçidi", "Çoğunlukla gerekmez"],
+              ["Yalnızca seri port var", "Seri haberleşmeyi Ethernet'e çeviren ağ geçidi", "Bazen gerekir"],
+              ["Haberleşme çıkışı yok", "Ek giriş modülü veya harici sensör", "Gerekmez"],
+              ["Kontrol sistemi ömrünü doldurmuş", "Panonun ve PLC'nin yenilenmesi", "Yeniden yazılır"],
+            ],
+          },
+          "Sahaya çıkmadan önce her makine için şu bilgileri toplayın: PLC'nin marka ve modeli, boş haberleşme portu, kullanılan protokol, güncel program yedeği ve garanti durumu. Program yedeği yoksa ilk iş onu almaktır.",
+        ],
+      },
+      {
+        title: "OPC UA ve MQTT ne işe yarar?",
+        blocks: [
+          "Bu iki teknoloji birbirinin rakibi değil, tamamlayıcısıdır.",
+          {
+            list: [
+              "**OPC UA**, makineden veri okumada güçlüdür. Değeri veri tipi, zaman bilgisi ve kalite durumuyla birlikte verir.",
+              "**MQTT**, veriyi çok sayıda sisteme dağıtmada güçlüdür. Hafiftir ve veriyi gönderenle kullananı birbirinden ayırır.",
+            ],
+          },
+          "Yaygın bir kurulumda ağ geçidi makineyi OPC UA veya makinenin kendi protokolüyle okur, sonucu MQTT ile merkeze yayınlar. Merkezin nasıl düzenleneceğini [Unified Namespace yazısında](/tr/yazilar/unified-namespace-nedir) anlattım.",
+        ],
+      },
+      {
+        title: "Adım adım veri toplama",
+        blocks: [
+          {
+            steps: [
+              "**Soruyu belirleyin.** \"Bu makine neden duruyor?\" gibi tek bir soruyla başlayın. Hangi verinin gerektiğini bu soru söyler.",
+              "**Az sayıda sinyal seçin.** Çalışma durumu, üretim adedi, alarm ve bir iki proses değeri çoğu zaman iyi bir başlangıçtır.",
+              "**Yalnızca okuyun.** Veri toplama bağlantısına PLC'ye yazma yetkisi vermeyin.",
+              "**Okuma sıklığını ihtiyaca göre ayarlayın.** Fırın sıcaklığı için birkaç saniye yeterli olabilir. Gereksiz sık okuma, eski PLC'nin haberleşmesini yorabilir.",
+              "**Veriye anlam ekleyin.** Birim, ölçek ve zaman bilgisi olmayan bir sayı, başka bir sistemde yanlış yorumlanır.",
+              "**Kopmaya hazırlanın.** Ağ kesildiğinde veriyi geçici olarak saklayan ve sonra gönderen bir yapı kurun.",
+              "**Sahada doğrulayın.** Ekrandaki değeri makinenin göstergesiyle yan yana karşılaştırın.",
+            ],
+          },
+        ],
+      },
+      {
+        title: "Örnek: ham değerden anlamlı veriye",
+        blocks: [
+          "Eski PLC'lerde değerler çoğunlukla ölçeklenmemiş tam sayılar olarak tutulur. Örneğin 71,8 °C, bellekte `718` olarak durabilir. Ağ geçidinde ölçek uygulanır ve değer anlamıyla birlikte yayınlanır:",
+          { code: "Konu: tesis/hat-a/pres/sicaklik" },
+          { code: "{ \"deger\": 71.8, \"birim\": \"°C\", \"zaman\": \"2026-01-15T08:30:00+03:00\", \"kalite\": \"iyi\" }" },
+          "Kalite bilgisi önemlidir. Bağlantı koptuğunda son değerin ekranda \"güncel\" gibi kalması, hiç veri olmamasından daha yanıltıcıdır.",
+        ],
+      },
+      {
+        title: "Güvenliği sonraya bırakmayın",
+        blocks: [
+          "Eski PLC'lerin çoğunda kimlik doğrulama yoktur. Ağa bağlanan bir PLC'ye, aynı ağdaki herkes ulaşabilir.",
+          {
+            list: [
+              "PLC'yi ofis ağına veya internete doğrudan açmayın. Arada ağ geçidi ve güvenlik duvarı bulunsun.",
+              "Üretim ağını bölümlendirin. ISA-95/Purdue modeli ve IEC 62443 bunun için iyi bir çerçeve sunar.",
+              "OPC UA'da sertifika ve kullanıcı doğrulaması kullanın, anonim erişimi kapatın.",
+              "MQTT'de TLS, kullanıcı bilgisi ve konu bazında yetki tanımlayın.",
+            ],
+          },
+        ],
+      },
+      {
+        title: "Uygulamadan örnekler",
+        blocks: [
+          "**Farklı makineler, farklı yöntemler.** Hidrolik vana üretilen bir tesiste CNC tezgahlarını Focas kütüphanesiyle, PLC tabanlı makineleri OPC UA ile gerçek zamanlı izledim. Veriler REST API tabanlı bir altyapıda toplanıyor ve geçmişe dönük saklanıyordu.",
+          "**Bazen doğru cevap yenilemektir.** Aynı tesiste sızdırmazlık test ünitesi, kauçuk pres, testere ve kumlama gibi 10'dan fazla makinenin eski, manuel panolarını yeniledim ve PLC yazılımlarını revize ettim. Böylece makinelerin otomasyon seviyesi de arttı.",
+          "**Ölçek büyüyünce düzen önem kazanır.** Akü üretiminde OPC UA, MQTT, Kafka, Profinet, EtherNet/IP ve CC-Link kullanan sistemleri ortak bir yapıda birleştirdik. 2026'da 36 yeni üretim hattı ve makine ekledik. Bağlı makinelerde kullanıcılar kendi alarmlarını OPC UA tabanlı bir platformdan tanımlayabiliyor.",
+        ],
+      },
+      {
+        title: "Sık yapılan hatalar",
+        blocks: [
+          {
+            list: [
+              "**Her şeyi toplamak.** Kullanılmayan yüzlerce sinyal, bakım yükü ve depolama maliyeti getirir.",
+              "**Etiket adlarını olduğu gibi taşımak.** `DB12.DBW4` gibi bir ad, PLC'yi programlayan kişi dışında kimseye bir şey anlatmaz.",
+              "**Zaman bilgisini ihmal etmek.** Saatleri eşitlenmemiş iki makinenin olayları doğru sıraya dizilemez.",
+              "**Üretim sırasında deneme yapmak.** İlk bağlantıyı planlı bir duruşta, bakım ekibiyle birlikte kurun.",
+            ],
+          },
+        ],
+      },
+      {
+        title: "PLC ne zaman yenilenmeli?",
+        blocks: [
+          "Yedek parçası bulunmayan, program yedeği olmayan veya sık arıza veren bir PLC'ye ağ geçidi eklemek asıl sorunu çözmez, yalnızca erteler. Bu durumda yenileme, veri toplamanın ön koşuludur. Makine güvenilir çalışıyorsa ağ geçidi genellikle daha hızlı ve daha düşük risklidir.",
+        ],
+      },
+    ],
+    questions: [
+      { question: "Veri toplamak PLC'yi yavaşlatır mı?", answer: "Az sayıda sinyal makul aralıklarla okunduğunda etkisi genellikle ihmal edilebilir. Çok sık ve dağınık okuma eski modellerde haberleşmeyi yavaşlatabilir. Bu nedenle bağlantıdan önce ve sonra çevrim süresini karşılaştırın." },
+      { question: "Makine durdurulmadan bağlantı kurulabilir mi?", answer: "Boş bir haberleşme portu varsa çoğu zaman evet. Donanım eklenecekse veya PLC ayarı değişecekse planlı bir duruş gerekir." },
+      { question: "Makinenin garantisi etkilenir mi?", answer: "Etkilenebilir. Özellikle PLC programı veya pano değişecekse önce makine üreticisinin yazılı onayını alın." },
+    ],
+  },
   {
     slug: "unified-namespace-nedir",
     title: "Unified Namespace nedir? Klasik SCADA/MES entegrasyonundan farkı",
@@ -76,7 +193,7 @@ export const articles: readonly Article[] = [
       {
         title: "Nasıl çalışır?",
         blocks: [
-          "**1. Makine verisi alınır.** PLC ve SCADA verileri çoğunlukla OPC UA ile okunur. Bu protokolü desteklemeyen eski makineler için bir ağ geçidi kullanılabilir.",
+          "**1. Makine verisi alınır.** PLC ve SCADA verileri çoğunlukla OPC UA ile okunur. Bu protokolü desteklemeyen [eski makineler için bir ağ geçidi](/tr/yazilar/eski-plc-veri-toplama) kullanılabilir.",
           "**2. Veriye ad ve anlam verilir.** Ham \"71,8\" değeri tek başına bir şey ifade etmez. Ortak yapıda değerin bir adresi olur:",
           { code: "tesis/hat-a/pres/sicaklik" },
           "Değerin yanında birimi ve zamanı da taşınır:",

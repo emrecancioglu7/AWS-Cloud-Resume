@@ -4,6 +4,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { listPages } from "./data/listPages";
 import { articleList } from "./data/articles";
+import { usePageStats } from "./hooks/usePageStats";
 import { Article, ArticleList } from "./pages/Article";
 import { Home } from "./pages/Home";
 import { ListPage } from "./pages/ListPage";
@@ -39,6 +40,7 @@ const listPageElement: ReactNode = (
 );
 
 export default function App() {
+  usePageStats();
   return (
     <Routes>
       {/* "/" is English, "/tr" Turkish — LanguageProvider reads the language from the path. */}

@@ -1,21 +1,14 @@
 import type { MouseEvent, ReactNode } from "react";
-import { Link, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { LogOut, Moon, Receipt, Sun, Wallet } from "lucide-react";
+import { LogOut, Moon, Sun } from "lucide-react";
 import { useAuth } from "../../auth/AuthContext";
 import { focusRing } from "../../styles/focusRing";
 import { useTheme } from "../../theme/ThemeContext";
 import { Tooltip } from "./Tooltip";
 
-const TABS = [
-  { to: "/admin", label: "Portföy", icon: Wallet },
-  { to: "/admin/statements", label: "Harcamalar", icon: Receipt },
-];
-
 export function AdminLayout({ children }: { children: ReactNode }) {
   const { email, signOut } = useAuth();
   const { theme, toggleTheme } = useTheme();
-  const { pathname } = useLocation();
 
   return (
     <div className="min-h-screen bg-(--color-bg) px-6 py-10 text-(--color-text)">
@@ -69,33 +62,6 @@ export function AdminLayout({ children }: { children: ReactNode }) {
             </button>
           </div>
         </div>
-
-        <nav className="relative mb-8 flex gap-1 rounded-xl border border-(--color-border) bg-(--color-surface) p-1">
-          {TABS.map((tab) => {
-            const isActive = pathname === tab.to;
-            const Icon = tab.icon;
-            return (
-              <Link
-                key={tab.to}
-                to={tab.to}
-                className={`relative flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${focusRing} ${
-                  isActive ? "text-(--color-accent)" : "text-(--color-text-muted) hover:text-(--color-text)"
-                }`}
-              >
-                {isActive && (
-                  <motion.span
-                    layoutId="admin-tab-pill"
-                    className="absolute inset-0 rounded-lg bg-(--color-accent-soft)"
-                    transition={{ type: "spring", bounce: 0.2, duration: 0.4 }}
-                  />
-                )}
-                <span className="relative z-10 flex items-center gap-2">
-                  <Icon size={15} /> {tab.label}
-                </span>
-              </Link>
-            );
-          })}
-        </nav>
 
         {children}
       </div>

@@ -27,7 +27,7 @@
   <img alt="Vitest" src="docs/readme/badges/vitest.svg"/>
 </p>
 
-My personal site, **[emrecancioglu.com](https://emrecancioglu.com)**. It started as my entry for **[#TheCloudResumeChallenge](https://cloudresumechallenge.dev/)**: a static resume on S3 with a serverless visitor counter. It has since grown into a full serverless app: a bilingual, prerendered resume site, plus a private admin panel that tracks my fund portfolio and uses AI to analyze credit card statements. All of it runs on AWS and is deployed from this repo.
+My personal site, **[emrecancioglu.com](https://emrecancioglu.com)**. It started as my entry for **[#TheCloudResumeChallenge](https://cloudresumechallenge.dev/)**: a static resume on S3 with a serverless visitor counter. It has since grown into a full serverless app: a bilingual, prerendered resume site, plus a private admin panel with cookie-free visitor statistics. All of it runs on AWS and is deployed from this repo.
 
 ## ✨ What's inside
 
@@ -52,7 +52,7 @@ My personal site, **[emrecancioglu.com](https://emrecancioglu.com)**. It started
 | Flow | How it works |
 |---|---|
 | 🌐 **Public site** | Route 53 + ACM certificate → CloudFront → S3. Pages are prerendered (English `/` and Turkish `/tr`), so crawlers and link previews get the full resume without running JavaScript. |
-| 🔐 **Admin API** | Cognito login (SRP + TOTP MFA) → API Gateway HTTP API with a JWT authorizer → one Node 20 Lambda → a single DynamoDB table. |
+| 🔐 **Admin API** | Cognito login (SRP + TOTP MFA) → API Gateway HTTP API with a JWT authorizer → one Node 22 Lambda → a single DynamoDB table. |
 | 🤖 **Statement analysis** | The browser uploads a PDF straight to S3 with a presigned URL. The S3 event triggers a processor Lambda, which gets its API key from SSM and asks OpenAI (structured outputs) for categorized transactions, then writes them to DynamoDB. |
 
 ## 🚀 Deploy pipeline
@@ -73,7 +73,7 @@ The build fails if a prerendered page is broken: a wrong title, canonical or hre
 
 ```
 apps/web/   Vite + React 19 + TypeScript + Tailwind v4: public site and admin panel
-apps/api/   Lambda backend (Node 20, TypeScript, esbuild): API + statement processor
+apps/api/   Lambda backend (Node 22, TypeScript, esbuild): API + statement processor
 infra/      Terraform: Cognito, DynamoDB, Lambda, API Gateway, S3, budget alarm
 docs/readme/  Animated SVGs used in this README (generated)
 ```
@@ -99,7 +99,7 @@ cd apps/api && npm install && npm run test && npm run build
 3. **API:** exposed it with **API Gateway**, so the database is never reachable directly from the internet.
 4. **CI/CD:** set up **GitHub Actions** to sync the build to S3 and invalidate the CloudFront cache on every push.
 5. **Infrastructure as Code:** moved the backend into **Terraform**, using a least-privilege IAM user.
-6. **Beyond the challenge:** added Cognito auth with MFA, the portfolio admin panel, AI statement analysis, SSR prerendering with SEO checks, and an AWS Budgets cost alarm. Everything is designed to stay within the free tier.
+6. **Beyond the challenge:** added Cognito auth with MFA, an admin panel with visitor statistics, AI statement analysis, SSR prerendering with SEO checks, and an AWS Budgets cost alarm. Everything is designed to stay within the free tier.
 
 > 💡 If you're starting out in the cloud, I highly recommend the [Cloud Resume Challenge](https://cloudresumechallenge.dev/). You learn far more by building it than by reading about it.
 

@@ -13,14 +13,21 @@ import { NotFound } from "./NotFound";
 
 const formatDate = (date: string) => new Intl.DateTimeFormat("tr-TR", { dateStyle: "long", timeZone: "UTC" }).format(new Date(date));
 
-/** **bold** and [links](/address) in a text of an article */
+/** **bold**, `code` and [links](/address) in a text of an article */
 function rich(text: string): ReactNode[] {
-  return text.split(/(\*\*.+?\*\*|\[[^\]]+\]\([^)]+\))/).map((part, i) => {
+  return text.split(/(\*\*.+?\*\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/).map((part, i) => {
     if (part.startsWith("**")) {
       return (
         <strong key={i} className="font-semibold text-(--color-text)">
           {part.slice(2, -2)}
         </strong>
+      );
+    }
+    if (part.startsWith("`")) {
+      return (
+        <code key={i} className="rounded bg-(--color-surface-2) px-1.5 py-0.5 text-[0.9em] text-(--color-text)">
+          {part.slice(1, -1)}
+        </code>
       );
     }
     const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);

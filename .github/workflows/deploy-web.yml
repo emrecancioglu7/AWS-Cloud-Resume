@@ -87,10 +87,11 @@ jobs:
 
           # The admin panel's addresses (routes in src/pages/admin/AdminApp.tsx). Without a key of its
           # own, an address gets 404.html, which still opens the panel but with the status 404.
-          for key in admin admin/login admin/statements; do
+          for key in admin admin/login; do
             aws s3 cp dist/admin.html "s3://$BUCKET/$key" --acl private \
               --content-type "text/html; charset=utf-8" --cache-control "no-cache"
           done
+          aws s3 rm "s3://$BUCKET/admin/statements" # a page of the panel until December 2026
 
           # LinkedIn OAuth returns to this extensionless key. It forwards only the OAuth result
           # parameters to the trusted local n8n callback; no credentials are stored on the site.

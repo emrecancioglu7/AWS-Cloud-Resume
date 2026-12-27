@@ -1,4 +1,4 @@
-import { API_BASE_URL } from "./cognitoConfig";
+import { API_BASE_URL } from "../lib/apiUrl";
 
 export async function apiFetch<T>(getIdToken: () => Promise<string>, path: string, init?: RequestInit): Promise<T> {
   const idToken = await getIdToken();

@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "build": "npm run build:api && npm run build:processor",
-    "build:api": "esbuild src/handler.ts --bundle --platform=node --target=node20 --format=esm --external:@aws-sdk/* --outfile=dist/api/index.mjs",
-    "build:processor": "esbuild src/handler-processor.ts --bundle --platform=node --target=node20 --format=esm --external:@aws-sdk/* --outfile=dist/processor/index.mjs",
+    "build:api": "esbuild src/handler.ts --bundle --platform=node --target=node22 --format=esm --external:@aws-sdk/* --outfile=dist/api/index.mjs",
+    "build:processor": "esbuild src/handler-processor.ts --bundle --platform=node --target=node22 --format=esm --external:@aws-sdk/* --outfile=dist/processor/index.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

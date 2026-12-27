@@ -15,7 +15,7 @@ describe("Articles", () => {
     expect(document.documentElement.lang).toBe("tr");
     expect(screen.getByRole("heading", { level: 1, name: article.title })).toBeInTheDocument();
     for (const { title } of article.sections) expect(screen.getByRole("heading", { level: 2, name: title })).toBeInTheDocument();
-    expect(container.textContent).not.toMatch(/\*\*|\]\(|ONAY/);
+    expect(container.textContent).not.toMatch(/\*\*|`|\]\(|ONAY/);
     for (const [, path] of JSON.stringify(article).matchAll(/\]\((\/[^)]+)\)/g)) expect(buildSitemap()).toContain(`emrecancioglu.com${path}</loc>`);
   });
 

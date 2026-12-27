@@ -69,7 +69,7 @@ export function checkPrerenderedPage(html, facts) {
   const zeroMetric = text.match(/(?<![\d.,])0(?:[.,]0+)?(?:%|\+|x|K)(?![\w])|(?<![\w])%0(?![\d]|[.,]\d)/);
   if (zeroMetric) problems.push(`a metric rendered as "${zeroMetric[0]}" — an animated number isn't showing its real value server-side`);
 
-  if (html.includes("www.emrecancioglu.com")) problems.push('contains "www.emrecancioglu.com", which has no DNS record');
+  if (html.includes("www.emrecancioglu.com")) problems.push('contains "www.emrecancioglu.com", which only redirects');
 
   return problems;
 }

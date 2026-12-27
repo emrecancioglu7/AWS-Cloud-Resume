@@ -1,4 +1,4 @@
-// The only host with DNS + a TLS certificate — "www." has neither, so never use it in absolute URLs.
+// The canonical host. "www." only redirects to it, so never use it in absolute URLs.
 export const SITE_URL = "https://emrecancioglu.com";
 
 // Shown in the footer and emitted as dateModified / sitemap <lastmod>. Bump it when the resume

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { makeEvent } from "./test-utils";
 
 vi.mock("./routes/health", () => ({ handleHealth: vi.fn(() => ({ statusCode: 200, body: "health" })) }));
+vi.mock("./routes/stats", () => ({ handleHit: vi.fn(() => ({ statusCode: 200, body: "hit" })), handleGetStats: vi.fn(() => ({ statusCode: 200, body: "stats" })) }));
 vi.mock("./routes/portfolio", () => ({ handleListFunds: vi.fn(() => ({ statusCode: 200, body: "portfolio" })) }));
 vi.mock("./routes/summary", () => ({ handlePortfolioSummary: vi.fn(() => ({ statusCode: 200, body: "summary" })) }));
 vi.mock("./routes/funds", () => ({
@@ -43,6 +44,8 @@ const { handler } = await import("./handler");
 describe("handler routing", () => {
   it.each([
     ["GET /health", "health"],
+    ["POST /hits", "hit"],
+    ["GET /stats", "stats"],
     ["GET /portfolio", "portfolio"],
     ["GET /portfolio/summary", "summary"],
     ["POST /funds", "create-fund"],

@@ -133,7 +133,7 @@ resource "aws_lambda_function" "statement_processor" {
   function_name    = "${var.project_name}-statement-processor"
   role             = aws_iam_role.processor_lambda.arn
   handler          = "index.handler"
-  runtime          = "nodejs20.x"
+  runtime          = "nodejs22.x"
   filename         = data.archive_file.processor.output_path
   source_code_hash = data.archive_file.processor.output_base64sha256
   timeout          = 90 # OpenAI çağrısı + çok sayfalı PDF için pay

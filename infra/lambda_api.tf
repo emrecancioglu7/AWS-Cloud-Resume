@@ -97,7 +97,7 @@ resource "aws_lambda_function" "api" {
   function_name    = "${var.project_name}-api"
   role             = aws_iam_role.api_lambda.arn
   handler          = "index.handler"
-  runtime          = "nodejs20.x"
+  runtime          = "nodejs22.x"
   filename         = data.archive_file.api.output_path
   source_code_hash = data.archive_file.api.output_base64sha256
   timeout          = 10
@@ -130,6 +130,14 @@ resource "aws_apigatewayv2_stage" "default" {
     throttling_rate_limit  = 10
     throttling_burst_limit = 5
   }
+
+  # Herkese açık tek yazma adresi: saniyede ortalama 1 istek. Biri sürekli istek gönderse bile ay boyunca en fazla
+  # ~2,6 milyon istek geçer (API Gateway + DynamoDB yazma, birkaç dolar); $5 bütçe uyarısı bunun için de geçerli.
+  route_settings {
+    route_key              = aws_apigatewayv2_route.hits.route_key
+    throttling_rate_limit  = 1
+    throttling_burst_limit = 5
+  }
 }
 
 resource "aws_apigatewayv2_integration" "lambda" {
@@ -155,6 +163,21 @@ resource "aws_apigatewayv2_route" "health" {
   api_id    = aws_apigatewayv2_api.http.id
   route_key = "GET /health"
   target    = "integrations/${aws_apigatewayv2_integration.lambda.id}"
+}
+
+# Ziyaretçi istatistikleri (apps/api/src/routes/stats.ts): kayıt herkese açık, okuma yalnızca panelden.
+resource "aws_apigatewayv2_route" "hits" {
+  api_id    = aws_apigatewayv2_api.http.id
+  route_key = "POST /hits"
+  target    = "integrations/${aws_apigatewayv2_integration.lambda.id}"
+}
+
+resource "aws_apigatewayv2_route" "stats" {
+  api_id             = aws_apigatewayv2_api.http.id
+  route_key          = "GET /stats"
+  target             = "integrations/${aws_apigatewayv2_integration.lambda.id}"
+  authorization_type = "JWT"
+  authorizer_id      = aws_apigatewayv2_authorizer.cognito.id
 }
 
 resource "aws_apigatewayv2_route" "portfolio" {
