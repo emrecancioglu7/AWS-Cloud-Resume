@@ -144,8 +144,9 @@ export const publicationList: Publication[] = [
     date: "2020/05/02",
     displayDate: "May 2020",
     place: "İzmir, Türkiye",
-    url: "https://doi.org/10.54856/jiswa.202005104",
-    urlLabel: "Article at the Journal of Intelligent Systems with Applications",
+    // Not the DOI: the journal's own site (islerya.com) could not be reached on 2026-12-27
+    url: "https://www.researchgate.net/profile/Yalcin-Isler-2/publication/357078829_Heart_Sounds_Analysis_and_Classification_Based_on_Long-Short_Term_Memory/links/61c338cdabcb1b520ad8e586/Heart-Sounds-Analysis-and-Classification-Based-on-Long-Short-Term-Memory.pdf",
+    urlLabel: "Full text on ResearchGate (PDF)",
     license: "CC BY 4.0",
     abstractEn:
       "In this study, the development of an algorithm for the classification of heart sound phonocardiogram waveforms such as Normal, Murmur, Extrasystole, Artifact. By presenting the approach used for classification from a general machine learning application point of view, the types of classifiers used were detailed by comparing their features and their performance. The Long-Short Term Memory method which supports the classification of each cardiac cycle in sound recordings. In addition to the LSTM-based features, our method incorporates spectral features to summarize the characteristics of the entire sound recording.",

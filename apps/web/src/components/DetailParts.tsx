@@ -27,7 +27,7 @@ export function DetailSection({ title, children }: { title: string; children: Re
   );
 }
 
-export function NumberedSteps({ steps }: { steps: readonly string[] }) {
+export function NumberedSteps({ steps, render = (step) => step }: { steps: readonly string[]; render?: (step: string) => ReactNode }) {
   return (
     <ol className="space-y-3">
       {steps.map((step, i) => (
@@ -35,7 +35,7 @@ export function NumberedSteps({ steps }: { steps: readonly string[] }) {
           <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full bg-(--color-accent-soft) text-sm font-semibold text-(--color-accent)">
             {i + 1}
           </span>
-          <span className="pt-0.5">{step}</span>
+          <span className="pt-0.5">{render(step)}</span>
         </li>
       ))}
     </ol>
@@ -51,6 +51,27 @@ export function PageLinks({ links }: { links: readonly { to: string; label: stri
             {label}
             <ArrowRight size={16} aria-hidden="true" className="shrink-0 text-(--color-accent)" />
           </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Cards that lead to pages, on the list pages */
+export function EntryList({ entries }: { entries: readonly { to: string; title: string; text: string; note?: string }[] }) {
+  return (
+    <ul className="mt-12 space-y-4">
+      {entries.map((entry) => (
+        <li key={entry.to} className="relative rounded-2xl border border-(--color-border) bg-(--color-surface)/80 p-6 hover:border-(--color-accent)">
+          <h2 className="font-heading text-xl font-semibold">
+            {/* The link covers the whole card */}
+            <Link to={entry.to} className={`flex items-start justify-between gap-4 rounded after:absolute after:inset-0 after:rounded-2xl ${focusRing}`}>
+              {entry.title}
+              <ArrowRight size={18} aria-hidden="true" className="mt-1 shrink-0 text-(--color-accent)" />
+            </Link>
+          </h2>
+          {entry.note && <p className="mt-2 text-sm text-(--color-accent)">{entry.note}</p>}
+          <p className="mt-2 leading-relaxed text-(--color-text-muted)">{entry.text}</p>
         </li>
       ))}
     </ul>

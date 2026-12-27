@@ -37,7 +37,7 @@ export const servicePages: readonly ServicePage[] = [
       metric: "14%",
       project: [
         "Shop-floor workflows were run entirely by hand.",
-        "To trace every battery from raw material to shipment.",
+        "To trace every product from raw material to shipment.",
         "SAP, MES and field equipment were brought together in a Unified Namespace architecture.",
         "higher data reliability was achieved, and the response time to customer data requests improved by 90%.",
         "The infrastructure has grown to more than 300 data channels and database connections.",
@@ -61,7 +61,7 @@ export const servicePages: readonly ServicePage[] = [
       metric: "%14",
       project: [
         "Saha iş akışları tamamen manuel yürütülüyordu.",
-        "Her akünün ham maddeden sevkiyata kadar izlenmesi.",
+        "Her ürünün ham maddeden sevkiyata kadar izlenmesi.",
         "SAP, MES ve saha ekipmanları Unified Namespace mimarisinde birleştirildi.",
         "daha yüksek veri güvenilirliği sağlandı, müşterilerin veri isteklerine yanıt süresi %90 iyileşti.",
         "Altyapı 300'den fazla veri kanalı ve veritabanı bağlantısına ulaştı.",

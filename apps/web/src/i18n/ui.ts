@@ -110,7 +110,7 @@ export const uiText = {
             name: "End-to-end product traceability",
             steps: [
               "Process and test data was spread over SAP, MES and shop-floor systems, and shop-floor workflows were manual.",
-              "Make every battery traceable from raw material to shipment.",
+              "Make every product traceable from raw material to shipment.",
               "Led a 20-person team and built a Unified Namespace architecture that joins these systems in one structure.",
               "faster response to customer data requests. Operational efficiency rose by 19% and data reliability by 14%.",
               "Secured continuity with more than 80 cybersecurity and disaster recovery operations aligned with IEC 62443.",
@@ -184,7 +184,7 @@ export const uiText = {
           tab: "Namespace",
           title: "Standardizing the data",
           text: "Raw tags become defined, verified data in a shared Unified Namespace.",
-          points: ["ERP, MES and shop-floor equipment in one structure", "Full traceability for every battery, from raw material to shipment", "Networks segmented along ISA-95 and IEC 62443"],
+          points: ["ERP, MES and shop-floor equipment in one structure", "Full traceability for every product, from raw material to shipment", "Networks segmented along ISA-95 and IEC 62443"],
           fact: "36",
           factLabel: "production lines and machines connected to the data platform in 2026",
           event: "The value is given its name, unit and address: plant/line-a/press/temp = 71.8 °C.",
@@ -561,6 +561,7 @@ export const uiText = {
       others: "Other projects",
       note: "Values in the scene are examples, and times are estimates.",
     },
+    article: { back: "All articles", updated: "Updated", related: "Related article", inTurkish: " (in Turkish)" },
     listPage: { back: "Back to the home page" },
     servicePage: {
       back: "All services",
@@ -705,7 +706,7 @@ export const uiText = {
             name: "Uçtan uca ürün izlenebilirliği",
             steps: [
               "Süreç ve test verileri SAP, MES ve saha sistemlerine dağılmıştı, saha iş akışları manuel yürüyordu.",
-              "Her akünün ham maddeden sevkiyata kadar izlenebilir olmasını sağlamak.",
+              "Her ürünün ham maddeden sevkiyata kadar izlenebilir olmasını sağlamak.",
               "20 kişilik bir ekibe liderlik edilerek bu sistemleri tek yapıda birleştiren Unified Namespace mimarisi kuruldu.",
               "iyileşme: müşteri veri taleplerine yanıt süresi kısaldı. Operasyonel verimlilik %19, veri güvenilirliği %14 arttı.",
               "IEC 62443 ile uyumlu 80'den fazla siber güvenlik ve felaket kurtarma işlemiyle süreklilik güvence altına alındı.",
@@ -779,7 +780,7 @@ export const uiText = {
           tab: "Namespace",
           title: "Verinin standartlaştırılması",
           text: "Ham etiketler, ortak Unified Namespace'te tanımlı ve doğrulanmış veriye dönüştürülür.",
-          points: ["ERP, MES ve saha ekipmanları tek yapıda", "Her akü için ham maddeden sevkiyata tam izlenebilirlik", "ISA-95 ve IEC 62443'e göre bölümlenmiş ağlar"],
+          points: ["ERP, MES ve saha ekipmanları tek yapıda", "Her ürün için ham maddeden sevkiyata tam izlenebilirlik", "ISA-95 ve IEC 62443'e göre bölümlenmiş ağlar"],
           fact: "36",
           factLabel: "2026 yılında veri platformuna bağlanan hat ve makine",
           event: "Değere ad, birim ve adres atanır: tesis/hat-a/pres/sicaklik = 71,8 °C.",
@@ -1155,6 +1156,7 @@ export const uiText = {
       others: "Diğer projeler",
       note: "Sahnedeki değerler örnektir, süreler tahmindir.",
     },
+    article: { back: "Tüm yazılar", updated: "Güncelleme", related: "İlgili yazı", inTurkish: "" },
     listPage: { back: "Ana sayfaya dönün" },
     servicePage: {
       back: "Tüm hizmetler",

@@ -79,8 +79,8 @@ jobs:
           aws s3 cp dist/tr.html "s3://$BUCKET/tr/index.html" --acl private \
             --content-type "text/html; charset=utf-8" --cache-control "no-cache"
 
-          # The lists of services, projects and publications, also at extensionless keys.
-          for key in services projects publications tr/hizmetler tr/projeler tr/yayinlar; do
+          # The lists of services, projects, publications and articles, also at extensionless keys.
+          for key in services projects publications tr/hizmetler tr/projeler tr/yayinlar tr/yazilar; do
             aws s3 cp "dist/$key.html" "s3://$BUCKET/$key" --acl private \
               --content-type "text/html; charset=utf-8" --cache-control "no-cache"
           done
@@ -100,7 +100,7 @@ jobs:
 
           # Same for each prerendered publication, service and project page: dist/<folder>/<slug>.html is served
           # at "/<folder>/<slug>". Keys for slugs that no longer exist are removed afterwards.
-          for folder in publications services projects tr/hizmetler tr/projeler; do
+          for folder in publications services projects tr/hizmetler tr/projeler tr/yazilar; do
             for f in dist/$folder/*.html; do
               aws s3 cp "$f" "s3://$BUCKET/$folder/$(basename "$f" .html)" --acl private \
                 --content-type "text/html; charset=utf-8" --cache-control "no-cache"

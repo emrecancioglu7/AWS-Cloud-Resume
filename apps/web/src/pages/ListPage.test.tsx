@@ -6,6 +6,7 @@ import App from "../App";
 import * as en from "../data/content.en";
 import * as tr from "../data/content.tr";
 import { listEntries, listPage, listPages } from "../data/listPages";
+import { articleList } from "../data/articles";
 import { buildListHead, buildLlmsTxt, buildServiceJsonLd, buildSitemap, listAddresses, listUrl } from "../seo/site";
 import { renderWithProviders } from "../test/test-utils";
 
@@ -45,6 +46,6 @@ describe("List pages", () => {
   it("is uploaded to its address by the deploy workflow", () => {
     const workflow = readFileSync("../../.github/workflows/deploy-web.yml", "utf8");
     const keys = workflow.match(/for key in (services .*); do/)?.[1].split(" ");
-    expect(keys?.sort()).toEqual(listAddresses.map((path) => path.slice(1)).sort());
+    expect(keys?.sort()).toEqual([...listAddresses, articleList.path].map((path) => path.slice(1)).sort());
   });
 });

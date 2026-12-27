@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { listPages } from "./data/listPages";
+import { articleList } from "./data/articles";
+import { Article, ArticleList } from "./pages/Article";
 import { Home } from "./pages/Home";
 import { ListPage } from "./pages/ListPage";
 import { NotFound } from "./pages/NotFound";
@@ -49,6 +51,22 @@ export default function App() {
       <Route path="/tr/projeler/:slug" element={projectPage} />
       <Route path="/services/:slug" element={servicePage} />
       <Route path="/tr/hizmetler/:slug" element={servicePage} />
+      <Route
+        path={articleList.path}
+        element={
+          <Layout>
+            <ArticleList />
+          </Layout>
+        }
+      />
+      <Route
+        path={`${articleList.path}/:slug`}
+        element={
+          <Layout>
+            <Article />
+          </Layout>
+        }
+      />
       <Route
         path="/publications/:slug"
         element={

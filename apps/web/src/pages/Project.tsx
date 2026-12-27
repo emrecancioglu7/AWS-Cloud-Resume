@@ -46,10 +46,13 @@ function ProjectArticle({ page }: { page: ProjectPage }) {
               </p>
             </div>
             <div>
-              <div className={`rounded-2xl border border-(--color-border) bg-(--color-surface-2) p-3 pb-14 md:p-5 md:pb-14 lg:aspect-[8/6] ${page.id in tryIt ? "aspect-[6/6]" : "aspect-[8/6.5]"}`}>
-                <Stage isPausable className="h-full [&>button]:-bottom-11 [&>button]:right-0">
-                  {(playing) => <PlatformScene id={page.id} lang={lang} playing={playing} />}
-                </Stage>
+              {/* The scene lies on top of the box: in the flow, Safari lets the drawing stretch the box */}
+              <div className={`relative rounded-2xl border border-(--color-border) bg-(--color-surface-2) lg:aspect-[8/6] ${page.id in tryIt ? "aspect-[6/6]" : "aspect-[8/6.5]"}`}>
+                <div className="absolute inset-3 bottom-14 md:inset-5 md:bottom-14">
+                  <Stage isPausable className="h-full [&>button]:-bottom-11 [&>button]:right-0">
+                    {(playing) => <PlatformScene id={page.id} lang={lang} playing={playing} />}
+                  </Stage>
+                </div>
               </div>
               {page.id in tryIt && <p className="mt-2 text-center text-sm font-medium text-(--color-text-muted)">{tryIt[page.id as keyof typeof tryIt]}</p>}
             </div>

@@ -23,6 +23,9 @@ export function render(url: string) {
 }
 
 export {
+  articleAddresses,
+  articleFacts,
+  buildArticleHead,
   buildHead,
   buildListHead,
   buildLlmsFullTxt,

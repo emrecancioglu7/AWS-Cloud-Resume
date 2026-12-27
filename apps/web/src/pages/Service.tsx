@@ -5,6 +5,7 @@ import { Footer } from "../components/Footer";
 import { ProcessSteps } from "../components/ProcessSteps";
 import { QuestionList } from "../components/QuestionList";
 import { StarSteps } from "../components/StarSteps";
+import { articlePath, articles } from "../data/articles";
 import { projectPages, projectPath } from "../data/projectPages";
 import { listPage } from "../data/listPages";
 import { publicationPath, publicationsBySlug } from "../data/publications";
@@ -33,6 +34,7 @@ function ServiceArticle({ page }: { page: ServicePage }) {
   const paper = page.publication && publicationsBySlug.get(page.publication);
   const modules = ui.platform.groups.flatMap((group) => [...group.modules]);
   const projects = projectPages.filter(({ service }) => service === page.icon);
+  const related = lang === "tr" ? articles.filter(({ service }) => service === page.icon) : [];
   useDetailPage(page, text.seoTitle);
 
   return (
@@ -84,6 +86,12 @@ function ServiceArticle({ page }: { page: ServicePage }) {
             </p>
           )}
         </DetailSection>
+
+        {related.length > 0 && (
+          <DetailSection title={ui.article.related}>
+            <PageLinks links={related.map((article) => ({ to: articlePath(article), label: article.title }))} />
+          </DetailSection>
+        )}
 
         {projects.length > 0 && (
           <DetailSection title={t.projects}>

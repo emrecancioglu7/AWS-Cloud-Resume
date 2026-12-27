@@ -4,6 +4,7 @@
 import * as en from "../data/content.en.ts";
 import * as tr from "../data/content.tr.ts";
 import { LAST_UPDATED, PROJECTS_UPDATED, PUBLICATIONS_UPDATED, RESUME_PDF_UPDATED, SERVICES_UPDATED, SITE_URL } from "../data/site.ts";
+import { articleAt, articleList, articlePath, articles, type Article } from "../data/articles.ts";
 import { listAt, listEntries, listPage, listPages, type ListPage } from "../data/listPages.ts";
 import { projectAt, projectPages, projectPath, type ProjectPage } from "../data/projectPages.ts";
 import { serviceAt, servicePages, servicePath, type ServicePage } from "../data/servicePages.ts";
@@ -141,6 +142,38 @@ export function listFacts(path: string) {
     requiredText: [page[lang].title, page[lang].intro, ...entries.map((entry) => entry.title)],
     requiredTypes: ["CollectionPage", "BreadcrumbList", "Person"],
     minTextChars: 700,
+  };
+}
+
+const articleListUrl = `${SITE_URL}${articleList.path}`;
+
+export function articleUrl(article: Article) {
+  return `${SITE_URL}${articlePath(article)}`;
+}
+
+/** The list of articles and the articles, in Turkish only */
+export const articleAddresses = [articleList.path, ...articles.map(articlePath)];
+
+// Same idea as pageFacts, for an article or the list of them.
+export function articleFacts(path: string) {
+  const article = articleAt(path);
+  if (!article) {
+    return {
+      lang: "tr",
+      url: articleListUrl,
+      alternates: [] as string[],
+      requiredText: [articleList.title, ...articles.map(({ title }) => title)],
+      requiredTypes: ["CollectionPage", "BreadcrumbList", "Person"],
+      minTextChars: 300,
+    };
+  }
+  return {
+    lang: "tr",
+    url: articleUrl(article),
+    alternates: [] as string[],
+    requiredText: [article.title, ...article.sections.map(({ title }) => title), ...article.questions.map((q) => q.answer)],
+    requiredTypes: ["Article", "FAQPage", "BreadcrumbList", "Person"],
+    minTextChars: 3000,
   };
 }
 
@@ -344,18 +377,23 @@ function breadcrumb(crumbs: readonly { name: string; item: string }[]) {
   return { "@type": "BreadcrumbList", itemListElement: crumbs.map((crumb, i) => ({ "@type": "ListItem", position: i + 1, ...crumb })) };
 }
 
+function listCrumb(id: ListPage["id"], lang: Language) {
+  const page = listPage(id);
+  return { name: page[lang].title, item: listUrl(page, lang) };
+}
+
 function personNode(lang: Language) {
   const { profile, experience } = content[lang];
   return { "@type": "Person", "@id": PERSON_ID, name: profile.name, jobTitle: experience[0].title, url: `${SITE_URL}/` };
 }
 
 // What the pages of services and projects have in common: their questions, their place in the site and the person
-function detailNodes(lang: Language, url: string, name: string, parent: ListPage, questions: readonly { question: string; answer: string }[], updated: string) {
+function detailNodes(lang: Language, url: string, name: string, parent: { name: string; item: string }, questions: readonly { question: string; answer: string }[], updated: string) {
   return [
     { "@type": "FAQPage", "@id": `${url}#faq`, url, inLanguage: lang, isPartOf: { "@id": WEBSITE_ID }, dateModified: updated, mainEntity: questions.map(questionNode) },
     breadcrumb([
       { name: content[lang].profile.name, item: pageUrl(lang) },
-      { name: parent[lang].title, item: listUrl(parent, lang) },
+      parent,
       { name, item: url },
     ]),
     personNode(lang),
@@ -369,7 +407,7 @@ export function buildServiceJsonLd(path: string) {
     "@context": "https://schema.org",
     "@graph": [
       { "@type": "Service", "@id": `${url}#service`, url, name: service.title, serviceType: service.title, description: text.intro, provider: { "@id": PERSON_ID } },
-      ...detailNodes(lang, url, service.title, listPage("services"), text.questions, SERVICES_UPDATED),
+      ...detailNodes(lang, url, service.title, listCrumb("services", lang), text.questions, SERVICES_UPDATED),
     ],
   };
 }
@@ -382,7 +420,7 @@ export function buildProjectJsonLd(path: string) {
     "@graph": [
       // Contributor, not creator: some of the projects are the work of a team
       { "@type": "CreativeWork", "@id": `${url}#project`, url, name, headline: text.seoTitle, description: text.intro, inLanguage: lang, contributor: { "@id": PERSON_ID } },
-      ...detailNodes(lang, url, name, listPage("projects"), text.questions, PROJECTS_UPDATED),
+      ...detailNodes(lang, url, name, listCrumb("projects", lang), text.questions, PROJECTS_UPDATED),
     ],
   };
 }
@@ -419,11 +457,57 @@ export function buildListJsonLd(path: string) {
   };
 }
 
-// Head for a page of its own that exists in both languages: `paths` are its addresses.
-function detailHead(lang: Language, paths: Record<Language, string>, text: { seoTitle: string; intro: string }, jsonLd: object) {
+export function buildArticleJsonLd(path: string) {
+  const article = articleAt(path);
+  const parent = { name: articleList.title, item: articleListUrl };
+  if (!article) {
+    return {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "CollectionPage",
+          "@id": `${articleListUrl}#list`,
+          url: articleListUrl,
+          name: articleList.title,
+          description: articleList.intro,
+          inLanguage: "tr",
+          isPartOf: { "@id": WEBSITE_ID },
+          mainEntity: { "@type": "ItemList", numberOfItems: articles.length, itemListElement: articles.map((a, i) => ({ "@type": "ListItem", position: i + 1, name: a.title, url: articleUrl(a) })) },
+        },
+        breadcrumb([{ name: tr.profile.name, item: pageUrl("tr") }, parent]),
+        personNode("tr"),
+      ],
+    };
+  }
+  const url = articleUrl(article);
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "@id": `${url}#article`,
+        url,
+        mainEntityOfPage: url,
+        headline: article.title,
+        description: article.description,
+        inLanguage: "tr",
+        datePublished: article.published,
+        dateModified: article.updated,
+        author: { "@id": PERSON_ID },
+        publisher: { "@id": PERSON_ID },
+        image: `${SITE_URL}${tr.seo.ogImage}`,
+        isPartOf: { "@id": WEBSITE_ID },
+        ...(article.publication ? { citation: { "@id": `${publicationUrl(article.publication)}#article` } } : {}),
+      },
+      ...detailNodes("tr", url, article.title, parent, article.questions, article.updated),
+    ],
+  };
+}
+
+// Head for a page of its own: `paths` are its addresses, one per language it exists in.
+function detailHead(lang: Language, paths: Partial<Record<Language, string>>, text: { seoTitle: string; intro: string }, jsonLd: object, article?: Article) {
   const { seo, profile } = content[lang];
-  const urls = { en: `${SITE_URL}${paths.en}`, tr: `${SITE_URL}${paths.tr}` };
-  const url = urls[lang];
+  const url = `${SITE_URL}${paths[lang]}`;
   const title = escapeAttr(`${text.seoTitle} | ${profile.name}`);
   const description = escapeAttr(truncate(text.intro, 160));
   const image = `${SITE_URL}${seo.ogImage}`;
@@ -433,9 +517,11 @@ function detailHead(lang: Language, paths: Record<Language, string>, text: { seo
     `<meta name="author" content="${escapeAttr(profile.name)}" />`,
     `<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />`,
     `<link rel="canonical" href="${url}" />`,
-    ...languages.map((l) => `<link rel="alternate" hreflang="${l}" href="${urls[l]}" />`),
-    `<link rel="alternate" hreflang="x-default" href="${urls.en}" />`,
-    `<meta property="og:type" content="website" />`,
+    ...(paths.en && paths.tr
+      ? [...languages.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE_URL}${paths[l]}" />`), `<link rel="alternate" hreflang="x-default" href="${SITE_URL}${paths.en}" />`]
+      : []),
+    `<meta property="og:type" content="${article ? "article" : "website"}" />`,
+    ...(article ? [`<meta property="article:published_time" content="${article.published}" />`, `<meta property="article:modified_time" content="${article.updated}" />`] : []),
     `<meta property="og:site_name" content="${escapeAttr(profile.name)}" />`,
     `<meta property="og:title" content="${title}" />`,
     `<meta property="og:description" content="${description}" />`,
@@ -460,6 +546,12 @@ export function buildServiceHead(path: string) {
 export function buildProjectHead(path: string) {
   const { page, lang, text } = getProject(path);
   return detailHead(lang, { en: projectPath(page, "en"), tr: projectPath(page, "tr") }, text, buildProjectJsonLd(path));
+}
+
+export function buildArticleHead(path: string) {
+  const article = articleAt(path);
+  const text = article ? { seoTitle: article.seoTitle, intro: article.description } : { seoTitle: articleList.title, intro: articleList.intro };
+  return detailHead("tr", { tr: article ? articlePath(article) : articleList.path }, text, buildArticleJsonLd(path), article ?? undefined);
 }
 
 export function buildListHead(path: string) {
@@ -532,12 +624,14 @@ export function buildSitemap() {
   const lists = listPages.flatMap((page) => inBothLanguages((l) => listUrl(page, l), page.updated));
   const services = servicePages.flatMap((page) => inBothLanguages((l) => serviceUrl(page, l), SERVICES_UPDATED));
   const projects = projectPages.flatMap((page) => inBothLanguages((l) => projectUrl(page, l), PROJECTS_UPDATED));
+  const newest = articles.map(({ updated }) => updated).sort().at(-1);
+  const texts = [[articleListUrl, newest], ...articles.map((a) => [articleUrl(a), a.updated])].map(([loc, updated]) => `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${updated}</lastmod>\n  </url>`);
   const pdfs = languages.map((l) => `  <url>\n    <loc>${SITE_URL}${content[l].profile.resumePdfUrl}</loc>\n    <lastmod>${RESUME_PDF_UPDATED}</lastmod>\n  </url>`);
   const papers = publicationSlugs.map((slug) => `  <url>\n    <loc>${publicationUrl(slug)}</loc>\n    <lastmod>${PUBLICATIONS_UPDATED}</lastmod>\n  </url>`);
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${[...pages, ...lists, ...services, ...projects, ...papers, ...pdfs].join("\n")}
+${[...pages, ...lists, ...services, ...projects, ...texts, ...papers, ...pdfs].join("\n")}
 </urlset>
 `;
 }
@@ -571,6 +665,10 @@ ${uiText.en.platform.groups.map((g) => `- [${g.name}](${pageUrl("en")}#platform)
 Featured projects:
 
 ${projectPages.map((page) => `- [${page.en.seoTitle}](${projectUrl(page, "en")}): ${page.en.intro}`).join("\n")}
+
+## Articles (in Turkish)
+
+${articles.map((a) => `- [${a.title}](${articleUrl(a)}): ${a.description}`).join("\n")}
 
 ## Publications
 
