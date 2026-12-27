@@ -3,6 +3,101 @@ import { connectionMethods, purdueLevels } from "./articleTables.ts";
 
 // The articles in Turkish; see articleTexts.ts. Both languages have the same sections and blocks.
 export const tr: ArticleTexts = {
+  mqttOpcUa: {
+    intro: [
+      "**Makineden veri okumak ve makineye değer yazmak için OPC UA, aynı veriyi çok sayıda sisteme dağıtmak için MQTT daha uygundur.** Büyüyen tesislerde çoğu zaman ikisi birlikte kullanılır. Çünkü ikisi aynı işi yapmaz: MQTT mesajın nasıl taşınacağını, OPC UA ise buna ek olarak verinin ne anlama geldiğini tanımlar.",
+    ],
+    sections: [
+      {
+        title: "Temel fark: taşımak ve anlatmak",
+        blocks: [
+          "**MQTT hafif bir mesajlaşma protokolüdür.** Gönderen, mesajı bir konu adıyla sunucuya (broker) yayınlar. O konuya abone olan herkes mesajı alır. Protokol, mesajın içeriğiyle ilgilenmez: `71.8` de taşınır, bir fotoğraf da.",
+          "**OPC UA hem haberleşme hem de veri modelidir.** Makinedeki sunucu; değeri, veri tipini, zaman bilgisini ve kalite durumunu birlikte verir. Alarmlar, geçmiş veriler ve çağrılabilen işlevler de aynı yapıda tanımlanabilir. Hangilerinin bulunduğu, cihazın neyi desteklediğine bağlıdır.",
+          { scene: "payload", caption: "Örnek gösterim: aynı sıcaklık değeri iki yoldan gelir. MQTT mesajının biçimini değiştirip alıcının ne anladığını görün." },
+        ],
+      },
+      {
+        title: "İki teknolojinin karşılaştırması",
+        blocks: [
+          {
+            head: ["Konu","OPC UA (istemci-sunucu)","MQTT"],
+            rows: [
+              ["Çalışma biçimi","İstemci, makinedeki sunucuya bağlanır","Herkes ortadaki sunucuya (broker) bağlanır"],
+              ["Verinin anlamı","Tip, zaman ve kalite standartta tanımlıdır","Biçimi siz belirlersiniz"],
+              ["Makineye değer yazma","Standart bir işlevdir","Ek kurallar tanımlamak gerekir"],
+              ["Alarm ve geçmiş veri","Standartta yeri vardır","Ayrı bir çözüm gerekir"],
+              ["Çok sayıda alıcı","Her istemci ayrı bir oturum açar","Kaynak bir kez yayınlar"],
+              ["En uygun olduğu yer","Makine ile ilk yazılım katmanı arası","Bu katman ile diğer sistemler arası"],
+            ],
+          },
+          "OPC UA'nın yayınla-abone ol modeli de vardır (PubSub) ve MQTT üzerinden çalışabilir. Tablo, sahada en sık karşılaşılan istemci-sunucu kullanımını anlatır.",
+        ],
+      },
+      {
+        title: "Alıcı sayısı artınca ne olur?",
+        blocks: [
+          "Bir makinenin verisini tek bir SCADA okuyorsa doğrudan OPC UA bağlantısı yeterlidir. Bakım ekranı, MES, raporlama ve yapay zeka modeli de aynı veriyi istediğinde makine her birine ayrı ayrı hizmet vermek zorunda kalır. PLC'lerin aynı anda açabildiği oturum sayısı ise sınırlıdır.",
+          "MQTT'de makine tarafındaki yük alıcı sayısıyla artmaz. Değer bir kez yayınlanır, dağıtımı merkezdeki sunucu yapar.",
+          { scene: "readers", caption: "Veriyi kullanan sistem sayısını değiştirin: makineye açılan bağlantı sayısı iki yapıda nasıl değişiyor?" },
+        ],
+      },
+      {
+        title: "Hangisini ne zaman seçmelisiniz?",
+        blocks: [
+          {
+            list: [
+              "**Yalnızca OPC UA:** Az sayıda sistem makineyi okuyorsa, makineye reçete veya ayar değeri yazılacaksa ya da alarm ve kalite bilgisi önemliyse.",
+              "**Yalnızca MQTT:** Sensörler ve küçük cihazlar doğrudan MQTT ile yayın yapabiliyorsa veya bağlantı zayıf ve kesintiliyse.",
+              "**İkisi birlikte:** Farklı makineler ve veriyi kullanan çok sayıda sistem varsa. Ağ geçidi makineyi OPC UA ile okur, değeri adı ve birimiyle MQTT üzerinden yayınlar.",
+            ],
+          },
+          "Üçüncü yapı, [Unified Namespace yaklaşımının](/tr/yazilar/unified-namespace-nedir) da temelidir. Hızlı kontrol ve güvenlik işlevleri ise her üç durumda da PLC'de ve güvenlik donanımında kalmalıdır.",
+        ],
+      },
+      {
+        title: "Uygulamadan örnekler",
+        blocks: [
+          "**İki protokol, tek yapı.** Aralık 2024'te Manisa'daki bir kongrede sunduğumuz [bildiride](/publications/unified-namespace-mqtt-opc-ua-2024), PLC verilerini MQTT ve OPC UA kullanarak Node.js tabanlı merkezi bir yapıda topladık.",
+          "**OPC UA'nın yeterli olduğu yer.** [Kestirimci bakım projesinde](/tr/projeler/kestirimci-bakim) ölçüm sisteminin ürettiği sağlık skorları platforma OPC UA üzerinden aktarılır.",
+        ],
+      },
+      {
+        title: "Nasıl başlanır?",
+        blocks: [
+          {
+            steps: [
+              "**Kaynakları listeleyin.** Hangi makinede OPC UA sunucusu var, hangisinde yok? Yoksa [eski PLC'ler için ağ geçidi](/tr/yazilar/eski-plc-veri-toplama) kullanılabilir.",
+              "**Alıcıları sayın.** Veriyi bugün kaç sistem kullanıyor, iki yıl içinde kaç sistem kullanacak?",
+              "**Tek makineyle deneyin.** Birkaç değeri OPC UA ile okuyun ve sahadaki göstergeyle karşılaştırın.",
+              "**Mesaj biçimini yazılı hale getirin.** MQTT kullanacaksanız konu adlarını ve değer, birim, zaman, kalite alanlarını baştan belirleyin.",
+              "**Güvenliği ilk günden kurun.** OPC UA'da imzalı ve şifreli modu seçin, sertifikaları yönetin. MQTT'de TLS kullanın, her istemciye yalnızca ihtiyaç duyduğu konular için yetki verin.",
+              "**Kopma durumunu sınayın.** Ağ kablosunu planlı bir denemede çıkarın. Ekranlar verinin eskidiğini gösteriyor mu?",
+            ],
+          },
+        ],
+      },
+      {
+        title: "Sık yapılan hatalar",
+        blocks: [
+          {
+            list: [
+              "**MQTT'yi veri standardı sanmak.** Ortak bir biçim yoksa her cihaz kendi dilinde yayın yapar ve düzensizlik yalnızca yer değiştirir.",
+              "**Saklanan mesajı güncel sanmak.** MQTT sunucusu, istenirse son mesajı saklar ve yeni aboneye hemen gönderir. Mesajda zaman bilgisi yoksa saatler önceki değer yeni gibi görünür.",
+              "**Teslim düzeyini uçtan uca güvence saymak.** MQTT'deki QoS, istemci ile sunucu arasındaki teslimi tanımlar. Verinin raporlama veritabanına yazıldığını garanti etmez.",
+              "**OPC UA'yı güvenliksiz modda bırakmak.** Deneme sırasında kapatılan güvenlik ayarı çoğu zaman öyle unutulur.",
+              "**Üretim ağını doğrudan açmak.** Hangi protokol seçilirse seçilsin [ağ bölümlendirilmelidir](/tr/yazilar/ot-ag-bolumlendirme).",
+            ],
+          },
+        ],
+      },
+    ],
+    questions: [
+      { question: "MQTT, OPC UA'dan daha mı hızlıdır?", answer: "Tek bir cevabı yoktur. MQTT mesajının ek yükü küçüktür, ancak toplam süreyi çoğu zaman PLC'nin okunma sıklığı, ağ ve veriyi işleyen yazılım belirler. Karar vermeden önce kendi makinenizde ölçün." },
+      { question: "OPC UA ve MQTT aynı bağlantıda kullanılabilir mi?", answer: "Evet. OPC UA standardının PubSub bölümü, OPC UA mesajlarının MQTT üzerinden taşınmasını tanımlar. Kullanmadan önce hem cihazınızın hem de alıcı yazılımın bunu desteklediğini doğrulayın." },
+      { question: "Sparkplug nedir, gerekli midir?", answer: "Sparkplug; MQTT için ortak konu yapısı, mesaj biçimi ve bağlantı durumu kuralları tanımlar. 3.0 sürümü ISO/IEC 20237:2023 olarak yayımlanmıştır. Zorunlu değildir, ancak farklı üreticilerin cihazlarını bağlarken kendi biçiminizi tasarlama işini azaltır." },
+      { question: "MQTT için bulut gerekir mi?", answer: "Hayır. MQTT sunucusu tesis içindeki bir bilgisayarda çalışabilir. Bulut bağlantısı daha sonra, ihtiyaç olduğunda eklenebilir." },
+    ],
+  },
   oee: {
     intro: [
       "**OEE (toplam ekipman etkinliği), planlanan üretim süresinin ne kadarının gerçekten sağlam ürüne dönüştüğünü gösteren orandır.** Kullanılabilirlik, performans ve kalite oranlarının çarpımıyla bulunur. %100 OEE; makinenin planlanan sürede hiç durmadığı, ideal hızında çalıştığı ve hiç hatalı ürün vermediği anlamına gelir.",

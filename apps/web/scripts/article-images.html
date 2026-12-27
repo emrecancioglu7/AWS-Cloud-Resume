@@ -10,7 +10,7 @@
       .scene svg { overflow: visible; }
       .shade { position: absolute; inset: 0; background: linear-gradient(90deg, #0a0b0d 40%, transparent 50%), radial-gradient(circle at 78% 45%, rgba(52, 211, 153, 0.16), transparent 45%); }
       .bar { position: absolute; inset: 0 auto 0 0; width: 10px; background: #34d399; }
-      .text { position: absolute; left: 70px; top: 66px; width: 470px; }
+      .text { position: absolute; left: 70px; top: 66px; width: 440px; }
       .kind { display: inline-block; padding: 8px 18px; border-radius: 999px; background: rgba(52, 211, 153, 0.14); color: #34d399; font: 600 22px Inter; }
       h1 { margin: 26px 0 0; font: 700 48px/1.12 "Space Grotesk"; letter-spacing: -0.5px; text-wrap: balance; }
       .author { position: absolute; left: 70px; bottom: 52px; display: flex; align-items: center; gap: 18px; font: 600 26px/1.25 Inter; }
@@ -36,7 +36,7 @@
         h("div", { key: 1, className: "scene" }, h(ArticleScene, { name: article.cover, lang, playing: true, isSmall: true })),
         h("div", { key: 2, className: "shade" }),
         h("div", { key: 3, className: "bar" }),
-        h("div", { key: 4, className: "text" }, h("div", { className: "kind" }, lang === "en" ? "Technical article" : "Teknik yazı"), h("h1", null, article[lang].seoTitle)),
+        h("div", { key: 4, className: "text" }, h("div", { className: "kind" }, lang === "en" ? "Technical article" : "Teknik yazı"), h("h1", null, article[lang].seoTitle.replace("OPC UA", "OPC\u00a0UA"))),
         h("div", { key: 5, className: "author" }, h("img", { src: "/img/profile-img.jpg" }), h("div", null, profile.name, h("span", null, "emrecancioglu.com"))),
       ]);
       // The same moment of the animation every time

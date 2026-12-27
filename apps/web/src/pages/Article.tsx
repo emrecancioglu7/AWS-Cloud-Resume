@@ -38,6 +38,8 @@ const SCENE_ROOM: Partial<Record<ArticleSceneName, string>> = {
   links: "min-h-[45rem] sm:min-h-[34.75rem]",
   strategies: "min-h-[33.5rem] sm:min-h-[32.25rem]",
   threshold: "min-h-[33rem] sm:min-h-[31.75rem]",
+  payload: "min-h-[52.25rem] sm:min-h-[36.25rem]",
+  readers: "min-h-[23.25rem] sm:min-h-[30.75rem]",
 };
 
 /** **bold**, `code` and [links](/address) in a text of an article */

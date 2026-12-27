@@ -4,10 +4,10 @@ import type { ServiceSceneName } from "../scenes/text.ts";
 // articleTexts.{en,tr}.ts and load only with an article.
 /** The moving pictures in scenes/article: first the covers, then the scenes in the texts */
 export type ArticleSceneName =
-  | "gateway" | "hub" | "oee" | "zones" | "health"
-  | "methods" | "value" | "network" | "temperature" | "connections" | "lines" | "calculator" | "spread" | "links" | "strategies" | "threshold";
+  | "gateway" | "hub" | "oee" | "zones" | "health" | "protocols"
+  | "methods" | "value" | "network" | "temperature" | "connections" | "lines" | "calculator" | "spread" | "links" | "strategies" | "threshold" | "payload" | "readers";
 
-export type ArticleId = "oee" | "segmentation" | "maintenance" | "legacyPlc" | "uns";
+export type ArticleId = "mqttOpcUa" | "oee" | "segmentation" | "maintenance" | "legacyPlc" | "uns";
 
 type ArticleHead = {
   slug: string;
@@ -51,6 +51,28 @@ export const articleList = {
 
 // Newest first
 export const articles: readonly Article[] = [
+  {
+    id: "mqttOpcUa",
+    published: "2026-12-27",
+    updated: "2026-12-27",
+    cover: "protocols",
+    service: "cpu",
+    publication: "unified-namespace-mqtt-opc-ua-2024",
+    en: {
+      slug: "mqtt-vs-opc-ua",
+      title: "MQTT or OPC UA? How they differ and when to use which",
+      seoTitle: "MQTT vs OPC UA: Differences and When to Use",
+      description: "How MQTT and OPC UA differ, when to choose which, how to use them together in a plant, the security settings that matter, and the most common mistakes.",
+      coverLabel: "Animation: data from a machine reaches a gateway over OPC UA and is distributed from there to many systems over MQTT.",
+    },
+    tr: {
+      slug: "mqtt-mi-opc-ua-mi",
+      title: "MQTT mi, OPC UA mı? Farkları ve hangisinin ne zaman kullanılacağı",
+      seoTitle: "MQTT mi, OPC UA mı? Farkları ve Seçimi",
+      description: "MQTT ve OPC UA arasındaki farklar, hangisinin ne zaman seçileceği, ikisinin birlikte nasıl kullanılacağı, güvenlik önlemleri ve sık yapılan hatalar.",
+      coverLabel: "Animasyon: bir makinenin verisi OPC UA ile ağ geçidine gelir, oradan MQTT ile birçok sisteme dağılır.",
+    },
+  },
   {
     id: "oee",
     published: "2026-12-27",

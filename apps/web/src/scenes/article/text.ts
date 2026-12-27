@@ -28,6 +28,25 @@ const tr = {
     texts: ["Aynı ağdaki her cihaz PLC'ye ulaşabilir.", "Veri dışarı çıkar, istenmeyen istek güvenlik duvarında durur."],
     office: "Ofis ağı",
   },
+  // MQTT ve OPC UA
+  payload: {
+    label: "MQTT mesajının biçimi",
+    formats: ["Yalnızca sayı", "Ortak biçim"],
+    receiver: "Alıcının bildikleri",
+    fields: ["Değer", "Birim", "Zaman", "Kalite"],
+    values: ["71,8", "°C", "08:30:00", "iyi"],
+    opcUaMessage: ["Değer: 71,8 (Float)", "Durum: iyi", "Kaynak zamanı: 08:30:00"],
+    agreedMessage: ["{", '  "deger": 71.8,', '  "birim": "°C",', '  "zaman": "08:30:00",', '  "kalite": "iyi"', "}"],
+    ifDefined: "tanımlıysa",
+    unknown: "bilinmiyor",
+    results: ["Sayı gelir, ancak alıcı ne anlama geldiğini tahmin etmek zorundadır.", "Ortak biçimle MQTT mesajı da kendi kendini açıklar."],
+  },
+  readers: {
+    sides: ["Doğrudan OPC UA", "MQTT merkezi ile"],
+    unit: "makineye bağlantı",
+    systems: "Veriyi kullanan sistem",
+    describe: (side: string, systems: number, links: number) => `${side}: ${systems} sistem için makineye ${links} bağlantı`,
+  },
   // Unified Namespace
   connections: {
     sides: ["Noktadan noktaya", "Ortak merkez"],
@@ -107,6 +126,24 @@ const en: typeof tr = {
     networks: ["Directly on the network", "Gateway and firewall"],
     texts: ["Every device on the same network can reach the PLC.", "Data goes out; an unwanted request stops at the firewall."],
     office: "Office network",
+  },
+  payload: {
+    label: "Format of the MQTT message",
+    formats: ["Number only", "Agreed format"],
+    receiver: "What the receiver knows",
+    fields: ["Value", "Unit", "Time", "Quality"],
+    values: ["71.8", "°C", "08:30:00", "good"],
+    opcUaMessage: ["Value: 71.8 (Float)", "Status: good", "Source time: 08:30:00"],
+    agreedMessage: ["{", '  "value": 71.8,', '  "unit": "°C",', '  "time": "08:30:00",', '  "quality": "good"', "}"],
+    ifDefined: "if defined",
+    unknown: "unknown",
+    results: ["A number arrives, but the receiver has to guess what it means.", "With an agreed format, the MQTT message explains itself too."],
+  },
+  readers: {
+    sides: ["OPC UA directly", "With an MQTT broker"],
+    unit: "connections to the machine",
+    systems: "Systems using the data",
+    describe: (side, systems, links) => `${side}: ${links} connections to the machine for ${systems} systems`,
   },
   connections: {
     sides: ["Point to point", "Common center"],

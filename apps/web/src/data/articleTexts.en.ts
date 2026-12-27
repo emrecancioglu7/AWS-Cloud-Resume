@@ -3,6 +3,101 @@ import { connectionMethods, purdueLevels } from "./articleTables.ts";
 
 // The articles in English; see articleTexts.ts. Both languages have the same sections and blocks.
 export const en: ArticleTexts = {
+  mqttOpcUa: {
+    intro: [
+      "**OPC UA is the better fit for reading data from a machine and writing values to it; MQTT is the better fit for distributing the same data to many systems.** Growing plants usually use both, because the two do not do the same job. MQTT defines how a message is carried. OPC UA also defines what the data means.",
+    ],
+    sections: [
+      {
+        title: "The basic difference: carrying and describing",
+        blocks: [
+          "**MQTT is a lightweight messaging protocol.** The sender publishes a message to a server (broker) under a topic name. Everyone who has subscribed to that topic receives it. The protocol does not care about the content: it carries `71.8` just as it carries a photo.",
+          "**OPC UA is both a way to communicate and a data model.** The server in the machine delivers the value together with its data type, time and quality status. Alarms, historical data and functions that can be called fit into the same structure. Which of these exist depends on what the device supports.",
+          { scene: "payload", caption: "Illustrative example: the same temperature arrives in two ways. Change the format of the MQTT message and see what the receiver understands." },
+        ],
+      },
+      {
+        title: "The two technologies compared",
+        blocks: [
+          {
+            head: ["Topic","OPC UA (client-server)","MQTT"],
+            rows: [
+              ["How it works","The client connects to the server in the machine","Everyone connects to a broker in the middle"],
+              ["Meaning of the data","Type, time and quality are defined in the standard","You define the format"],
+              ["Writing to the machine","A standard function","Needs additional rules"],
+              ["Alarms and history","Part of the standard","Need a separate solution"],
+              ["Many receivers","Every client opens its own session","The source publishes once"],
+              ["Best suited to","Between the machine and the first software layer","Between that layer and the other systems"],
+            ],
+          },
+          "OPC UA also has a publish-subscribe model (PubSub), which can run over MQTT. The table describes the client-server use that is most common on the shop floor.",
+        ],
+      },
+      {
+        title: "What happens as the number of receivers grows?",
+        blocks: [
+          "If only one SCADA system reads the data of a machine, a direct OPC UA connection is enough. Once the maintenance screen, MES, reporting and an AI model want the same data, the machine has to serve each of them separately. And the number of sessions a PLC can keep open at the same time is limited.",
+          "With MQTT, the load on the machine does not grow with the number of receivers. The value is published once, and the broker distributes it.",
+          { scene: "readers", caption: "Change the number of systems that use the data: how does the number of connections to the machine change in the two setups?" },
+        ],
+      },
+      {
+        title: "Which one should you choose, and when?",
+        blocks: [
+          {
+            list: [
+              "**OPC UA only:** when few systems read the machine, when recipes or settings are written to it, or when alarms and quality information matter.",
+              "**MQTT only:** when sensors and small devices can publish over MQTT themselves, or when the connection is weak and unstable.",
+              "**Both together:** when there are different machines and many systems that use the data. A gateway reads the machine over OPC UA and publishes the value over MQTT with its name and unit.",
+            ],
+          },
+          "The third setup is also the basis of the [Unified Namespace approach](/articles/unified-namespace-explained). In all three cases, fast control and safety functions must stay in the PLC and the safety hardware.",
+        ],
+      },
+      {
+        title: "Examples from practice",
+        blocks: [
+          "**Two protocols, one structure.** In a [paper](/publications/unified-namespace-mqtt-opc-ua-2024) we presented at a congress in Manisa in December 2024, we collected PLC data in a Node.js-based central structure using MQTT and OPC UA.",
+          "**Where OPC UA is enough.** In the [predictive maintenance project](/projects/predictive-maintenance), the health scores produced by the measuring system are transferred to the platform over OPC UA.",
+        ],
+      },
+      {
+        title: "How to start",
+        blocks: [
+          {
+            steps: [
+              "**List the sources.** Which machines have an OPC UA server, and which do not? If there is none, a [gateway for legacy PLCs](/articles/data-from-legacy-plcs) can be used.",
+              "**Count the receivers.** How many systems use the data today, and how many will in two years?",
+              "**Try it with one machine.** Read a few values over OPC UA and compare them with the gauge on the shop floor.",
+              "**Write down the message format.** If you are going to use MQTT, define the topic names and the fields for value, unit, time and quality at the beginning.",
+              "**Set up security from the first day.** In OPC UA, choose the signed and encrypted mode and manage the certificates. In MQTT, use TLS and give every client access only to the topics it needs.",
+              "**Test a lost connection.** Unplug the network cable in a planned trial. Do the screens show that the data is out of date?",
+            ],
+          },
+        ],
+      },
+      {
+        title: "Common mistakes",
+        blocks: [
+          {
+            list: [
+              "**Taking MQTT for a data standard.** Without a common format, every device publishes in its own language, and the disorder only moves elsewhere.",
+              "**Taking a retained message for a current one.** On request, an MQTT broker keeps the last message and sends it to a new subscriber at once. Without a time in the message, a value from hours ago looks new.",
+              "**Taking the delivery level for an end-to-end guarantee.** QoS in MQTT defines the delivery between a client and the broker. It does not guarantee that the data was written to the reporting database.",
+              "**Leaving OPC UA in the mode without security.** A security setting that was switched off for a trial is often forgotten that way.",
+              "**Opening the production network directly.** Whichever protocol you choose, [the network should be segmented](/articles/ot-network-segmentation).",
+            ],
+          },
+        ],
+      },
+    ],
+    questions: [
+      { question: "Is MQTT faster than OPC UA?", answer: "There is no single answer. An MQTT message has little overhead, but the total time mostly depends on how often the PLC is read, on the network and on the software that processes the data. Measure it on your own machine before you decide." },
+      { question: "Can OPC UA and MQTT be used on the same connection?", answer: "Yes. The PubSub part of the OPC UA standard defines how OPC UA messages are carried over MQTT. Before you use it, check that both your device and the receiving software support it." },
+      { question: "What is Sparkplug, and is it necessary?", answer: "Sparkplug defines a common topic structure, message format and rules for the connection status in MQTT. Version 3.0 was published as ISO/IEC 20237:2023. It is not mandatory, but it saves you from designing much of your own format when you connect devices from different manufacturers." },
+      { question: "Does MQTT need the cloud?", answer: "No. The MQTT broker can run on a computer inside the plant. A cloud connection can be added later, when it is needed." },
+    ],
+  },
   oee: {
     intro: [
       "**OEE (overall equipment effectiveness) is the share of planned production time that is truly turned into good products.** It is found by multiplying availability, performance and quality. An OEE of 100% means that the machine never stopped during the planned time, ran at its ideal speed and made no faulty products.",
