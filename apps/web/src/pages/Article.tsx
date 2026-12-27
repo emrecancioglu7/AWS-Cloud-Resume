@@ -53,26 +53,30 @@ function Block({ block, label }: { block: ArticleBlock; label: string }) {
   }
   if ("steps" in block) return <NumberedSteps steps={block.steps} render={rich} />;
   return (
-    // Scrolls sideways on phones, also with the keyboard
-    <div role="region" aria-label={label} tabIndex={0} className={`overflow-x-auto rounded-xl border border-(--color-border) ${focusRing}`}>
-      <table className="w-full min-w-136 text-left text-sm">
-        <thead className="bg-(--color-surface-2) text-(--color-text)">
-          <tr>
+    // On phones every row becomes a block with the column names inside, so that no column is out of sight.
+    // The roles keep it a table for screen readers although its parts are no longer laid out as one.
+    <div className="overflow-hidden rounded-xl border border-(--color-border)">
+      <table role="table" aria-label={label} className="w-full text-left text-sm max-md:block">
+        <thead role="rowgroup" className="bg-(--color-surface-2) text-(--color-text) max-md:sr-only">
+          <tr role="row">
             {block.head.map((cell) => (
-              <th key={cell} scope="col" className="px-4 py-3 font-semibold">
+              <th key={cell} role="columnheader" scope="col" className="px-4 py-3 font-semibold">
                 {cell}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup" className="max-md:block">
           {block.rows.map(([name, ...cells]) => (
-            <tr key={name} className="border-t border-(--color-border) align-top">
-              <th scope="row" className="px-4 py-3 font-semibold text-(--color-text)">
+            <tr key={name} role="row" className="border-t border-(--color-border) align-top max-md:block max-md:pb-3 max-md:first:border-t-0">
+              <th role="rowheader" scope="row" className="px-4 py-3 font-semibold text-(--color-text) max-md:mb-3 max-md:block max-md:bg-(--color-surface-2)">
                 {name}
               </th>
-              {cells.map((cell) => (
-                <td key={cell} className="px-4 py-3">
+              {cells.map((cell, i) => (
+                <td key={cell} role="cell" className="px-4 py-3 max-md:block max-md:py-1.5">
+                  <span aria-hidden="true" className={`block text-xs font-semibold md:hidden ${i === cells.length - 1 ? "text-(--color-accent)" : "text-(--color-text)"}`}>
+                    {block.head[i + 1]}
+                  </span>
                   {cell}
                 </td>
               ))}

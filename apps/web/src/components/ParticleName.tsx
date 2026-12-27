@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useReducedMotion } from "framer-motion";
+import { useMediaQuery, WIDE } from "../hooks/useMediaQuery";
 import { sampleText } from "../lib/textPoints";
 import { cssColor, onThemeChange } from "../three/support";
 
@@ -7,16 +8,18 @@ type Particle = { x: number; y: number; vx: number; vy: number; tx: number; ty: 
 
 // The name as an <h1>, drawn with particles that fly together from all over the screen on load. Once they are at rest the real, crisp text takes over; it stays in the DOM throughout
 // (transparent while the canvas stands in for it) for screen readers, crawlers and selection.
+// Phones show the text at once: hiding it until the particles arrive made the page look slow to load.
 export function ParticleName({ text, className = "" }: { text: string; className?: string }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const prefersReducedMotion = useReducedMotion();
+  const isWide = useMediaQuery(WIDE);
 
   useEffect(() => {
     const heading = headingRef.current;
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
-    if (!heading || !canvas || !ctx || prefersReducedMotion) return;
+    if (!heading || !canvas || !ctx || prefersReducedMotion || !isWide) return;
 
     let particles: Particle[] = [];
     let size = 2;
@@ -153,7 +156,7 @@ export function ParticleName({ text, className = "" }: { text: string; className
       showParticles(false);
       cleanups.forEach((cleanup) => cleanup());
     };
-  }, [text, prefersReducedMotion]);
+  }, [text, prefersReducedMotion, isWide]);
 
   return (
     <div className="relative mx-auto mb-4 w-fit">

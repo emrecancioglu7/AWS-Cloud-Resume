@@ -28,6 +28,7 @@ describe("Nav", () => {
 
   it.each([
     ["/tr/projeler/toz-izleme", "Projeler"],
+    ["/tr/yazilar/unified-namespace-nedir", "Yöntem"],
     ["/services/energy-analytics", "Services"],
     ["/publications/x", "Resume"],
   ])("marks the section that %s belongs to", (route, name) => {

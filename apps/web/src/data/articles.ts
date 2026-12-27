@@ -104,7 +104,7 @@ export const articles: readonly Article[] = [
           "Aralık 2024'te Manisa'da bir kongrede sunduğumuz çalışmada, PLC verilerini MQTT ve OPC UA kullanarak Node.js tabanlı bir merkezde topladık. [Bildiri özetinde](/publications/unified-namespace-mqtt-opc-ua-2024) paylaştığımız sonuçlar şöyleydi:",
           {
             list: [
-              "Veri çekme hızı 126 ms düzeyine indi.",
+              "Veri çekme süresi 126 ms düzeyine indi.",
               "Projenin kapsadığı üretim süreçlerinde operasyonel verimlilik %19 arttı.",
             ],
           },
