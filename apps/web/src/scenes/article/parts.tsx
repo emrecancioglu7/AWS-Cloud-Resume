@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { focusRing } from "../../styles/focusRing";
-import { floorAt, isoPath } from "../iso";
+import { floorAt, isoPath, isoPoints } from "../iso";
 import { Press, Sprite, WeldingRobot, type SpriteName } from "../Sprite";
 
 // Shared by the scenes of the articles. Places are given in the coordinates of the drawing, not of the floor.
@@ -89,5 +89,33 @@ export function Picture({ view, label, children, className = "" }: { view: Spot;
     <svg viewBox={`0 0 ${view[0]} ${view[1]}`} role={label ? "img" : undefined} aria-label={label} className={`block w-full select-none ${className}`}>
       {children}
     </svg>
+  );
+}
+
+const SHIELD = "M0 -13L11 -9V0C11 7 6 12 0 15C-6 12 -11 7 -11 0V-9Z";
+
+export function Shield({ at: [x, y], scale = 1, isBlocking = false }: { at: Spot; scale?: number; isBlocking?: boolean }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${scale})`}>
+      <path d={SHIELD} fill={isBlocking ? DANGER : ACCENT} stroke="var(--color-surface)" strokeWidth="2" strokeLinejoin="round" />
+      <path d={isBlocking ? "M-4 -4L4 5M4 -4L-4 5" : "M-5 0l4 4l6 -8"} fill="none" stroke="var(--color-surface)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+    </g>
+  );
+}
+
+/** A marked area of the floor around a place */
+export function Plate({ at, size, color = ACCENT, isDashed }: { at: Spot; size: number; color?: string; isDashed?: boolean }) {
+  const { x, y } = floorAt(...at);
+  return (
+    <polygon
+      points={isoPoints([[x - size, y - size], [x + size, y - size], [x + size, y + size], [x - size, y + size]])}
+      fill={color}
+      fillOpacity="0.08"
+      stroke={color}
+      strokeOpacity="0.7"
+      strokeWidth="1.5"
+      strokeLinejoin="round"
+      strokeDasharray={isDashed ? "5 5" : undefined}
+    />
   );
 }

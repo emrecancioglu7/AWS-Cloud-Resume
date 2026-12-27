@@ -1,4 +1,5 @@
 import { useMediaQuery } from "../../hooks/useMediaQuery";
+import type { Lang } from "../text";
 import { floorAt, Tiles } from "../iso";
 import { Sprite, WallScreen, type SpriteName } from "../Sprite";
 import { ACCENT, floorWay, Machine, Packets, Picture, Tag, Way, WARNING, type Spot } from "./parts";
@@ -78,7 +79,9 @@ const HUB: Cover = {
 
 const BARS = [22, 34, 28, 41, 36, 46];
 
-function PlantCover({ cover, isSmall }: { cover: Cover; isSmall: boolean }) {
+type CoverProps = { lang: Lang; isSmall?: boolean };
+
+function PlantCover({ cover, lang, isSmall = false }: CoverProps & { cover: Cover }) {
   const isWide = useMediaQuery("(min-width: 640px)") && !isSmall;
   const { view, sources, center, targets, tags } = isWide ? cover.wide : cover.tall;
   const ways = sources.map(({ at, yFirst }) => floorWay(at, center.at, yFirst));
@@ -117,7 +120,7 @@ function PlantCover({ cover, isSmall }: { cover: Cover; isSmall: boolean }) {
       {!isSmall &&
         tags.map(({ text, at, color }) => (
           <Tag key={text} at={at} color={color} size={14}>
-            {text}
+            {lang === "en" ? text.replace(",", ".") : text}
           </Tag>
         ))}
       {isWide && !cover.hasHalo && <Sprite name="engineer" {...floorAt(655, 258)} unit={15} />}
@@ -125,5 +128,5 @@ function PlantCover({ cover, isSmall }: { cover: Cover; isSmall: boolean }) {
   );
 }
 
-export const GatewayCover = ({ isSmall = false }: { isSmall?: boolean }) => <PlantCover cover={GATEWAY} isSmall={isSmall} />;
-export const HubCover = ({ isSmall = false }: { isSmall?: boolean }) => <PlantCover cover={HUB} isSmall={isSmall} />;
+export const GatewayCover = (props: CoverProps) => <PlantCover cover={GATEWAY} {...props} />;
+export const HubCover = (props: CoverProps) => <PlantCover cover={HUB} {...props} />;

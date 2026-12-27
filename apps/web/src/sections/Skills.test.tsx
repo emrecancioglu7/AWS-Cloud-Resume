@@ -1,6 +1,6 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import { motionValue } from "framer-motion";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import * as en from "../data/content.en";
 import { renderWithProviders } from "../test/test-utils";
 import GraphList from "../scenes/GraphList";
@@ -39,10 +39,32 @@ describe("experience and technology map", () => {
     expect(screen.getByRole("button", { name: "2026" })).toHaveAttribute("aria-current", "step");
   });
 
-  it("is a list on phones", () => {
-    renderWithProviders(<GraphList lang="en" />);
-    fireEvent.click(screen.getByRole("button", { name: "DİMES 2017" }));
+  it("shows where a technology was used, and links a job to the resume", () => {
+    renderWithProviders(<GraphScene lang="en" playing={false} picked="mqtt" onPick={() => {}} isPinned={false} growth={motionValue(0)} onJump={() => {}} />);
+    expect(screen.getByText("First used in 2022")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Senior/ })).toHaveAttribute("href", expect.stringContaining("#job-1"));
+    expect(screen.getByRole("link", { name: /UNS with MQTT/ })).toHaveAttribute("href", expect.stringContaining("/publications/"));
+  });
+
+  it("can be used with the arrow keys, with one tab stop", () => {
+    const onPick = vi.fn();
+    renderWithProviders(<GraphScene lang="en" playing={false} picked={null} onPick={onPick} isPinned={false} growth={motionValue(0)} onJump={() => {}} />);
+    const map = screen.getByRole("group", { name: /^Jobs, publications/ });
+    expect(map.querySelectorAll('[tabindex="0"]')).toHaveLength(1);
+    const job = within(map).getByRole("button", { name: "Position: DİMES 2017" });
+    job.focus();
+    fireEvent.keyDown(job, { key: "ArrowDown" });
+    expect(document.activeElement).toHaveAccessibleName(/^Technology: (PLC|SCADA)$/);
+    fireEvent.keyDown(document.activeElement!, { key: "Enter" });
+    expect(onPick).toHaveBeenCalledWith(expect.stringMatching(/plc|scada/));
+  });
+
+  it("runs from top to bottom on phones and lights up a technology wherever it was used", () => {
+    const onPick = vi.fn();
+    renderWithProviders(<GraphList lang="en" picked="plc" onPick={onPick} />);
     expect(screen.getByRole("link", { name: /Part-Time/ })).toHaveAttribute("href", expect.stringContaining("#job-4"));
-    expect(within(screen.getByRole("list")).getByText("PLC")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "PLC" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: "SCADA" }));
+    expect(onPick).toHaveBeenCalledWith("scada");
   });
 });

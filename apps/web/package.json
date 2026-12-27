@@ -9,6 +9,7 @@
     "environment": "node scripts/render-environment.mjs",
     "sprites": "node scripts/render-sprites.mjs",
     "og-images": "node scripts/og-images.mjs",
+    "article-images": "node scripts/article-images.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run"

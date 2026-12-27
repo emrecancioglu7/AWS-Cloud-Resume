@@ -27,7 +27,7 @@ export function Footer() {
       <p className="mx-auto mt-2 max-w-md text-sm italic text-(--color-text-muted)">"{profile.quote}"</p>
 
       <ul className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-1 px-6 text-sm">
-        {[...listPages.map((page) => page[lang]), ...(lang === "tr" ? [articleList] : [])].map(({ path, title }) => (
+        {[...listPages.map((page) => page[lang]), articleList[lang]].map(({ path, title }) => (
           <li key={path}>
             <Link to={path} className={`touch-target inline-flex items-center rounded text-(--color-text-muted) hover:text-(--color-accent) max-md:min-h-11 ${focusRing}`}>
               {title}

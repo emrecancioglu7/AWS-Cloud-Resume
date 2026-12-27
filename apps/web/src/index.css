@@ -142,7 +142,7 @@ html.light {
 /* Animated scenes (src/scenes). Every class's un-animated look is the finished picture, because the
    reduced-motion rule above switches the animations off entirely. */
 /* One-shot entrances always finish: content that appears while paused must not stay invisible. */
-.scene[data-playing="false"] *:not(.scene-pop, .scene-draw, .scene-grow, .scene-type, .story-bar, .platform-drop, .security-infect) {
+.scene[data-playing="false"] *:not(.scene-pop, .scene-draw, .scene-grow, .scene-type, .article-rise, .story-bar, .platform-drop, .security-infect) {
   animation-play-state: paused !important;
 }
 
@@ -344,8 +344,16 @@ html.light {
 .article-flow { animation: journey-flow 1.4s linear infinite; stroke-dasharray: 8; }
 .article-wave { transform-box: fill-box; transform-origin: center; animation: article-wave 2.6s ease-out infinite; }
 .article-bar { transform-box: fill-box; transform-origin: bottom; animation: article-bar 2.6s ease-in-out infinite; }
+.article-rise { transform-origin: bottom; animation: article-rise 0.5s ease-out both; }
+.article-sweep { opacity: 0; animation: article-sweep 6s linear infinite; }
+@keyframes article-rise { from { transform: scaleY(0); } }
+@keyframes article-sweep { 0% { transform: none; opacity: 0.7; } 95% { opacity: 0.7; } 100% { transform: translateX(100%); opacity: 0; } }
 @keyframes article-wave { from { transform: scale(0.75); opacity: 0.9; } to { transform: scale(1.35); opacity: 0; } }
 @keyframes article-bar { 50% { transform: scaleY(0.6); } }
+/* Experience and technology map: the ring of a point chosen with the keyboard, and the light that runs once along every line at the end */
+.career-node:focus-visible .career-ring { stroke: var(--color-accent); stroke-width: 2; }
+.career-pulse { opacity: 0; stroke-dasharray: 0.25 1.3; stroke-dashoffset: 0.25; animation: career-pulse 1.3s ease-in-out; }
+@keyframes career-pulse { 0% { opacity: 0; stroke-dashoffset: 0.25; } 15%, 80% { opacity: 0.9; } 100% { opacity: 0; stroke-dashoffset: -1; } }
 .graph-flow { animation: graph-flow 0.9s linear infinite; }
 .security-intruder { offset-rotate: 0deg; animation: security-intruder 2.2s ease-in both; }
 .security-infect { animation: security-infect 0.5s ease-out both; }

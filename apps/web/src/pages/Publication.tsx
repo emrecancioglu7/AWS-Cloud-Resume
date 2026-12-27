@@ -58,7 +58,7 @@ export function Publication() {
   const links = [
     ...(service ? [{ to: servicePath(service, lang), label: services.find(({ icon }) => icon === service.icon)!.title }] : []),
     ...(project ? [{ to: projectPath(project, lang), label: project[lang].seoTitle }] : []),
-    ...articles.filter(({ publication }) => publication === p.slug).map((article) => ({ to: articlePath(article), label: `${article.title}${ui.article.inTurkish}` })),
+    ...articles.filter(({ publication }) => publication === p.slug).map((article) => ({ to: articlePath(article, lang), label: article[lang].title })),
     { to: list.path, label: t.all },
   ];
 

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { countView, eventOf, SECTIONS, sourceOf, statPath } from "./stats";
 
 describe("statPath", () => {
-  it.each(["/", "/tr", "/services", "/tr/hizmetler", "/tr/yazilar"])("knows %s", (path) => expect(statPath(path)).toBe(path));
+  it.each(["/", "/tr", "/services", "/tr/hizmetler", "/tr/yazilar", "/articles", "/articles/what-is-oee"])("knows %s", (path) => expect(statPath(path)).toBe(path));
   it("ignores a slash at the end", () => expect(statPath("/tr/")).toBe("/tr"));
   it("puts unknown addresses together", () => expect(statPath("/wp-login.php")).toBe("/404"));
 });

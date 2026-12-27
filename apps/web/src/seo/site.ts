@@ -4,7 +4,8 @@
 import * as en from "../data/content.en.ts";
 import * as tr from "../data/content.tr.ts";
 import { LAST_UPDATED, PROJECTS_UPDATED, PUBLICATIONS_UPDATED, RESUME_PDF_UPDATED, SERVICES_UPDATED, SITE_URL } from "../data/site.ts";
-import { articleAt, articleList, articlePath, articles, type Article } from "../data/articles.ts";
+import { articleAt, articleList, articleListAt, articlePath, articles, type Article } from "../data/articles.ts";
+import { articleTexts } from "../data/articleTexts.ts";
 import { listAt, listEntries, listPage, listPages, type ListPage } from "../data/listPages.ts";
 import { projectAt, projectPages, projectPath, type ProjectPage } from "../data/projectPages.ts";
 import { serviceAt, servicePages, servicePath, type ServicePage } from "../data/servicePages.ts";
@@ -145,33 +146,50 @@ export function listFacts(path: string) {
   };
 }
 
-const articleListUrl = `${SITE_URL}${articleList.path}`;
-
-export function articleUrl(article: Article) {
-  return `${SITE_URL}${articlePath(article)}`;
+function articleListUrl(lang: Language) {
+  return `${SITE_URL}${articleList[lang].path}`;
 }
 
-/** The list of articles and the articles, in Turkish only */
-export const articleAddresses = [articleList.path, ...articles.map(articlePath)];
+export function articleUrl(article: Article, lang: Language) {
+  return `${SITE_URL}${articlePath(article, lang)}`;
+}
+
+/** Share image, made by `npm run article-images` */
+export function articleImage(article: Article, lang: Language) {
+  return `${SITE_URL}/og/${article[lang].slug}.png`;
+}
+
+/** The lists of articles and the articles, in both languages */
+export const articleAddresses = languages.flatMap((lang) => [articleList[lang].path, ...articles.map((article) => articlePath(article, lang))]);
+
+/** The article at an address; `article` is null for the list of them */
+function getArticle(path: string) {
+  const listLang = articleListAt(path);
+  if (listLang) return { article: null, lang: listLang };
+  const found = articleAt(path);
+  if (!found) throw new Error(`No article at ${path}`);
+  return found;
+}
 
 // Same idea as pageFacts, for an article or the list of them.
 export function articleFacts(path: string) {
-  const article = articleAt(path);
+  const { article, lang } = getArticle(path);
   if (!article) {
     return {
-      lang: "tr",
-      url: articleListUrl,
-      alternates: [] as string[],
-      requiredText: [articleList.title, ...articles.map(({ title }) => title)],
+      lang,
+      url: articleListUrl(lang),
+      alternates: languages.map(articleListUrl),
+      requiredText: [articleList[lang].title, ...articles.map((a) => a[lang].title)],
       requiredTypes: ["CollectionPage", "BreadcrumbList", "Person"],
       minTextChars: 300,
     };
   }
+  const { sections, questions } = articleTexts[lang][article.id];
   return {
-    lang: "tr",
-    url: articleUrl(article),
-    alternates: [] as string[],
-    requiredText: [article.title, ...article.sections.map(({ title }) => title), ...article.questions.map((q) => q.answer)],
+    lang,
+    url: articleUrl(article, lang),
+    alternates: languages.map((l) => articleUrl(article, l)),
+    requiredText: [article[lang].title, ...sections.map(({ title }) => title), ...questions.map((q) => q.answer)],
     requiredTypes: ["Article", "FAQPage", "BreadcrumbList", "Person"],
     minTextChars: 3000,
   };
@@ -458,28 +476,29 @@ export function buildListJsonLd(path: string) {
 }
 
 export function buildArticleJsonLd(path: string) {
-  const article = articleAt(path);
-  const parent = { name: articleList.title, item: articleListUrl };
+  const { article, lang } = getArticle(path);
+  const { title, intro } = articleList[lang];
+  const parent = { name: title, item: articleListUrl(lang) };
   if (!article) {
     return {
       "@context": "https://schema.org",
       "@graph": [
         {
           "@type": "CollectionPage",
-          "@id": `${articleListUrl}#list`,
-          url: articleListUrl,
-          name: articleList.title,
-          description: articleList.intro,
-          inLanguage: "tr",
+          "@id": `${parent.item}#list`,
+          url: parent.item,
+          name: title,
+          description: intro,
+          inLanguage: lang,
           isPartOf: { "@id": WEBSITE_ID },
-          mainEntity: { "@type": "ItemList", numberOfItems: articles.length, itemListElement: articles.map((a, i) => ({ "@type": "ListItem", position: i + 1, name: a.title, url: articleUrl(a) })) },
+          mainEntity: { "@type": "ItemList", numberOfItems: articles.length, itemListElement: articles.map((a, i) => ({ "@type": "ListItem", position: i + 1, name: a[lang].title, url: articleUrl(a, lang) })) },
         },
-        breadcrumb([{ name: tr.profile.name, item: pageUrl("tr") }, parent]),
-        personNode("tr"),
+        breadcrumb([{ name: content[lang].profile.name, item: pageUrl(lang) }, parent]),
+        personNode(lang),
       ],
     };
   }
-  const url = articleUrl(article);
+  const url = articleUrl(article, lang);
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -488,38 +507,37 @@ export function buildArticleJsonLd(path: string) {
         "@id": `${url}#article`,
         url,
         mainEntityOfPage: url,
-        headline: article.title,
-        description: article.description,
-        inLanguage: "tr",
+        headline: article[lang].title,
+        description: article[lang].description,
+        inLanguage: lang,
         datePublished: article.published,
         dateModified: article.updated,
         author: { "@id": PERSON_ID },
         publisher: { "@id": PERSON_ID },
-        image: `${SITE_URL}${tr.seo.ogImage}`,
+        image: articleImage(article, lang),
         isPartOf: { "@id": WEBSITE_ID },
         ...(article.publication ? { citation: { "@id": `${publicationUrl(article.publication)}#article` } } : {}),
       },
-      ...detailNodes("tr", url, article.title, parent, article.questions, article.updated),
+      ...detailNodes(lang, url, article[lang].title, parent, articleTexts[lang][article.id].questions, article.updated),
     ],
   };
 }
 
-// Head for a page of its own: `paths` are its addresses, one per language it exists in.
-function detailHead(lang: Language, paths: Partial<Record<Language, string>>, text: { seoTitle: string; intro: string }, jsonLd: object, article?: Article) {
+// Head for a page of its own that exists in both languages: `paths` are its addresses.
+function detailHead(lang: Language, paths: Record<Language, string>, text: { seoTitle: string; intro: string }, jsonLd: object, article?: Article) {
   const { seo, profile } = content[lang];
   const url = `${SITE_URL}${paths[lang]}`;
   const title = escapeAttr(`${text.seoTitle} | ${profile.name}`);
   const description = escapeAttr(truncate(text.intro, 160));
-  const image = `${SITE_URL}${seo.ogImage}`;
+  const image = article ? articleImage(article, lang) : `${SITE_URL}${seo.ogImage}`;
   return [
     `<title>${title}</title>`,
     `<meta name="description" content="${description}" />`,
     `<meta name="author" content="${escapeAttr(profile.name)}" />`,
     `<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />`,
     `<link rel="canonical" href="${url}" />`,
-    ...(paths.en && paths.tr
-      ? [...languages.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE_URL}${paths[l]}" />`), `<link rel="alternate" hreflang="x-default" href="${SITE_URL}${paths.en}" />`]
-      : []),
+    ...languages.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE_URL}${paths[l]}" />`),
+    `<link rel="alternate" hreflang="x-default" href="${SITE_URL}${paths.en}" />`,
     `<meta property="og:type" content="${article ? "article" : "website"}" />`,
     ...(article ? [`<meta property="article:published_time" content="${article.published}" />`, `<meta property="article:modified_time" content="${article.updated}" />`] : []),
     `<meta property="og:site_name" content="${escapeAttr(profile.name)}" />`,
@@ -530,6 +548,7 @@ function detailHead(lang: Language, paths: Partial<Record<Language, string>>, te
     `<meta property="og:image" content="${image}" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
+    ...(article ? [`<meta property="og:image:alt" content="${escapeAttr(article[lang].title)}" />`] : []),
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${title}" />`,
     `<meta name="twitter:description" content="${description}" />`,
@@ -549,9 +568,10 @@ export function buildProjectHead(path: string) {
 }
 
 export function buildArticleHead(path: string) {
-  const article = articleAt(path);
-  const text = article ? { seoTitle: article.seoTitle, intro: article.description } : { seoTitle: articleList.title, intro: articleList.intro };
-  return detailHead("tr", { tr: article ? articlePath(article) : articleList.path }, text, buildArticleJsonLd(path), article ?? undefined);
+  const { article, lang } = getArticle(path);
+  const paths = article ? { en: articlePath(article, "en"), tr: articlePath(article, "tr") } : { en: articleList.en.path, tr: articleList.tr.path };
+  const text = article ? { seoTitle: article[lang].seoTitle, intro: article[lang].description } : { seoTitle: articleList[lang].title, intro: articleList[lang].intro };
+  return detailHead(lang, paths, text, buildArticleJsonLd(path), article ?? undefined);
 }
 
 export function buildListHead(path: string) {
@@ -624,8 +644,8 @@ export function buildSitemap() {
   const lists = listPages.flatMap((page) => inBothLanguages((l) => listUrl(page, l), page.updated));
   const services = servicePages.flatMap((page) => inBothLanguages((l) => serviceUrl(page, l), SERVICES_UPDATED));
   const projects = projectPages.flatMap((page) => inBothLanguages((l) => projectUrl(page, l), PROJECTS_UPDATED));
-  const newest = articles.map(({ updated }) => updated).sort().at(-1);
-  const texts = [[articleListUrl, newest], ...articles.map((a) => [articleUrl(a), a.updated])].map(([loc, updated]) => `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${updated}</lastmod>\n  </url>`);
+  const newest = articles.map(({ updated }) => updated).sort().at(-1)!;
+  const texts = [...inBothLanguages(articleListUrl, newest), ...articles.flatMap((a) => inBothLanguages((l) => articleUrl(a, l), a.updated))];
   const pdfs = languages.map((l) => `  <url>\n    <loc>${SITE_URL}${content[l].profile.resumePdfUrl}</loc>\n    <lastmod>${RESUME_PDF_UPDATED}</lastmod>\n  </url>`);
   const papers = publicationSlugs.map((slug) => `  <url>\n    <loc>${publicationUrl(slug)}</loc>\n    <lastmod>${PUBLICATIONS_UPDATED}</lastmod>\n  </url>`);
 
@@ -666,9 +686,9 @@ Featured projects:
 
 ${projectPages.map((page) => `- [${page.en.seoTitle}](${projectUrl(page, "en")}): ${page.en.intro}`).join("\n")}
 
-## Articles (in Turkish)
+## Articles
 
-${articles.map((a) => `- [${a.title}](${articleUrl(a)}): ${a.description}`).join("\n")}
+${articles.map((a) => `- [${a.en.title}](${articleUrl(a, "en")}): ${a.en.description}`).join("\n")}
 
 ## Publications
 

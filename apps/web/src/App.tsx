@@ -5,7 +5,8 @@ import { Layout } from "./components/Layout";
 import { listPages } from "./data/listPages";
 import { articleList } from "./data/articles";
 import { usePageStats } from "./hooks/usePageStats";
-import { Article, ArticleList } from "./pages/Article";
+import { ArticleList } from "./pages/ArticleList";
+import { ArticleRoute } from "./pages/articleRoute";
 import { Home } from "./pages/Home";
 import { ListPage } from "./pages/ListPage";
 import { NotFound } from "./pages/NotFound";
@@ -39,6 +40,18 @@ const listPageElement: ReactNode = (
   </Layout>
 );
 
+const articleListPage: ReactNode = (
+  <Layout>
+    <ArticleList />
+  </Layout>
+);
+
+const articlePage: ReactNode = (
+  <Layout>
+    <ArticleRoute />
+  </Layout>
+);
+
 export default function App() {
   usePageStats();
   return (
@@ -53,22 +66,10 @@ export default function App() {
       <Route path="/tr/projeler/:slug" element={projectPage} />
       <Route path="/services/:slug" element={servicePage} />
       <Route path="/tr/hizmetler/:slug" element={servicePage} />
-      <Route
-        path={articleList.path}
-        element={
-          <Layout>
-            <ArticleList />
-          </Layout>
-        }
-      />
-      <Route
-        path={`${articleList.path}/:slug`}
-        element={
-          <Layout>
-            <Article />
-          </Layout>
-        }
-      />
+      {[articleList.en.path, articleList.tr.path].flatMap((path) => [
+        <Route key={path} path={path} element={articleListPage} />,
+        <Route key={`${path}/:slug`} path={`${path}/:slug`} element={articlePage} />,
+      ])}
       <Route
         path="/publications/:slug"
         element={

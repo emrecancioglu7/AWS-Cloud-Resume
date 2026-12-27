@@ -147,7 +147,7 @@ function Uses({ name, use, onShowOnMap }: { name: string; use: SkillUse; onShowO
         {use.isSite && <li className="flex px-2 py-1.5">{row(text.site, text.siteTitle, text.siteText, false)}</li>}
       </ul>
       {use.topic && (
-        <button type="button" onClick={onShowOnMap} className={`mt-1 inline-flex cursor-pointer items-center gap-1.5 rounded px-2 py-1 text-sm font-medium text-(--color-accent) hover:underline max-md:hidden ${focusRing}`}>
+        <button type="button" onClick={onShowOnMap} className={`touch-target mt-1 inline-flex cursor-pointer items-center gap-1.5 rounded px-2 py-1 text-sm font-medium text-(--color-accent) hover:underline ${focusRing}`}>
           <MapIcon size={15} aria-hidden="true" />
           {text.showOnMap}
         </button>

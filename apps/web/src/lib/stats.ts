@@ -1,4 +1,4 @@
-import { articleAt, articleList } from "../data/articles";
+import { articleAt, articleListAt } from "../data/articles";
 import { listAt } from "../data/listPages";
 import { projectAt } from "../data/projectPages";
 import { publicationsBySlug } from "../data/publications";
@@ -42,8 +42,7 @@ export function statPath(pathname: string) {
   const isKnown =
     path === "/" ||
     path === "/tr" ||
-    path === articleList.path ||
-    Boolean(listAt(path) || serviceAt(path) || projectAt(path) || articleAt(path)) ||
+    Boolean(listAt(path) || serviceAt(path) || projectAt(path) || articleAt(path) || articleListAt(path)) ||
     publicationsBySlug.has(path.replace("/publications/", ""));
   return isKnown ? path : "/404";
 }

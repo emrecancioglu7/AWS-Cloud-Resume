@@ -6,7 +6,10 @@ import { renderToString } from "react-dom/server";
 import { StaticRouter } from "react-router-dom";
 import App from "./App";
 import { LanguageProvider } from "./i18n/LanguageContext";
+import { loadArticle } from "./pages/articleRoute";
 import { ThemeProvider } from "./theme/ThemeContext";
+
+await loadArticle();
 
 export function render(url: string) {
   return renderToString(

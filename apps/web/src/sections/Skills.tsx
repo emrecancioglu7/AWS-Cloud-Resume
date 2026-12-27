@@ -25,7 +25,7 @@ export function Skills() {
 
   const growth = useMotionValue(0);
   const { trackRef, cardRef, isPinned, goTo, trackStyle, frameStyle } = usePinnedScroll({
-    screens: 2.6, // seven years
+    screens: 3, // seven years and the whole picture
     isAllowed: isWide,
     onScroll: (progress, isJump) => !isJump && growth.set(progress),
   });
@@ -82,11 +82,11 @@ export function Skills() {
           <div style={frameStyle}>
             <div ref={cardRef}>
               {isWide ? (
-                <Stage isPausable className="min-h-[min(41rem,calc(100svh-4rem))] rounded-2xl border border-(--color-border) bg-(--color-surface)/80 p-5">
+                <Stage isPausable={!isPinned} className="min-h-[min(41rem,calc(100svh-4rem))] rounded-2xl border border-(--color-border) bg-(--color-surface)/80 p-5">
                   {(playing) => <GraphScene lang={lang} playing={playing} picked={picked} onPick={setPicked} isPinned={isPinned} growth={growth} onJump={goTo} />}
                 </Stage>
               ) : (
-                <Stage className="min-h-[34rem] rounded-2xl border border-(--color-border) bg-(--color-surface)/80 p-4">{() => <GraphList lang={lang} />}</Stage>
+                <Stage className="min-h-[100rem] rounded-2xl border border-(--color-border) bg-(--color-surface)/80 p-4">{() => <GraphList lang={lang} picked={picked} onPick={setPicked} />}</Stage>
               )}
             </div>
             {isPinned && <SkipSection to="resume" />}

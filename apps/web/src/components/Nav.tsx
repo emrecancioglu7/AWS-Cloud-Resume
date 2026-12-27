@@ -24,7 +24,7 @@ const icons: Record<string, React.ComponentType<{ size?: number; className?: str
 const PAGE_SECTIONS: [RegExp, string][] = [
   [/^(\/tr\/projeler|\/projects)(\/|$)/, "platform"],
   [/^(\/tr\/hizmetler|\/services)(\/|$)/, "services"],
-  [/^\/tr\/yazilar(\/|$)/, "approach"],
+  [/^(\/tr\/yazilar|\/articles)(\/|$)/, "approach"],
   [/^(\/tr\/yayinlar|\/publications)(\/|$)/, "resume"],
 ];
 

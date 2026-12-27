@@ -561,7 +561,7 @@ export const uiText = {
       others: "Other projects",
       note: "Values in the scene are examples, and times are estimates.",
     },
-    article: { back: "All articles", updated: "Updated", related: "Related article", inTurkish: " (in Turkish)" },
+    article: { back: "All articles", updated: "Updated", related: "Related articles" },
     listPage: { back: "Back to the home page" },
     servicePage: {
       back: "All services",
@@ -1156,7 +1156,7 @@ export const uiText = {
       others: "Diğer projeler",
       note: "Sahnedeki değerler örnektir, süreler tahmindir.",
     },
-    article: { back: "Tüm yazılar", updated: "Güncelleme", related: "İlgili yazı", inTurkish: "" },
+    article: { back: "Tüm yazılar", updated: "Güncelleme", related: "İlgili yazılar" },
     listPage: { back: "Ana sayfaya dönün" },
     servicePage: {
       back: "Tüm hizmetler",

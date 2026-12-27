@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { animate, useMotionValue, useReducedMotion } from "framer-motion";
+import type { Lang } from "../text";
 import UnsScene from "../UnsScene";
+import { articleSceneText } from "./text";
 import { ACCENT, DANGER, Picture } from "./parts";
 
 // The scenes of the article about the Unified Namespace
@@ -8,7 +10,7 @@ import { ACCENT, DANGER, Picture } from "./parts";
 const STORY_SECONDS = 20;
 
 /** The story of the home page's Approach section, played by the clock instead of the scrollbar */
-export function TemperatureStory({ playing }: { playing: boolean }) {
+export function TemperatureStory({ lang, playing }: { lang: Lang; playing: boolean }) {
   const prefersReducedMotion = useReducedMotion();
   const progress = useMotionValue(prefersReducedMotion ? 1 : 0);
   // The visitor picked a step: it stays, unless it is the first one, which plays the story again
@@ -28,7 +30,7 @@ export function TemperatureStory({ playing }: { playing: boolean }) {
     jumping.current = animate(progress, target, { duration: 0.8, onComplete: () => setIsPicked(target !== 0) });
   }
 
-  return <UnsScene lang="tr" playing={playing} progress={progress} onJump={jump} />;
+  return <UnsScene lang={lang} playing={playing} progress={progress} onJump={jump} />;
 }
 
 const MAX = 12;
@@ -36,7 +38,8 @@ const TEXT_COUNT = 10; // the number of systems in the text beside it
 const SIZE = 200;
 
 /** Every system connected with every other one, next to every system connected with a centre */
-export function ConnectionCount({ playing }: { playing: boolean }) {
+export function ConnectionCount({ lang, playing }: { lang: Lang; playing: boolean }) {
+  const t = articleSceneText[lang].connections;
   const prefersReducedMotion = useReducedMotion();
   const [picked, setPicked] = useState<number | null>(null);
   const [grown, setGrown] = useState(2);
@@ -54,8 +57,8 @@ export function ConnectionCount({ playing }: { playing: boolean }) {
   });
   const pairs = spots.flatMap((a, i) => spots.slice(i + 1).map((b) => [a, b] as const));
   const sides = [
-    { title: "Noktadan noktaya", color: DANGER, links: pairs, isHub: false },
-    { title: "Ortak merkez", color: ACCENT, links: spots.map((a) => [a, [SIZE / 2, SIZE / 2]] as const), isHub: true },
+    { title: t.sides[0], color: DANGER, links: pairs, isHub: false },
+    { title: t.sides[1], color: ACCENT, links: spots.map((a) => [a, [SIZE / 2, SIZE / 2]] as const), isHub: true },
   ];
 
   return (
@@ -64,7 +67,7 @@ export function ConnectionCount({ playing }: { playing: boolean }) {
         {sides.map(({ title, color, links, isHub }) => (
           <div key={title} className="text-center">
             <p className="text-sm font-semibold text-(--color-text)">{title}</p>
-            <Picture view={[SIZE, SIZE]} label={`${title}: ${count} sistem için ${links.length} bağlantı`} className="mx-auto max-w-64">
+            <Picture view={[SIZE, SIZE]} label={t.describe(title, count, links.length)} className="mx-auto max-w-64">
               {links.map(([[ax, ay], [bx, by]], i) => (
                 <path key={`${count}-${i}`} d={`M${ax} ${ay}L${bx} ${by}`} pathLength="1" strokeDasharray="1" className="scene-draw" style={{ animationDuration: "0.5s" }} stroke={color} strokeWidth="1.5" opacity="0.6" />
               ))}
@@ -83,12 +86,12 @@ export function ConnectionCount({ playing }: { playing: boolean }) {
               )}
             </Picture>
             <p className="font-heading text-3xl font-bold tabular-nums" style={{ color }}>{links.length}</p>
-            <p className="text-sm">bağlantı</p>
+            <p className="text-sm">{t.unit}</p>
           </div>
         ))}
       </div>
       <label className="mx-auto flex max-w-md items-center gap-4 text-sm font-medium text-(--color-text)">
-        Sistem sayısı
+        {t.systems}
         <input type="range" min={2} max={MAX} value={count} onChange={(e) => setPicked(Number(e.target.value))} className="h-11 min-w-0 flex-1 cursor-pointer" style={{ accentColor: ACCENT }} />
         <span className="w-6 text-right font-heading text-lg tabular-nums">{count}</span>
       </label>

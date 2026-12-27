@@ -7,7 +7,7 @@
 //   dist/publications/<slug>.html -> "/publications/<slug>" (same extensionless-key upload)
 //   dist/services/<slug>.html, dist/tr/hizmetler/<slug>.html -> the service pages, in the same way
 //   dist/services.html, dist/tr/hizmetler.html, ... -> the lists of services, projects and publications
-//   dist/tr/yazilar.html, dist/tr/yazilar/<slug>.html -> the articles, in Turkish only
+//   dist/articles.html, dist/articles/<slug>.html, dist/tr/yazilar.html, dist/tr/yazilar/<slug>.html -> the articles
 //   dist/projects/<slug>.html, dist/tr/projeler/<slug>.html -> the project pages
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -36,7 +36,7 @@ const pages = [
     page(`publications/${slug}.html`, "en", ssr.buildPublicationHead(slug), ssr.publicationPath(slug), ssr.publicationFacts(slug)),
   ),
   ...ssr.listAddresses.map((path) => page(`${path.slice(1)}.html`, ssr.listFacts(path).lang, ssr.buildListHead(path), path, ssr.listFacts(path))),
-  ...ssr.articleAddresses.map((path) => page(`${path.slice(1)}.html`, "tr", ssr.buildArticleHead(path), path, ssr.articleFacts(path))),
+  ...ssr.articleAddresses.map((path) => page(`${path.slice(1)}.html`, ssr.articleFacts(path).lang, ssr.buildArticleHead(path), path, ssr.articleFacts(path))),
   ...ssr.serviceAddresses.map((path) => page(`${path.slice(1)}.html`, ssr.serviceFacts(path).lang, ssr.buildServiceHead(path), path, ssr.serviceFacts(path))),
   ...ssr.projectAddresses.map((path) => page(`${path.slice(1)}.html`, ssr.projectFacts(path).lang, ssr.buildProjectHead(path), path, ssr.projectFacts(path))),
 ];

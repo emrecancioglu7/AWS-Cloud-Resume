@@ -1,0 +1,46 @@
+<!doctype html>
+<!-- Used by article-images.mjs: the share image of one article (?slug=...), its cover beside its title. -->
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      body { width: 1200px; height: 630px; margin: 0; overflow: hidden; }
+      #card { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #0f1114; color: #ececea; }
+      .scene { position: absolute; right: -4px; top: 22px; width: 704px; height: 586px; }
+      .scene svg { overflow: visible; }
+      .shade { position: absolute; inset: 0; background: linear-gradient(90deg, #0a0b0d 40%, transparent 50%), radial-gradient(circle at 78% 45%, rgba(52, 211, 153, 0.16), transparent 45%); }
+      .bar { position: absolute; inset: 0 auto 0 0; width: 10px; background: #34d399; }
+      .text { position: absolute; left: 70px; top: 66px; width: 470px; }
+      .kind { display: inline-block; padding: 8px 18px; border-radius: 999px; background: rgba(52, 211, 153, 0.14); color: #34d399; font: 600 22px Inter; }
+      h1 { margin: 26px 0 0; font: 700 48px/1.12 "Space Grotesk"; letter-spacing: -0.5px; text-wrap: balance; }
+      .author { position: absolute; left: 70px; bottom: 52px; display: flex; align-items: center; gap: 18px; font: 600 26px/1.25 Inter; }
+      .author img { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 3px #34d399; }
+      .author span { display: block; font-weight: 400; font-size: 21px; color: #9a9a97; }
+    </style>
+  </head>
+  <body>
+    <div id="card"></div>
+    <script type="module">
+      import "/src/index.css";
+      import { createElement as h } from "react";
+      import { createRoot } from "react-dom/client";
+      import { articles } from "/src/data/articles.ts";
+      import { profile } from "/src/data/content.tr.ts";
+      import ArticleScene from "/src/scenes/article/index.tsx";
+
+      const slug = new URLSearchParams(location.search).get("slug");
+      const article = articles.find(({ en, tr }) => en.slug === slug || tr.slug === slug);
+      const lang = article.en.slug === slug ? "en" : "tr";
+      document.documentElement.lang = lang;
+      createRoot(document.getElementById("card")).render([
+        h("div", { key: 1, className: "scene" }, h(ArticleScene, { name: article.cover, lang, playing: true, isSmall: true })),
+        h("div", { key: 2, className: "shade" }),
+        h("div", { key: 3, className: "bar" }),
+        h("div", { key: 4, className: "text" }, h("div", { className: "kind" }, lang === "en" ? "Technical article" : "Teknik yazı"), h("h1", null, article[lang].seoTitle)),
+        h("div", { key: 5, className: "author" }, h("img", { src: "/img/profile-img.jpg" }), h("div", null, profile.name, h("span", null, "emrecancioglu.com"))),
+      ]);
+      // The same moment of the animation every time
+      setInterval(() => document.getAnimations().forEach((animation) => { animation.pause(); animation.currentTime = 3300; }), 100);
+    </script>
+  </body>
+</html>

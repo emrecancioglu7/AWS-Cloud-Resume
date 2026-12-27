@@ -124,7 +124,7 @@ Bu kullanıcının policy'si, Terraform config'ine yeni bir kaynak türü eklend
 ```
 
 Notlar:
-- `Statements` ve `SsmOpenAiKey` izinleri 2026-12-27'de kaldırılan ekstre özelliği içindi; AWS'deki ekstre kaynakları silindikten sonra politikadan çıkarılabilir.
+- `Statements` ve `SsmOpenAiKey` izinleri 2026-12-27'de kaldırılan ekstre özelliği içindi; AWS kaynakları silindi, politikadan çıkarılabilir.
 - `logs:DescribeLogGroups` ayrı bir statement'ta çünkü CloudWatch Logs bu işlem için özel bir "hesap geneli" ARN formatı istiyor (`log-group::log-stream:`, boş grup adıyla) — normal log grubu ARN pattern'iyle eşleşmiyor.
 - `iam:ListAttachedRolePolicies` gerekli çünkü Terraform, bir IAM rolü oluşturduktan sonra onun durumunu tam okumak için bunu çağırıyor.
 - `logs:DescribeLogStreams`/`GetLogEvents`/`FilterLogEvents` asıl `terraform apply` için gerekli değil, ama `aws logs tail` ile Lambda loglarını hata ayıklarken kullanışlı — kalıcı olarak bırakıldı.

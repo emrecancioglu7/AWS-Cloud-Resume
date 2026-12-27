@@ -34,7 +34,7 @@ function ServiceArticle({ page }: { page: ServicePage }) {
   const paper = page.publication && publicationsBySlug.get(page.publication);
   const modules = ui.platform.groups.flatMap((group) => [...group.modules]);
   const projects = projectPages.filter(({ service }) => service === page.icon);
-  const related = lang === "tr" ? articles.filter(({ service }) => service === page.icon) : [];
+  const related = articles.filter(({ service }) => service === page.icon);
   useDetailPage(page, text.seoTitle);
 
   return (
@@ -89,7 +89,7 @@ function ServiceArticle({ page }: { page: ServicePage }) {
 
         {related.length > 0 && (
           <DetailSection title={ui.article.related}>
-            <PageLinks links={related.map((article) => ({ to: articlePath(article), label: article.title }))} />
+            <PageLinks links={related.map((article) => ({ to: articlePath(article, lang), label: article[lang].title }))} />
           </DetailSection>
         )}
 

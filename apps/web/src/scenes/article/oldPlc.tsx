@@ -1,32 +1,35 @@
 import { useState } from "react";
 import { Check, TriangleAlert, Unplug } from "lucide-react";
-import { connectionMethods } from "../../data/articles";
+import { connectionMethods } from "../../data/articleTables";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { floorAt, iso, Tiles } from "../iso";
 import { Sprite, WallScreen, type SpriteName } from "../Sprite";
+import type { Lang } from "../text";
 import { usePhase } from "../usePhase";
 import { ACCENT, Choices, DANGER, floorWay, Machine, Packets, Picture, Tag, Way, WARNING, type Spot } from "./parts";
+import { articleSceneText } from "./text";
 
 // The scenes of the article about collecting data from old PLCs
 
 /* 1. Which way fits which machine; one case per row of the article's table */
-const CASES: { machine: SpriteName; tag: string; /** Something stands between the machine and the screen */ hasGateway: boolean }[] = [
-  { machine: "cnc", tag: "OPC UA", hasGateway: false },
-  { machine: "press-back", tag: "Ağ geçidi", hasGateway: true },
-  { machine: "motor", tag: "Seri → Ethernet", hasGateway: true },
-  { machine: "furnace", tag: "Giriş modülü", hasGateway: true },
-  { machine: "panel", tag: "Yeni pano", hasGateway: false },
+const CASES: { machine: SpriteName; /** Something stands between the machine and the screen */ hasGateway: boolean }[] = [
+  { machine: "cnc", hasGateway: false },
+  { machine: "press-back", hasGateway: true },
+  { machine: "motor", hasGateway: true },
+  { machine: "furnace", hasGateway: true },
+  { machine: "panel", hasGateway: false },
 ];
 const CASE_SECONDS = CASES.map(() => 4500);
-const [, METHOD, CHANGE] = connectionMethods.head;
 
-export function ConnectionMethods({ playing }: { playing: boolean }) {
+export function ConnectionMethods({ lang, playing }: { lang: Lang; playing: boolean }) {
+  const t = articleSceneText[lang];
+  const { head, rows } = connectionMethods[lang];
   const [picked, setPicked] = useState<number | null>(null);
   const { phase } = usePhase(CASE_SECONDS, playing && picked === null);
   const chosen = picked ?? phase;
   const isWide = useMediaQuery("(min-width: 640px)");
-  const { machine, tag, hasGateway } = CASES[chosen];
-  const [, method, change] = connectionMethods.rows[chosen];
+  const { machine, hasGateway } = CASES[chosen];
+  const [state, method, change] = rows[chosen];
   const hasSensor = chosen === 3;
   const isRenewed = chosen === 4;
 
@@ -38,8 +41,8 @@ export function ConnectionMethods({ playing }: { playing: boolean }) {
 
   return (
     <div className="space-y-4">
-      <Choices label="Makinenin durumu" names={connectionMethods.rows.map(([name]) => name)} chosen={chosen} onChoose={setPicked} />
-      <Picture view={view} label={`${connectionMethods.rows[chosen][0]}: ${method}`}>
+      <Choices label={t.machineState} names={rows.map(([name]) => name)} chosen={chosen} onChoose={setPicked} />
+      <Picture view={view} label={`${state}: ${method}`}>
         <Tiles />
         <g key={chosen}>
           <Way d={first} color={hasGateway ? WARNING : ACCENT} />
@@ -69,12 +72,12 @@ export function ConnectionMethods({ playing }: { playing: boolean }) {
             <path d="M8 44L22 36L36 40L50 24L64 30L78 16L92 22" fill="none" stroke={ACCENT} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" pathLength="1" strokeDasharray="1" className="scene-draw" />
           </WallScreen>
           <Tag at={hasGateway ? [middle[0], middle[1] + unit * 3.6] : isWide ? [325, 215] : [165, 205]} color={ACCENT}>
-            {tag}
+            {t.connectionTags[chosen]}
           </Tag>
         </g>
       </Picture>
       <dl className="grid gap-3 text-sm sm:grid-cols-2">
-        {[[METHOD, method], [CHANGE, change]].map(([name, value]) => (
+        {[[head[1], method], [head[2], change]].map(([name, value]) => (
           <div key={name} className="min-h-21 rounded-xl bg-(--color-surface) px-4 py-3">
             <dt className="text-xs">{name}</dt>
             <dd className="mt-1 font-semibold text-(--color-text)">{value}</dd>
@@ -88,15 +91,9 @@ export function ConnectionMethods({ playing }: { playing: boolean }) {
 /* 2. One value on its way: raw, scaled, with a meaning; then the connection breaks and comes back */
 const VALUE_PHASES = [1800, 1800, 2400, 3200, 3600];
 const [RAW, SCALED, NAMED, BROKEN] = [0, 1, 2, 3];
-const VALUE_STEPS = [
-  "PLC belleğinde yalnızca bir tam sayı var.",
-  "Ağ geçidi ölçeği uygular: 718 × 0,1 = 71,8.",
-  "Değer; adı, birimi, zamanı ve kalitesiyle yayınlanır.",
-  "Bağlantı koptu: son değer artık güncel sayılmaz.",
-  "Bağlantı geri geldi: değer yeniden güvenilir.",
-];
 
-export function ValueStory({ playing }: { playing: boolean }) {
+export function ValueStory({ lang, playing }: { lang: Lang; playing: boolean }) {
+  const t = articleSceneText[lang].value;
   const { phase } = usePhase(VALUE_PHASES, playing);
   const isBroken = phase === BROKEN;
   const card = "flex flex-1 items-center gap-4 rounded-xl border bg-(--color-surface) p-4 transition-colors duration-500 md:flex-col md:justify-between md:text-center";
@@ -111,19 +108,17 @@ export function ValueStory({ playing }: { playing: boolean }) {
     </svg>
   );
   const fields = [
-    { name: "ad", value: "pres/sicaklik" },
-    { name: "deger", value: "71,8" },
-    { name: "birim", value: "°C" },
-    { name: "kalite", value: isBroken ? "belirsiz" : "iyi" },
+    ...t.fields.map(([name, value]) => ({ name, value })),
+    { name: t.quality, value: isBroken ? t.uncertain : t.good },
   ];
 
   return (
-    <div role="img" aria-label="Animasyon: PLC'deki ham 718 değeri ölçeklenir, birim ve kalite bilgisiyle yayınlanır; bağlantı koptuğunda kalitesi belirsiz olur.">
+    <div role="img" aria-label={t.label}>
       <div className="flex flex-col md:flex-row md:items-stretch">
         <div className={`${card} ${phase === RAW ? "border-(--color-warning)" : "border-(--color-border)"}`}>
           {picture("press-back", [42, 52], 9)}
           <div>
-            <p className="text-xs">PLC belleği</p>
+            <p className="text-xs">{t.memory}</p>
             <p className="font-mono text-3xl font-bold text-(--color-warning)">718</p>
           </div>
         </div>
@@ -131,8 +126,8 @@ export function ValueStory({ playing }: { playing: boolean }) {
         <div className={`${card} ${phase === SCALED ? "border-(--color-accent)" : "border-(--color-border)"}`}>
           {picture("edge", [40, 58], 10)}
           <div>
-            <p className="text-xs">Ağ geçidi</p>
-            <p className={`font-mono text-3xl font-bold transition-opacity duration-500 ${phase >= SCALED ? "text-(--color-accent)" : "text-(--color-text-muted) opacity-30"}`}>× 0,1</p>
+            <p className="text-xs">{t.gateway}</p>
+            <p className={`font-mono text-3xl font-bold transition-opacity duration-500 ${phase >= SCALED ? "text-(--color-accent)" : "text-(--color-text-muted) opacity-30"}`}>{t.scale}</p>
           </div>
         </div>
         {line(phase >= NAMED)}
@@ -149,7 +144,7 @@ export function ValueStory({ playing }: { playing: boolean }) {
       </div>
       <p key={phase} className="scene-pop mt-4 flex min-h-12 items-center justify-center gap-2 px-10 text-center text-sm font-medium text-(--color-text) sm:min-h-6">
         {isBroken ? <TriangleAlert size={16} className="shrink-0 text-(--color-danger)" /> : <Check size={16} className="shrink-0 text-(--color-accent)" />}
-        {VALUE_STEPS[phase]}
+        {t.steps[phase]}
       </p>
     </div>
   );
@@ -157,10 +152,9 @@ export function ValueStory({ playing }: { playing: boolean }) {
 
 /* 3. The same PLC, open to the office network and behind a gateway and a firewall */
 const NETWORK_PHASES = [5000, 6000];
-const NETWORK = ["Doğrudan ağa bağlı", "Ağ geçidi ve güvenlik duvarı"];
-const NETWORK_TEXT = ["Aynı ağdaki her cihaz PLC'ye ulaşabilir.", "Veri dışarı çıkar, istenmeyen istek güvenlik duvarında durur."];
 
-export function ProtectedPlc({ playing }: { playing: boolean }) {
+export function ProtectedPlc({ lang, playing }: { lang: Lang; playing: boolean }) {
+  const t = articleSceneText[lang].plc;
   const [picked, setPicked] = useState<number | null>(null);
   const { phase } = usePhase(NETWORK_PHASES, playing && picked === null);
   const chosen = picked ?? phase;
@@ -180,8 +174,8 @@ export function ProtectedPlc({ playing }: { playing: boolean }) {
 
   return (
     <div className="space-y-4">
-      <Choices label="PLC'nin bağlantısı" names={NETWORK} chosen={chosen} onChoose={setPicked} />
-      <Picture view={view} label={`${NETWORK[chosen]}: ${NETWORK_TEXT[chosen]}`}>
+      <Choices label={t.label} names={t.networks} chosen={chosen} onChoose={setPicked} />
+      <Picture view={view} label={`${t.networks[chosen]}: ${t.texts[chosen]}`}>
         <Tiles />
         <g key={chosen}>
           <Way d={way(plc, office)} color={isSafe ? ACCENT : DANGER} />
@@ -213,11 +207,11 @@ export function ProtectedPlc({ playing }: { playing: boolean }) {
           )}
           <Machine name="workstation" at={office} unit={unit * 1.1} />
           <Tag at={[plc[0], plc[1] + unit * 3.4]} color={isSafe ? ACCENT : DANGER} size={13}>PLC</Tag>
-          <Tag at={[office[0] + unit * 0.5, office[1] - unit * 5.6]} size={13}>Ofis ağı</Tag>
+          <Tag at={[office[0] + unit * 0.5, office[1] - unit * 5.6]} size={13}>{t.office}</Tag>
         </g>
       </Picture>
       <p key={chosen} className="scene-pop min-h-12 px-10 text-center text-sm font-medium text-(--color-text) sm:min-h-6">
-        {NETWORK_TEXT[chosen]}
+        {t.texts[chosen]}
       </p>
     </div>
   );

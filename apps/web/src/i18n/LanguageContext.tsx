@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { articleAt, articleList, articleListAt, articlePath } from "../data/articles";
 import { listAt, listPage } from "../data/listPages";
 import { projectAt, projectPath } from "../data/projectPages";
 import { serviceAt, servicePath } from "../data/servicePages";
@@ -24,6 +25,9 @@ export function pathInLanguage(pathname: string, lang: Language) {
   if (service) return servicePath(service.page, lang);
   const project = projectAt(pathname);
   if (project) return projectPath(project.page, lang);
+  const article = articleAt(pathname);
+  if (article) return articlePath(article.article, lang);
+  if (articleListAt(pathname)) return articleList[lang].path;
   // The page of a single publication exists only once, under an English address
   if (pathname.startsWith("/publications/")) return lang === "tr" ? listPage("publications").tr.path : pathname;
   return langPath(lang);
@@ -42,7 +46,7 @@ export function storeLanguage(lang: Language) {
 // in the URL and fall back to the last explicit choice.
 function langFromPath(pathname: string): Language | null {
   if (pathname === "/tr" || pathname.startsWith("/tr/")) return "tr";
-  if (pathname === "/" || /^\/(services|projects)\//.test(pathname)) return "en";
+  if (pathname === "/" || /^\/(services|projects|articles)\//.test(pathname) || articleListAt(pathname)) return "en";
   // The list of publications has a Turkish counterpart, the page of a single publication does not
   if (listAt(pathname)) return "en";
   return null;

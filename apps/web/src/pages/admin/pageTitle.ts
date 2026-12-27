@@ -1,4 +1,4 @@
-import { articleAt, articleList } from "../../data/articles";
+import { articleAt, articleList, articleListAt } from "../../data/articles";
 import * as en from "../../data/content.en";
 import * as tr from "../../data/content.tr";
 import { listAt } from "../../data/listPages";
@@ -13,7 +13,8 @@ export function pageTitle(path: string) {
   if (path === "/") return "Ana sayfa (İngilizce)";
   if (path === "/tr") return "Ana sayfa";
   if (path === "/404") return "Bulunamayan adresler";
-  if (path === articleList.path) return articleList.title;
+  const articleLang = articleListAt(path);
+  if (articleLang) return articleList[articleLang].title;
   const list = listAt(path);
   if (list) return list.page[list.lang].title;
   const service = serviceAt(path);
@@ -21,7 +22,7 @@ export function pageTitle(path: string) {
   const project = projectAt(path);
   if (project) return `Proje: ${project.page[project.lang].seoTitle}`;
   const article = articleAt(path);
-  if (article) return `Yazı: ${article.title}`;
+  if (article) return `Yazı: ${article.article[article.lang].title}`;
   const paper = publicationsBySlug.get(path.replace("/publications/", ""));
   return paper ? `Yayın: ${paper.titleEn ?? paper.title}` : path;
 }
