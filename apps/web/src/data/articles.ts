@@ -4,10 +4,10 @@ import type { ServiceSceneName } from "../scenes/text.ts";
 // articleTexts.{en,tr}.ts and load only with an article.
 /** The moving pictures in scenes/article: first the covers, then the scenes in the texts */
 export type ArticleSceneName =
-  | "gateway" | "hub" | "oee" | "zones" | "health" | "protocols"
-  | "methods" | "value" | "network" | "temperature" | "connections" | "lines" | "calculator" | "spread" | "links" | "strategies" | "threshold" | "payload" | "readers";
+  | "gateway" | "hub" | "oee" | "zones" | "health" | "protocols" | "floors"
+  | "methods" | "value" | "network" | "temperature" | "connections" | "lines" | "calculator" | "spread" | "links" | "strategies" | "threshold" | "payload" | "readers" | "questions" | "orderflow";
 
-export type ArticleId = "mqttOpcUa" | "oee" | "segmentation" | "maintenance" | "legacyPlc" | "uns";
+export type ArticleId = "scadaMesErp" | "mqttOpcUa" | "oee" | "segmentation" | "maintenance" | "legacyPlc" | "uns";
 
 type ArticleHead = {
   slug: string;
@@ -51,6 +51,27 @@ export const articleList = {
 
 // Newest first
 export const articles: readonly Article[] = [
+  {
+    id: "scadaMesErp",
+    published: "2026-12-28",
+    updated: "2026-12-28",
+    cover: "floors",
+    service: "cpu",
+    en: {
+      slug: "scada-vs-mes-vs-erp",
+      title: "What is the difference between SCADA, MES and ERP?",
+      seoTitle: "SCADA vs MES vs ERP: What Is the Difference?",
+      description: "SCADA supervises the process, MES runs production and ERP runs the business. How they differ, a sample work order, who owns which data, where to start.",
+      coverLabel: "Animation: a work order travels from ERP to MES and on to the machine; the production result returns the same way.",
+    },
+    tr: {
+      slug: "scada-mes-erp-farki",
+      title: "SCADA, MES ve ERP arasındaki fark nedir?",
+      seoTitle: "SCADA, MES ve ERP Arasındaki Fark Nedir?",
+      description: "SCADA prosesi, MES üretimin yürütülmesini, ERP işletmeyi yönetir. Üç sistemin farkı, örnek bir iş emri, veri sahipliği ve hangisiyle başlanacağı.",
+      coverLabel: "Animasyon: bir iş emri ERP'den MES'e, oradan makineye iner; üretim sonucu aynı yoldan geri döner.",
+    },
+  },
   {
     id: "mqttOpcUa",
     published: "2026-12-27",

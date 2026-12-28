@@ -3,6 +3,105 @@ import { connectionMethods, purdueLevels } from "./articleTables.ts";
 
 // The articles in Turkish; see articleTexts.ts. Both languages have the same sections and blocks.
 export const tr: ArticleTexts = {
+  scadaMesErp: {
+    intro: [
+      "**SCADA makinelerin ve prosesin o anki durumunu izleyip kumanda eder, MES iş emirlerinin sahada nasıl yürütüldüğünü yönetir, ERP ise sipariş, stok, satın alma ve maliyet gibi işletme süreçlerini yürütür.** Üçü birbirinin rakibi değildir; aynı üretime farklı zaman aralıklarından bakar. Bu nedenle asıl soru çoğu zaman hangisinin seçileceği değil, hangi verinin hangi sisteme ait olduğudur.",
+    ],
+    sections: [
+      {
+        title: "Üç sistemin karşılaştırması",
+        blocks: [
+          {
+            head: ["Konu","SCADA","MES","ERP"],
+            rows: [
+              ["Temel soru","Makine şu anda ne yapıyor?","Hangi iş emri, nerede, nasıl üretiliyor?","Ne, ne zaman, hangi maliyetle üretilecek?"],
+              ["Zaman aralığı","Saniyeler ve dakikalar","Dakikalar, vardiyalar, günler","Günler, haftalar, aylar"],
+              ["Tipik veri","Sıcaklık, basınç, alarm, çalışma durumu","İş emri adımı, parti, sağlam ve hurda adedi","Sipariş, stok, satın alma, maliyet"],
+              ["Başlıca kullanıcı","Operatör, bakım ekibi","Üretim ve kalite ekipleri","Planlama, satın alma, finans"],
+              ["Durursa ilk etkisi","Proses ekrandan izlenemez","İş emri ve parti takibi aksar","Yeni sipariş ve stok işlemleri aksar"],
+            ],
+          },
+          "Zaman aralıkları genel bir çerçevedir, kesin sınır değildir. Ürünlerin kapsamı da değişir: bazı SCADA yazılımları raporlama, bazı ERP yazılımları üretim takibi modülü sunar.",
+          { scene: "questions", caption: "Bir soru seçin: yanıtı hangi sistemde aramalısınız?" },
+        ],
+      },
+      {
+        title: "ISA-95 bu ayrımı nasıl yapar?",
+        blocks: [
+          "ISA-95 (uluslararası adıyla IEC 62264), işletme sistemleri ile üretim sistemleri arasındaki bilgi alışverişini tanımlayan standart ailesidir. İşlevleri seviyelere ayırır:",
+          {
+            list: [
+              "**Seviye 0-1:** Fiziksel proses ile onu ölçen ve etkileyen sensörler, vanalar ve sürücüler.",
+              "**Seviye 2:** Prosesin izlenmesi ve kontrolü. PLC ve DCS bu seviyededir.",
+              "**Seviye 3:** Üretim operasyonlarının yönetimi. MES'in yeri burasıdır.",
+              "**Seviye 4:** İş planlama ve lojistik. ERP bu seviyede çalışır.",
+            ],
+          },
+          "SCADA'nın yeri kaynağa göre değişir. Birçok şemada Seviye 2'de gösterilir, ISA'nın kendi özetinde ise MES ile birlikte Seviye 3'te anılır. Bu bir çelişki değildir: seviyeler ürünleri değil, işlevleri sınıflandırır. Aynı yazılım iki seviyede birden görev alabilir.",
+        ],
+      },
+      {
+        title: "Örnek: bir iş emrinin yolculuğu",
+        blocks: [
+          "Rakamlar örnek amaçlıdır. Müşteri 1.000 adet ürün istemiştir.",
+          {
+            steps: [
+              "**ERP** siparişten 1.000 adetlik bir iş emri oluşturur ve MES'e gönderir.",
+              "**MES** emri uygun hatta ve vardiyaya atar, doğru reçeteyi ve ham madde partisini belirler.",
+              "**PLC** makineyi çalıştırır; **SCADA** değerleri ve alarmları gösterir. Sayaç gün sonunda 1.040 çevrim gösterir.",
+              "**MES** bu çevrimleri anlamlandırır: 1.000 sağlam ürün, 25 hurda ve ayar sırasında ürün çıkmayan 15 boş çevrim.",
+              "**ERP** sonucu alır: stoğa 1.000 adet girer, ham madde tüketimi 1.025 adet üzerinden hesaplanır.",
+            ],
+          },
+          "Üç ekranda üç farklı rakam vardır: 1.040, 1.025 ve 1.000. Üçü de doğrudur, çünkü her biri başka bir soruyu yanıtlar. Toplantılarda \"hangi rakam doğru?\" tartışması çoğu zaman bu fark tanımlanmadığı için çıkar.",
+          { scene: "orderflow", caption: "Örnek gösterim: iş emri aşağıya iner, sonuç yukarıya döner. MES'i devreden çıkarın ve hangi bilginin kaybolduğunu görün." },
+        ],
+      },
+      {
+        title: "Hangi veri hangi sisteme ait olmalı?",
+        blocks: [
+          "Entegrasyonda en önemli karar bağlantının teknolojisi değil, verinin sahibidir. Her bilginin tek bir ana kaynağı olmalı, diğer sistemler onu oradan okumalıdır. Yaygın bir paylaşım şöyledir:",
+          {
+            list: [
+              "**ERP:** müşteri siparişi, ürün ağacı, stok değeri, maliyet.",
+              "**MES:** iş emrinin sahadaki durumu, parti ve seri numarası geçmişi, duruş nedeni, kalite sonucu.",
+              "**SCADA:** anlık proses değerleri, alarmlar, operatör kumandaları.",
+            ],
+          },
+          "Her sıcaklık değerini ERP'ye göndermek gerekmez. ERP'ye özet gider, ayrıntı alt katmanda kalır ve ortak bir parti numarasıyla bulunabilir. Hızlı kontrol ve güvenlik işlevleri ise PLC'de ve güvenlik donanımında kalmalıdır.",
+          "Sistem sayısı arttıkça tek tek bağlantı kurmak zorlaşır. Bu durumda [Unified Namespace](/tr/yazilar/unified-namespace-nedir) yaklaşımı üç sistemi ortak bir veri yapısında buluşturur.",
+        ],
+      },
+      {
+        title: "Uygulamadan örnekler",
+        blocks: [
+          "**SCADA katmanında izlenebilirlik.** Karıştırma tankları için geliştirdiğim PLC-SCADA yazılımı izlenebilirlik sağladı, raporlama ve kalite süreçlerini dijitalleştirdi.",
+          "**Saha, MES ve ERP verisinin birleştirilmesi.** Hava kaçağını bulmak için kompresör basıncını, MES'teki anlık üretimi ve SAP'deki üretim teyitlerini birleştiren bir algoritma geliştirdim. Ayrıntısı [kestirimci bakım verileri yazısındadır](/tr/yazilar/kestirimci-bakim-veri).",
+        ],
+      },
+      {
+        title: "Hangisiyle başlanır?",
+        blocks: [
+          {
+            steps: [
+              "**Yanıtlayamadığınız soruyu yazın.** \"Makine neden durdu?\" ile \"Bu sipariş kâr etti mi?\" farklı sistemlere götürür.",
+              "**Mevcut sistemlerin kapsamını çıkarın.** İhtiyacınız olan modül elinizdeki yazılımda bulunabilir.",
+              "**Elle taşınan verileri işaretleyin.** Kağıda veya tabloya yazılıp başka bir sisteme girilen her değer, eksik bir bağlantıyı gösterir.",
+              "**Veri sahiplerini belirleyin.** Üretim, kalite, planlama ve bilgi işlem ekipleri her bilginin ana kaynağında anlaşsın.",
+              "**Tek hat ve tek akışla deneyin.** İyi bir ilk adım, iş emrinin sahaya inmesi ve üretilen adedin geri dönmesidir.",
+              "**Ağ geçişlerini denetleyin.** Ofis ve üretim sistemleri bağlanırken [OT ağı bölümlendirilmelidir](/tr/yazilar/ot-ag-bolumlendirme).",
+            ],
+          },
+        ],
+      },
+    ],
+    questions: [
+      { question: "SCADA varsa MES'e gerek var mı?", answer: "İhtiyaca bağlıdır. Amaç makineyi izlemek ve alarmları görmekse SCADA yeterli olabilir. İş emri, parti geçmişi, operatör ve kalite kaydı birlikte izlenecekse MES işlevlerine ihtiyaç vardır." },
+      { question: "ERP, MES'in yerini tutabilir mi?", answer: "Üretim adımları az ve basitse ERP'nin üretim modülü yeterli olabilir. Makineden anlık veri, ayrıntılı sıralama veya parça bazında izlenebilirlik gerekiyorsa çoğu zaman ayrı bir MES katmanı daha uygundur." },
+      { question: "PLC ile SCADA arasındaki fark nedir?", answer: "PLC, makineyi doğrudan kontrol eden cihazdır ve programını sürekli yineler. SCADA ise bir veya daha çok PLC'den gelen veriyi toplayan, gösteren ve operatörün komut vermesini sağlayan yazılım katmanıdır." },
+      { question: "MES ile MOM aynı şey midir?", answer: "Tam olarak değil. MOM (üretim operasyonları yönetimi), ISA-95'in Seviye 3 işlevlerine verdiği genel addır ve üretimin yanında bakım, kalite ve stok hareketlerini de kapsar. MES bu işlevlerin tamamını veya bir bölümünü yerine getiren yazılımdır." },
+    ],
+  },
   mqttOpcUa: {
     intro: [
       "**Makineden veri okumak ve makineye değer yazmak için OPC UA, aynı veriyi çok sayıda sisteme dağıtmak için MQTT daha uygundur.** Büyüyen tesislerde çoğu zaman ikisi birlikte kullanılır. Çünkü ikisi aynı işi yapmaz: MQTT mesajın nasıl taşınacağını, OPC UA ise buna ek olarak verinin ne anlama geldiğini tanımlar.",

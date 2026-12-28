@@ -39,7 +39,7 @@ Lists, sitemap, llms.txt, upload and links from the service and publication page
 ## 5. Checks
 
 - `npx tsc -b`, `npm run lint`, `npx vitest run --maxWorkers=5`, `npm run build`. Timeouts in unrelated tests usually mean a busy computer: run those files again alone.
-- Start `npx vite preview --port 4332 --strictPort` in the background and run `node .claude/skills/yazi-ekle/shots.mjs http://127.0.0.1:4332 <scratch folder> <dark|light|reduce> /tr/yazilar/<slug> /articles/<slug>` once per mode. It takes every scene at 1280 and 390 pixels: "needs" must equal "room", overflow must be 0, and there must be no errors. Look at the pictures yourself. Stop the preview you started.
+- Start `npx vite preview --host 127.0.0.1 --port 4332 --strictPort` in the background and run `node .claude/skills/yazi-ekle/shots.mjs http://127.0.0.1:4332 <scratch folder> <dark|light|reduce> /tr/yazilar/<slug> /articles/<slug>` once per mode. It takes every scene at 1280 and 390 pixels: "needs" must equal "room", overflow must be 0, and there must be no errors. Look at the pictures yourself. Stop the preview you started.
 - Update `CLAUDE.md` only if a rule changed.
 
 ## 6. Hand over

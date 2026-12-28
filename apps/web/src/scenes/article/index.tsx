@@ -6,6 +6,7 @@ import { PayloadFormats, ProtocolsCover, ReaderCount } from "./mqttOpcUa";
 import { OeeCalculator, OeeCover, SameOee } from "./oee";
 import { ConnectionMethods, ProtectedPlc, ValueStory } from "./oldPlc";
 import { AllowedLinks, Spread, ZonesCover } from "./otNetwork";
+import { FloorsCover, OrderFlow, WhoKnows } from "./scadaMesErp";
 import { ConnectionCount, TemperatureStory } from "./unifiedNamespace";
 
 const scenes = {
@@ -15,6 +16,7 @@ const scenes = {
   zones: ZonesCover,
   health: HealthCover,
   protocols: ProtocolsCover,
+  floors: FloorsCover,
   methods: ConnectionMethods,
   value: ValueStory,
   network: ProtectedPlc,
@@ -28,6 +30,8 @@ const scenes = {
   threshold: ThresholdTrial,
   payload: PayloadFormats,
   readers: ReaderCount,
+  questions: WhoKnows,
+  orderflow: OrderFlow,
 } satisfies Record<ArticleSceneName, unknown>;
 
 /** The moving pictures of the articles. `isSmall`: a cover on a card, without words */

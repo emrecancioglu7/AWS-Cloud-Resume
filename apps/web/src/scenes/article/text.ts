@@ -2,6 +2,36 @@ import type { Lang } from "../text";
 
 // The words in the moving pictures of the articles. Lists have the same order as the lists in the scenes.
 const tr = {
+  // SCADA, MES, ERP
+  questions: {
+    label: "Soru",
+    other: "Bu sorunun yanıtı burada aranmaz.",
+    note: "Yanıtlar örnektir.",
+    // ERP, MES, SCADA
+    items: [
+      { question: "Pres kaç derece?", answers: ["", "", "Şu anda 71,8 °C."] },
+      { question: "Bu parti hangi hatta üretildi?", answers: ["", "P-207 partisi, 2. hat, gündüz vardiyası.", ""] },
+      { question: "Ham madde stoğu yeterli mi?", answers: ["Evet, bu haftanın iş emirlerine yeter.", "", ""] },
+      { question: "Kaç ürün hurdaya ayrıldı?", answers: ["", "25 adet, nedenleriyle birlikte.", ""] },
+      { question: "Bu sipariş kâr etti mi?", answers: ["Evet, gelir maliyetin üzerinde.", "", ""] },
+      { question: "Makine neden durdu?", answers: ["", "Duruş nedeni: conta arızası, 18 dakika.", "Alarm: hidrolik basıncı düşük."] },
+    ],
+  },
+  orderflow: {
+    label: "MES katmanı",
+    modes: ["MES ile", "MES devre dışı"],
+    ordered: "İş emri",
+    stock: "Stok girişi",
+    consumed: "Ham madde (adetlik)",
+    received: "Gelen sayı",
+    good: "Sağlam",
+    scrap: "Hurda",
+    empty: "Boş çevrim",
+    batch: "Parti",
+    cycles: "Sayaç (çevrim)",
+    unknown: "bilinmiyor",
+    results: ["MES çevrimleri ayırır; ERP stok girişini ve ham madde tüketimini doğru kaydeder.", "ERP yalnızca 1.040 sayısını görür: kaçının sağlam olduğu ve hangi partiden geldiği bilinmez."],
+  },
   // Eski PLC'ler
   machineState: "Makinenin durumu",
   connectionTags: ["OPC UA", "Ağ geçidi", "Seri → Ethernet", "Giriş modülü", "Yeni pano"],
@@ -102,6 +132,34 @@ const tr = {
 };
 
 const en: typeof tr = {
+  questions: {
+    label: "Question",
+    other: "This is not the place to look for the answer.",
+    note: "The answers are examples.",
+    items: [
+      { question: "How hot is the press?", answers: ["", "", "71.8 °C right now."] },
+      { question: "Which line made this batch?", answers: ["", "Batch P-207, line 2, day shift.", ""] },
+      { question: "Enough raw material?", answers: ["Yes, enough for this week's work orders.", "", ""] },
+      { question: "How many scrap parts?", answers: ["", "25 parts, with the reasons.", ""] },
+      { question: "Was the order profitable?", answers: ["Yes, revenue is above cost.", "", ""] },
+      { question: "Why did the machine stop?", answers: ["", "Reason for the stop: seal failure, 18 minutes.", "Alarm: hydraulic pressure low."] },
+    ],
+  },
+  orderflow: {
+    label: "The MES layer",
+    modes: ["With MES", "Without MES"],
+    ordered: "Work order",
+    stock: "Into stock",
+    consumed: "Material (for parts)",
+    received: "Count received",
+    good: "Good",
+    scrap: "Scrap",
+    empty: "Empty cycles",
+    batch: "Batch",
+    cycles: "Counter (cycles)",
+    unknown: "unknown",
+    results: ["MES sorts the cycles; ERP records the stock receipt and the material consumption correctly.", "ERP only sees the number 1,040: how many parts are good, and which batch they came from, is unknown."],
+  },
   machineState: "State of the machine",
   connectionTags: ["OPC UA", "Gateway", "Serial → Ethernet", "Input module", "New panel"],
   value: {

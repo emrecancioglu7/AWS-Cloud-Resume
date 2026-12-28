@@ -3,6 +3,110 @@ import { connectionMethods, purdueLevels } from "./articleTables.ts";
 
 // The articles in English; see articleTexts.ts. Both languages have the same sections and blocks.
 export const en: ArticleTexts = {
+  scadaMesErp: {
+    intro: [
+      "**SCADA monitors and supervises machines and processes as they run, MES manages how work orders are carried out on the shop floor, and ERP runs business processes such as orders, inventory, purchasing and costs.** They are not rivals; they look at the same production over different time frames. So the real question is usually not which one to choose, but which data belongs in which system.",
+    ],
+    sections: [
+      {
+        title: "The three systems compared",
+        blocks: [
+          {
+            head: ["Topic","SCADA","MES","ERP"],
+            rows: [
+              ["Basic question","What is the machine doing right now?","Which work order is being made, where and how?","What will be made, when and at what cost?"],
+              ["Time frame","Seconds and minutes","Minutes, shifts, days","Days, weeks, months"],
+              ["Typical data","Temperature, pressure, alarms, running state","Work order step, batch, good and scrap count","Orders, inventory, purchasing, costs"],
+              ["Main users","Operators, maintenance","Production and quality teams","Planning, purchasing, finance"],
+              [
+                "First effect if it stops",
+                "The process cannot be monitored on screen",
+                "Tracking of work orders and batches suffers",
+                "New orders and inventory postings suffer",
+              ],
+            ],
+          },
+          "The time frames are a general guide, not strict limits. Products also differ in scope: some SCADA packages offer reporting, and some ERP packages offer a module for tracking production.",
+          { scene: "questions", caption: "Pick a question: which system should you ask?" },
+        ],
+      },
+      {
+        title: "How does ISA-95 draw the line?",
+        blocks: [
+          "ISA-95 (internationally IEC 62264) is a family of standards that defines the exchange of information between business systems and production systems. It divides functions into levels:",
+          {
+            list: [
+              "**Levels 0-1:** The physical process, and the sensors, valves and drives that measure and influence it.",
+              "**Level 2:** Monitoring and control of the process. PLCs and DCSs are at this level.",
+              "**Level 3:** Management of production operations. This is where MES belongs.",
+              "**Level 4:** Business planning and logistics. ERP works at this level.",
+            ],
+          },
+          "The place of SCADA depends on the source. Many diagrams show it at Level 2, while ISA's own summary mentions it at Level 3 together with MES. This is not a contradiction: the levels classify functions, not products. The same software can have a role at two levels.",
+        ],
+      },
+      {
+        title: "Example: the journey of a work order",
+        blocks: [
+          "The figures are examples. A customer has ordered 1,000 parts.",
+          {
+            steps: [
+              "**ERP** creates a work order for 1,000 parts from the sales order and sends it to MES.",
+              "**MES** assigns the order to a suitable line and shift, and determines the right recipe and batch of raw material.",
+              "**The PLC** runs the machine; **SCADA** shows the values and alarms. At the end of the day, the counter reads 1,040 cycles.",
+              "**MES** gives these cycles a meaning: 1,000 good parts, 25 scrap parts and 15 empty cycles during setup that produced no part.",
+              "**ERP** receives the result: 1,000 parts go into stock, and raw material consumption is calculated for 1,025 parts.",
+            ],
+          },
+          "Three screens show three different figures: 1,040, 1,025 and 1,000. All three are correct, because each answers a different question. When a meeting argues about which figure is right, the reason is often that this difference was never defined.",
+          { scene: "orderflow", caption: "Illustrative example: the work order goes down, the result comes back up. Take MES out and see which information is lost." },
+        ],
+      },
+      {
+        title: "Which data should belong to which system?",
+        blocks: [
+          "The most important decision in an integration is not the connection technology but the owner of the data. Every piece of information should have a single main source, and the other systems should read it from there. A common division looks like this:",
+          {
+            list: [
+              "**ERP:** customer orders, bills of materials, inventory value, costs.",
+              "**MES:** status of the work order on the shop floor, batch and serial number history, reasons for stops, quality results.",
+              "**SCADA:** current process values, alarms, operator commands.",
+            ],
+          },
+          "There is no need to send every temperature value to ERP. ERP gets a summary; the details stay in the layer below and can be found through a shared batch number. Fast control and safety functions must stay in the PLC and the safety hardware.",
+          "As the number of systems grows, connecting them one by one becomes difficult. In that case, a [Unified Namespace](/articles/unified-namespace-explained) brings the three systems together in a common data structure.",
+        ],
+      },
+      {
+        title: "Examples from practice",
+        blocks: [
+          "**Traceability at the SCADA layer.** The PLC-SCADA software I developed for mixing tanks provided traceability and digitalized reporting and quality processes.",
+          "**Combining shop-floor, MES and ERP data.** To find air leaks, I developed an algorithm that combines compressor pressure, live production from MES and production confirmations from SAP. The details are in my [article on predictive maintenance data](/articles/predictive-maintenance-data).",
+        ],
+      },
+      {
+        title: "Which one should you start with?",
+        blocks: [
+          {
+            steps: [
+              "**Write down the question you cannot answer.** \"Why did the machine stop?\" and \"Did this order make a profit?\" lead to different systems.",
+              "**List what your current systems cover.** The module you need may already be part of software you own.",
+              "**Mark the data that is carried by hand.** Every value that is written on paper or in a spreadsheet and then typed into another system points to a missing connection.",
+              "**Decide who owns the data.** Production, quality, planning and IT should agree on the main source of each piece of information.",
+              "**Try one line and one flow.** A good first step is sending the work order to the shop floor and returning the quantity produced.",
+              "**Control the network crossings.** When office and production systems are connected, [the OT network should be segmented](/articles/ot-network-segmentation).",
+            ],
+          },
+        ],
+      },
+    ],
+    questions: [
+      { question: "Do I need MES if I already have SCADA?", answer: "It depends on the need. If the goal is to monitor the machine and see alarms, SCADA may be enough. If work orders, batch history, operators and quality records have to be tracked together, you need MES functions." },
+      { question: "Can ERP replace MES?", answer: "If the production steps are few and simple, the production module of the ERP system may be enough. If you need live machine data, detailed sequencing or traceability of single parts, a separate MES layer is usually the better fit." },
+      { question: "What is the difference between a PLC and SCADA?", answer: "A PLC is the device that controls the machine directly and repeats its program continuously. SCADA is the software layer that collects and displays data from one or more PLCs and lets the operator send commands." },
+      { question: "Are MES and MOM the same thing?", answer: "Not exactly. MOM (manufacturing operations management) is the general name ISA-95 gives to the functions of Level 3. Besides production, it covers maintenance, quality and inventory movements. MES is software that performs all or some of these functions." },
+    ],
+  },
   mqttOpcUa: {
     intro: [
       "**OPC UA is the better fit for reading data from a machine and writing values to it; MQTT is the better fit for distributing the same data to many systems.** Growing plants usually use both, because the two do not do the same job. MQTT defines how a message is carried. OPC UA also defines what the data means.",
